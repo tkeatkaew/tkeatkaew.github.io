@@ -1,0 +1,891 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Analysis: BEM Parallel Speedup & Efficiency (v8 - SRI Hash Fix 2)</title>
+    
+    <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+Thai:wght@400;700&family=Noto+Sans:wght@400;700;900&display=swap" rel="stylesheet">
+    
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.10/dist/katex.min.css" integrity="sha384-wcIxkf4k558AjM3Yz3BBFQUbk/zgIYC2R0QpeeYb+TwlBVMrlgLqwRjRtGZiK7ww" crossorigin="anonymous">
+    
+    <script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.10/dist/katex.min.js" integrity="sha384-hIoBPJpTUs74ddyc4bFZSM1TVlQDA60VBbJS0oA934VSz82sBx1X7kSx2ATBDIyd" crossorigin="anonymous"></script>
+    
+    <style>
+        :root {
+            --color-primary: #004a99; /* Academic Blue */
+            --color-secondary: #0073e6; /* Assembly / L1-L3 */
+            --color-accent: #ff6600; /* LAPACK / Solve */
+            --color-danger: #dc3545;
+            --color-success: #28a745;
+            --color-simd: #911EB4; /* Level 3 */
+            --color-cache: #F58231; /* Level 2 */
+            --color-text: #333;
+            --color-bg: #f9f9f9;
+            --color-slide-bg: #ffffff;
+            --color-code-bg: #f8f8f8;
+            --color-border: #ddd;
+        }
+
+        body {
+            font-family: 'Noto Sans', 'Noto Sans Thai', sans-serif;
+            background-color: var(--color-bg);
+            color: var(--color-text);
+            padding: 30px;
+        }
+
+        .infographic-container {
+            max-width: 1200px;
+            margin: auto;
+            background: var(--color-slide-bg);
+            border: 1px solid var(--color-border);
+            border-radius: 10px;
+            box-shadow: 0 6px 18px rgba(0,0,0,0.07);
+            overflow: hidden;
+        }
+
+        header {
+            padding: 30px 40px;
+            background: var(--color-primary);
+            color: white;
+            border-bottom: 5px solid var(--color-accent);
+        }
+        header h1 {
+            font-size: 2.2rem;
+            margin: 0;
+            line-height: 1.2;
+        }
+        header p {
+            font-size: 1.2rem;
+            opacity: 0.9;
+            margin: 5px 0 0 0;
+        }
+
+        .section {
+            padding: 30px 40px;
+            border-bottom: 1px solid var(--color-border);
+        }
+        .section:last-child { border-bottom: none; }
+        
+        .section h2 {
+            font-size: 1.8rem;
+            font-weight: 700;
+            color: var(--color-primary);
+            margin: 0 0 20px 0;
+            border-bottom: 3px solid #eee;
+            padding-bottom: 10px;
+        }
+        .section h3 {
+            font-size: 1.4rem;
+            font-weight: 700;
+            color: #444;
+            margin: 20px 0 15px 0;
+        }
+        
+        .grid-2 {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 30px;
+        }
+        
+        /* --- 1. Big Picture --- */
+        .big-picture-box {
+            display: flex;
+            justify-content: space-around;
+            align-items: center;
+            gap: 20px;
+        }
+        .kpi-main {
+            text-align: center;
+            padding: 20px;
+            border-radius: 8px;
+        }
+        .kpi-main .kpi-title {
+            font-size: 1.1rem;
+            font-weight: 700;
+        }
+        .kpi-main .kpi-value {
+            font-size: 3.5rem;
+            font-weight: 900;
+            line-height: 1.2;
+        }
+        .kpi-main .kpi-sub {
+            font-size: 1rem;
+            font-weight: 400;
+        }
+        
+        .kpi-main.before {
+            color: var(--color-danger);
+            background: #fff0f0;
+        }
+        .kpi-main.after {
+            color: var(--color-success);
+            background: #f0fff4;
+        }
+        
+        .speedup-total-box {
+            text-align: center;
+        }
+        .speedup-total-value {
+            font-size: 6rem;
+            font-weight: 900;
+            color: var(--color-success);
+            line-height: 1;
+            transform: scale(0.8);
+            opacity: 0;
+            animation: pop-in 0.6s ease-out forwards 0.5s;
+        }
+        .speedup-total-label {
+            font-size: 1.3rem;
+            font-weight: 700;
+            color: var(--color-success);
+        }
+        
+        @keyframes pop-in {
+            0% { transform: scale(0.8); opacity: 0; }
+            100% { transform: scale(1); opacity: 1; }
+        }
+        
+        /* --- 2. Phase-by-Phase --- */
+        .phase-box {
+            border: 2px solid var(--color-border);
+            border-radius: 8px;
+            padding: 20px;
+            display: flex;
+            flex-direction: column;
+            height: 100%;
+        }
+        .phase-box h3 {
+            margin-top: 0;
+            text-align: center;
+        }
+        .phase-box.solve h3 { color: var(--color-accent); }
+        .phase-box.assembly h3 { color: var(--color-secondary); }
+        
+        .phase-kpi {
+            text-align: center;
+            font-size: 4rem;
+            font-weight: 900;
+            margin: 10px 0;
+        }
+        
+        .gauge-container {
+            width: 150px;
+            height: 75px;
+            position: relative;
+            overflow: hidden;
+            margin: 10px auto;
+        }
+        .gauge-bg {
+            width: 150px;
+            height: 75px;
+            border-radius: 75px 75px 0 0;
+            background: #eee;
+        }
+        .gauge-fill {
+            position: absolute;
+            top: 0; left: 0;
+            width: 150px;
+            height: 75px;
+            border-radius: 75px 75px 0 0;
+            background: var(--color-success);
+            transform-origin: 50% 100%;
+            transition: transform 1.5s ease-out;
+        }
+        .gauge-cover {
+            position: absolute;
+            top: 15px; left: 15px;
+            width: 120px;
+            height: 60px;
+            border-radius: 60px 60px 0 0;
+            background: var(--color-slide-bg);
+        }
+        .gauge-value {
+            position: absolute;
+            bottom: 0;
+            left: 50%;
+            transform: translateX(-50%);
+            font-size: 1.5rem;
+            font-weight: 900;
+        }
+        
+        /* Assembly Chart */
+        .bar-chart { margin-top: 15px; }
+        .bar-wrapper { margin-bottom: 8px; }
+        .bar-label { font-size: 0.9rem; font-weight: 700; margin-bottom: 4px; }
+        .bar-bg {
+            width: 100%;
+            height: 25px;
+            background: var(--color-code-bg);
+            border-radius: 4px;
+            border: 1px solid #eee;
+        }
+        .bar-fg {
+            height: 100%;
+            background: var(--color-secondary);
+            border-radius: 4px;
+            display: flex;
+            align-items: center;
+            justify-content: flex-end;
+            padding-right: 10px;
+            color: white;
+            font-size: 0.9rem;
+            font-weight: 700;
+            transform: scaleX(0);
+            transform-origin: left;
+            animation: grow-bar 1.5s ease-out forwards;
+        }
+        .bar-fg.l2 { background: var(--color-cache); }
+        .bar-fg.l3 { background: var(--color-simd); }
+        
+        @keyframes grow-bar {
+            0% { transform: scaleX(0); }
+            100% { transform: scaleX(1); }
+        }
+        
+        /* --- 3. Key Issues --- */
+        blockquote {
+            background: #fdfdf0;
+            border-left: 5px solid var(--color-primary);
+            padding: 15px 20px;
+            margin: 15px 0;
+            font-size: 1.05rem;
+        }
+        
+        /* Bottleneck Chart */
+        .bottleneck-viz { width: 100%; margin-top: 15px; }
+        .bottleneck-bar-container { margin-bottom: 20px; }
+        .bottleneck-bar-container h4 { font-size: 1.1rem; color: #555; margin-bottom: 5px;}
+        .bottleneck-bar {
+            display: flex; width: 100%; height: 35px;
+            border-radius: 4px; overflow: hidden; border: 1px solid #ccc;
+        }
+        .bottleneck-bar .segment {
+            display: flex; align-items: center; justify-content: center;
+            color: white; font-size: 0.8rem; font-weight: 700;
+            transition: all 1.5s ease-out;
+        }
+        .segment.assembly { background: var(--color-secondary); }
+        .segment.solve { background: var(--color-accent); }
+        .segment.other { background: #aaa; }
+        
+        /* --- 5. Future --- */
+        .future-box {
+            background: linear-gradient(135deg, var(--color-primary) 0%, var(--color-simd) 100%);
+            color: white;
+            padding: 30px;
+            border-radius: 8px;
+            text-align: center;
+        }
+        .future-box h2 {
+            color: white;
+            border: none;
+        }
+        .future-kpi {
+            font-size: 3rem;
+            font-weight: 900;
+            margin: 10px 0;
+            color: var(--color-success);
+        }
+
+        /* --- Modal & Button Styles --- */
+        .calc-btn {
+            display: inline-block;
+            width: 20px;
+            height: 20px;
+            line-height: 18px;
+            text-align: center;
+            font-size: 0.9rem;
+            font-weight: 700;
+            color: var(--color-secondary);
+            background: #e6f2ff;
+            border: 1px solid var(--color-secondary);
+            border-radius: 50%;
+            cursor: pointer;
+            margin-left: 5px;
+            padding: 0;
+            vertical-align: middle;
+        }
+        .calc-btn:hover {
+            background: var(--color-secondary);
+            color: white;
+        }
+        
+        .modal-overlay {
+            position: fixed;
+            top: 0; left: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(0,0,0,0.6);
+            z-index: 100;
+            display: none;
+            opacity: 0;
+            transition: opacity 0.3s ease;
+        }
+        .modal-overlay.active {
+            display: block;
+            opacity: 1;
+        }
+        
+        .modal {
+            position: fixed;
+            top: 50%;
+            left: 50%;
+            transform: translate(-50%, -50%) scale(0.9);
+            background: white;
+            border-radius: 8px;
+            box-shadow: 0 5px 20px rgba(0,0,0,0.3);
+            z-index: 101;
+            width: 90%;
+            max-width: 600px;
+            display: none;
+            opacity: 0;
+            transition: all 0.3s ease;
+        }
+        .modal.active {
+            display: block;
+            opacity: 1;
+            transform: translate(-50%, -50%) scale(1);
+        }
+        
+        .modal-header {
+            padding: 15px 20px;
+            border-bottom: 1px solid var(--color-border);
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+        .modal-header h3 {
+            margin: 0;
+            color: var(--color-primary);
+        }
+        .modal-close-btn {
+            font-size: 1.5rem;
+            font-weight: 700;
+            color: #aaa;
+            cursor: pointer;
+            border: none;
+            background: none;
+        }
+        .modal-close-btn:hover { color: var(--color-danger); }
+        
+        .modal-body {
+            padding: 20px;
+        }
+        .modal-body h4 {
+            font-size: 1.1rem;
+            color: #555;
+            margin: 0 0 10px 0;
+        }
+        .formula-box {
+            background: var(--color-code-bg);
+            padding: 15px;
+            border-radius: 4px;
+            font-size: 1.2rem;
+            text-align: center;
+            border: 1px solid #eee;
+            min-height: 50px; /* Placeholder for KaTeX */
+        }
+        .calculation-box {
+            font-family: 'Consolas', monospace;
+            background: #333;
+            color: #f0f0f0;
+            padding: 15px;
+            border-radius: 4px;
+            margin-top: 15px;
+            font-size: 1rem;
+            line-height: 1.6;
+        }
+
+
+    </style>
+</head>
+<body>
+
+    <div class="modal-overlay" id="modal-overlay"></div>
+    
+    <div class="modal" id="modal-s-total">
+        <div class="modal-header">
+            <h3>Total Speedup (S_total)</h3>
+            <button class="modal-close-btn">&times;</button>
+        </div>
+        <div class="modal-body">
+            <h4>สูตร:</h4>
+            <div class="formula-box" data-formula="S_{\text{total}} = \frac{T_{\text{sequential}}}{T_{\text{parallel}}}">
+                </div>
+            <h4>การคำนวณ (อ้างอิง Slide 16):</h4>
+            <div class="calculation-box">
+                T_sequential = 39,586 s<br>
+                T_parallel = 514 s<br>
+                <hr style="border-color: #555;">
+                S_total = 39,586 / 514 = 77.01x &asymp; <strong>77.0x</strong>
+            </div>
+        </div>
+    </div>
+    
+    <div class="modal" id="modal-t-seq">
+        <div class="modal-header">
+            <h3>Sequential Time (Hours)</h3>
+            <button class="modal-close-btn">&times;</button>
+        </div>
+        <div class="modal-body">
+            <h4>สูตร:</h4>
+            <div class="formula-box" data-formula="T_{\text{hours}} = \frac{T_{\text{seconds}}}{3600}">
+                </div>
+            <h4>การคำนวณ (อ้างอิง Slide 2):</h4>
+            <div class="calculation-box">
+                T_seconds = 39,586 s<br>
+                <hr style="border-color: #555;">
+                T_hours = 39,586 / 3600 = 10.996 h &asymp; <strong>11.0 Hours</strong>
+            </div>
+        </div>
+    </div>
+    
+    <div class="modal" id="modal-t-para">
+        <div class="modal-header">
+            <h3>Parallel Time (Minutes)</h3>
+            <button class="modal-close-btn">&times;</button>
+        </div>
+        <div class="modal-body">
+            <h4>สูตร:</h4>
+            <div class="formula-box" data-formula="T_{\text{minutes}} = \frac{T_{\text{seconds}}}{60}">
+                </div>
+            <h4>การคำนวณ (อ้างอิง Slide 16):</h4>
+            <div class="calculation-box">
+                T_seconds = 514 s<br>
+                <hr style="border-color: #555;">
+                T_minutes = 514 / 60 = 8.56 min &asymp; <strong>8.6 Minutes</strong>
+            </div>
+        </div>
+    </div>
+    
+    <div class="modal" id="modal-s-solve">
+        <div class="modal-header">
+            <h3>Solve Phase Speedup (S_solve)</h3>
+            <button class="modal-close-btn">&times;</button>
+        </div>
+        <div class="modal-body">
+            <h4>สูตร:</h4>
+            <div class="formula-box" data-formula="S_{\text{solve}} = \frac{T_{\text{solve\_seq}}}{T_{\text{solve\_parallel}}}">
+                </div>
+            <h4>การคำนวณ (อ้างอิง Slide 14, 16):</h4>
+            <div class="calculation-box">
+                T_solve_seq = 35,858 s<br>
+                T_solve_parallel = 119 s<br>
+                <hr style="border-color: #555;">
+                S_solve = 35,858 / 119 = 301.3x &asymp; <strong>301x</strong>
+            </div>
+        </div>
+    </div>
+    
+    <div class="modal" id="modal-e-solve">
+        <div class="modal-header">
+            <h3>Solve Phase Efficiency (E_solve)</h3>
+            <button class="modal-close-btn">&times;</button>
+        </div>
+        <div class="modal-body">
+            <h4>สูตร:</h4>
+            <div class="formula-box" data-formula="E_{\text{solve}} = \frac{S_{\text{strong}}}{P}">
+                </div>
+            <h4>การคำนวณ (อ้างอิง Slide 14):</h4>
+            <div class="calculation-box">
+                <strong>หมายเหตุ:</strong> ประสิทธิภาพ <strong>99%</strong> ที่ระบุในสไลด์ 14 ไม่ได้มาจากการคำนวณ Speedup (301x) เทียบกับ Baseline โดยตรง (ซึ่ง 301/6 = 50.2x)<br><br>
+                แต่ <strong>99%</strong> นี้คือ <strong>Parallel Efficiency</strong> ของ LAPACK/BLAS (DGETRF) ภายในตัวเอง ซึ่งหมายความว่าเวลา 99% ถูกใช้ในการคำนวณจริง และมี Overhead จากการ Synchronization เพียง 1%
+            </div>
+        </div>
+    </div>
+
+    <div class="modal" id="modal-s-asm">
+        <div class="modal-header">
+            <h3>Assembly Phase Speedup (S_asm)</h3>
+            <button class="modal-close-btn">&times;</button>
+        </div>
+        <div class="modal-body">
+            <h4>สูตร:</h4>
+            <div class="formula-box" data-formula="S_{\text{asm}} = \frac{T_{\text{asm\_seq}}}{T_{\text{asm\_parallel}}}">
+                </div>
+            <h4>การคำนวณ (อ้างอิง Slide 16):</h4>
+            <div class="calculation-box">
+                T_asm_seq = 3,673 s<br>
+                T_asm_parallel (L1-L3) = 338 s<br>
+                <hr style="border-color: #555;">
+                S_asm = 3,673 / 338 = 10.86x &asymp; <strong>10.9x</strong>
+            </div>
+        </div>
+    </div>
+
+    <div class="modal" id="modal-s-l1">
+        <div class="modal-header">
+            <h3>L1 Speedup (S_L1)</h3>
+            <button class="modal-close-btn">&times;</button>
+        </div>
+        <div class="modal-body">
+            <h4>สูตร:</h4>
+            <div class="formula-box" data-formula="S_{\text{L1}} = \frac{T_{\text{asm\_seq}}}{T_{\text{L1\_parallel}}}">
+                </div>
+            <h4>การคำนวณ (อ้างอิง Slide 10, 16):</h4>
+            <div class="calculation-box">
+                T_asm_seq = 3,673 s<br>
+                T_L1_parallel = 874 s<br>
+                <hr style="border-color: #555;">
+                S_L1 = 3,673 / 874 = 4.20x
+            </div>
+        </div>
+    </div>
+
+    <div class="modal" id="modal-s-l2">
+        <div class="modal-header">
+            <h3>L2 Cumulative Speedup (S_L2_cum)</h3>
+            <button class="modal-close-btn">&times;</button>
+        </div>
+        <div class="modal-body">
+            <h4>สูตร:</h4>
+            <div class="formula-box" data-formula="S_{\text{L2\_cum}} = \frac{T_{\text{asm\_seq}}}{T_{\text{L2\_parallel}}}">
+                </div>
+            <h4>การคำนวณ (อ้างอิง Slide 16):</h4>
+            <div class="calculation-box">
+                T_asm_seq = 3,673 s<br>
+                T_L2_parallel = 547 s<br>
+                <hr style="border-color: #555;">
+                S_L2_cum = 3,673 / 547 = 6.71x &asymp; <strong>6.7x</strong>
+            </div>
+        </div>
+    </div>
+
+    <div class="modal" id="modal-s-l3">
+        <div class="modal-header">
+            <h3>L3 Cumulative Speedup (S_L3_cum)</h3>
+            <button class="modal-close-btn">&times;</button>
+        </div>
+        <div class="modal-body">
+            <h4>สูตร:</h4>
+            <div class="formula-box" data-formula="S_{\text{L3\_cum}} = S_{\text{L2\_cum}} \times S_{\text{L3\_add}}">
+                </div>
+            <h4>การคำนวณ (อ้างอิง Slide 16):</h4>
+            <div class="calculation-box">
+                S_L2_cum = 6.71x<br>
+                S_L3_add = (T_L2 / T_L3) = (547s / 338s) = 1.618x<br>
+                <hr style="border-color: #555;">
+                S_L3_cum = 6.71 * 1.618 = 10.85x &asymp; <strong>10.9x</strong>
+            </div>
+        </div>
+    </div>
+
+    <div class="modal" id="modal-e-l1">
+        <div class="modal-header">
+            <h3>L1 Efficiency (E_L1)</h3>
+            <button class="modal-close-btn">&times;</button>
+        </div>
+        <div class="modal-body">
+            <h4>สูตร (อ้างอิง Slide 10):</h4>
+            <div class="formula-box" data-formula="E = \frac{S}{P} \quad (\text{where } P = \text{Cores})">
+                </div>
+            <h4>การคำนวณ:</h4>
+            <div class="calculation-box">
+                S_L1 = 4.2x<br>
+                P = 6 Cores<br>
+                <hr style="border-color: #555;">
+                E_L1 = 4.2 / 6 = 0.70 = <strong>70%</strong>
+            </div>
+        </div>
+    </div>
+    
+    <div class="modal" id="modal-s-future">
+        <div class="modal-header">
+            <h3>Future Speedup (S_future)</h3>
+            <button class="modal-close-btn">&times;</button>
+        </div>
+        <div class="modal-body">
+            <h4>สูตร:</h4>
+            <div class="formula-box" data-formula="S_{\text{future}} = S_{\text{L1-4}} \times S_{\text{L0}}">
+                </div>
+            <h4>การคำนวณ (อ้างอิง Slide 19):</h4>
+            <div class="calculation-box">
+                <!-- S_L1-4 (Current) = 77.0x<br>
+                S_L0 (Potential) = 5.3x<br>
+                <hr style="border-color: #555;">
+                S_future = 77.0 * 5.3 = 408.1x &asymp; <strong>408x</strong>
+             -->
+              
+                <!-- <strong>การคำนวณเวลาใหม่ (Total Time):</strong>
+                <br>
+                จำนวน Batch = $\lceil M / P_{\text{L0}} \rceil = \lceil 30 / 4 \rceil = 8 \text{ Batches}$
+                <br>
+                เวลาทั้งหมด $\approx 8 \text{ Batches} \times 8.6 \text{ นาที/Batch} = 68.8 \text{ นาที} \approx$ **1.15 ชั่วโมง**
+                <br>
+                (เร็วกว่า 4.3 ชั่วโมง ประมาณ $4.3 / 1.15 \approx 3.7\times$ ซึ่งใกล้เคียงกับ $P=4$ workers ที่มี Imbalance)
+                   -->
+การคำนวณเวลาใหม่ (Total Time): <br>จำนวน Batch = ⌈ M / P L0 ⌉ = ⌈ 30 / 4 ⌉ = 8 Batches<br>เวลาทั้งหมด ≈ 8 Batches × 8.6 นาที/Batch = 68.8 นาที ≈ 1.15 ชั่วโมง <br>(เร็วกว่า 4.3 ชั่วโมง ประมาณ 4.3 / 1.15 ≈ 3.7 × 4.3/1.15≈3.7× ซึ่งใกล้เคียงกับ P = 4 P=4 workers ที่มี Imbalance)
+
+            </div>
+
+
+
+        </div>
+    </div>
+
+
+    <div class="infographic-container">
+        <header>
+            <h1>วิเคราะห์ Speedup & Efficiency (v7 - SRI Hash Fix)</h1>
+            <p>สรุปผลการเพิ่มประสิทธิภาพและวิเคราะห์ประเด็นสำคัญ (Key Issues) จากงานวิจัย</p>
+        </header>
+
+        <div class="section">
+            <h2>ภาพรวม (The Big Picture): 77× Speedup</h2>
+            <div class="big-picture-box">
+                <div class="kpi-main before">
+                    <div class="kpi-title">BEFORE (Sequential)</div>
+                    <div class="kpi-value">11.0 Hours
+                        <button class="calc-btn" data-modal-target="modal-t-seq">?</button>
+                    </div>
+                    <div class="kpi-sub">(39,586 วินาที / 1 Layer)</div>
+                </div>
+                
+                <div class="speedup-total-box">
+                    <div class="speedup-total-value">77.0×
+                        <button class="calc-btn" data-modal-target="modal-s-total" style="font-size: 1.5rem; width: 40px; height: 40px; line-height: 38px;">?</button>
+                    </div>
+                    <div class="speedup-total-label">OVERALL SPEEDUP</div>
+                </div>
+                
+                <div class="kpi-main after">
+                    <div class="kpi-title">AFTER (Hybrid Parallel)</div>
+                    <div class="kpi-value">8.6 Minutes
+                        <button class="calc-btn" data-modal-target="modal-t-para">?</button>
+                    </div>
+                    <div class="kpi-sub">(514 วินาที / 1 Layer)</div>
+                </div>
+            </div>
+        </div>
+
+        <div class="section">
+            <h2>การวิเคราะห์ราย Phase (Phase-by-Phase Analysis)</h2>
+            <p>Speedup 77× นี้ ไม่ได้มาจากที่เดียว แต่มาจากการแก้ปัญหา 2 จุดที่ต่างกันโดยสิ้นเชิง:</p>
+            <div class="grid-2">
+                <div class="phase-box solve">
+                    <h3>🚀 Phase 2: LU Solve (Compute-Bound)</h3>
+                    <p>ปัญหา 90.5% ของเวลาทั้งหมด ถูกแก้ด้วย <strong>LAPACK</strong></p>
+                    <div class="phase-kpi" style="color: var(--color-accent);">301×
+                        <button class="calc-btn" data-modal-target="modal-s-solve" style="font-size: 1rem; width: 30px; height: 30px; line-height: 28px;">?</button>
+                    </div>
+                    <div>Speedup (35,858s &rarr; 119s)</div>
+                    
+                    <div class="gauge-container" style="margin-top: auto;">
+                        <div class="gauge-bg"></div>
+                        <div class="gauge-fill" id="solve-eff-fill"></div>
+                        <div class="gauge-cover"></div>
+                        <div class="gauge-value" style="color: var(--color-success);">99%
+                            <button class="calc-btn" data-modal-target="modal-e-solve" style="font-size: 0.8rem; width: 18px; height: 18px; line-height: 16px;">?</button>
+                        </div>
+                    </div>
+                    <div style="text-align: center; font-weight: 700;">Efficiency (จาก Slide 14)</div>
+                </div>
+                
+                <div class="phase-box assembly">
+                    <h3>💾 Phase 1: Assembly (Memory-Bound)</h3>
+                    <p>ปัญหา 9.3% ของเวลา ถูกแก้ด้วย <strong>Custom 3-Level Stack</strong></p>
+                    <div class="phase-kpi" style="color: var(--color-secondary);">10.9×
+                        <button class="calc-btn" data-modal-target="modal-s-asm" style="font-size: 1rem; width: 30px; height: 30px; line-height: 28px;">?</button>
+                    </div>
+                    <div>Speedup (3,673s &rarr; 338s)</div>
+                    
+                    <div class="bar-chart" style="margin-top: auto;">
+                        <div class="bar-wrapper">
+                            <div class="bar-label">L1 (OpenMP) Speedup
+                                <button class="calc-btn" data-modal-target="modal-s-l1">?</button>
+                            </div>
+                            <div class="bar-bg">
+                                <div class="bar-fg" style="width: 38.5%; animation-delay: 0.2s;">4.2×</div>
+                            </div>
+                        </div>
+                        <div class="bar-wrapper">
+                            <div class="bar-label">L2 (Cache) Cumulative Speedup
+                                <button class="calc-btn" data-modal-target="modal-s-l2">?</button>
+                            </div>
+                            <div class="bar-bg">
+                                <div class="bar-fg l2" style="width: 61.4%; animation-delay: 0.4s;">6.7×</div>
+                            </div>
+                        </div>
+                        <div class="bar-wrapper">
+                            <div class="bar-label">L3 (SIMD) Cumulative Speedup
+                                <button class="calc-btn" data-modal-target="modal-s-l3">?</button>
+                            </div>
+                            <div class="bar-bg">
+                                <div class="bar-fg l3" style="width: 100%; animation-delay: 0.6s;">10.9×</div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+        
+        <div class="section">
+            <h2>💡 การวิเคราะห์ประเด็นสำคัญ (Key Issues & Analysis)</h2>
+            <p>ทำไม Speedup & Efficiency จึงเป็นตัวเลขเหล่านี้?</p>
+            
+            <h3>ประเด็นที่ 1: Memory Bandwidth Saturation (L1 Efficiency)</h3>
+            <div class="grid-2">
+                <div>
+                    <p>(อ้างอิง Slide 10, 18) Speedup ของ Level 1 (OpenMP) อยู่ที่ <strong>4.2×</strong> (จาก 6 Cores) คิดเป็น Efficiency <strong>70%</strong></p>
+                    <p><strong>ทำไมไม่ 100%?</strong> เพราะการทดสอบ (Slide 18) พบว่าที่ 6 Threads เราใช้ Memory Bandwidth ไปถึง <strong>98% (Saturated)</strong></p>
+                    <blockquote>
+                        <strong>วิเคราะห์:</strong> L1 (Assembly) เป็น Memory-Bound อย่างแท้จริง ต่อให้เพิ่ม Core เป็น 8 หรือ 12 ก็จะไม่เร็วขึ้น เพราะ "ท่อ" ส่งข้อมูล (RAM) ตันแล้วที่ 6 Cores
+                    </blockquote>
+                </div>
+                <div style="text-align: center;">
+                    <div class="gauge-container">
+                        <div class="gauge-bg"></div>
+                        <div class="gauge-fill" id="l1-eff-fill" style="background: var(--color-cache);"></div>
+                        <div class="gauge-cover"></div>
+                        <div class="gauge-value" style="color: var(--color-cache);">70%
+                            <button class="calc-btn" data-modal-target="modal-e-l1" style="font-size: 0.8rem; width: 18px; height: 18px; line-height: 16px;">?</button>
+                        </div>
+                    </div>
+                    <div style="text-align: center; font-weight: 700;">L1 (OpenMP) Efficiency</div>
+                </div>
+            </div>
+            
+            <h3>ประเด็นที่ 2: SIMD Bottleneck (L3 Efficiency)</h3>
+            <p>(อ้างอิง Slide 12) Speedup ที่ได้จาก Level 3 (SIMD) อยู่ที่ <strong>1.6×</strong> ทั้งที่ AVX2 ควรจะได้เกือบ <strong>4.0×</strong></p>
+            <p><strong>ทำไม?</strong> เพราะการคำนวณ Kernel BEM มีฟังก์ชัน <code>log()</code> ซึ่ง <strong>Non-Vectorizable</strong> (ไม่มีคำสั่ง <code>_mm256_log_pd</code>) ทำให้ CPU ต้อง "Scalar Fallback" กลับไปคำนวณทีละตัว</p>
+            <blockquote>
+                <strong>วิเคราะห์:</strong> Speedup 1.6× นี้จึงสมเหตุสมผล (Arithmetic 3.8x, Transcendental 1.0x) และเป็นข้อจำกัดของ Algorithm ที่เลือกใช้เพื่อรักษาความแม่นยำ (Accuracy)
+            </blockquote>
+
+            <h3>ประเด็นที่ 3: Amdahl's Law (Overall Efficiency & Bottleneck Migration)</h3>
+            <p>(อ้างอิง Slide 17) นี่คือประเด็นที่สำคัญที่สุด การทำ Hybrid optimization ทำให้เกิด <strong>"การย้ายคอขวด" (Bottleneck Migration)</strong></p>
+            
+            <div class="bottleneck-viz">
+                <div class="bottleneck-bar-container">
+                    <h4>BEFORE (Sequential) - Total: 39,586s</h4>
+                    <div class="bottleneck-bar" id="bar-before">
+                        <div class="segment assembly" style="flex-basis: 9.3%;">9.3%</div>
+                        <div class="segment solve" style="flex-basis: 90.5%;">LU Solve: 90.5% (Bottleneck)</div>
+                    </div>
+                </div>
+                <div class="bottleneck-bar-container">
+                    <h4>AFTER (Hybrid Parallel) - Total: 514s</h4>
+                    <div class="bottleneck-bar" id="bar-after">
+                        <div class="segment assembly" style="flex-basis: 65.8%;">Assembly: 65.8% (NEW Bottleneck!)</div>
+                        <div class="segment solve" style="flex-basis: 23.2%;">Solve</div>
+                        <div class="segment other" style="flex-basis: 11.1%;">Other</div>
+                    </div>
+                </div>
+            </div>
+            <blockquote>
+                <strong>วิเคราะห์:</strong> (อ้างอิง Slide 16) Overall Efficiency อยู่ที่ <strong>64%</strong> (ตามการคำนวณเฉพาะในสไลด์) เพราะ "คอขวดใหม่" คือ Assembly Phase (L1-L3) ที่มี Efficiency แค่ 70% (จากประเด็นที่ 1) แม้ว่า Solve Phase (L4) จะมี Efficiency 99% ก็ตาม Speedup รวมจึงถูกดึงลงโดยส่วนที่ช้าที่สุดตามกฎของ Amdahl
+            </blockquote>
+        </div>
+        
+        <div class="section future-box">
+            <h2>🚀 ศักยภาพในอนาคต (Future Potential): Level 0</h2>
+            <p>(อ้างอิง Slide 9, 19) Speedup 77× นี้มาจากการที่ Level 0 (Layer) ทำงานแบบ "Sequential"</p>
+            <p>ถ้าเรามี <strong>128 GB RAM</strong> และใช้ <strong>24-cores</strong>  <strong>หรือเป็น MPI</strong> เราสามารถปลดล็อก Level 0 ให้ทำงานขนานกันได้</p>
+            
+            <div class="future-kpi">
+                287×
+                <button class="calc-btn" data-modal-target="modal-s-future" style="font-size: 1rem; width: 30px; height: 30px; line-height: 28px; background: rgba(255,255,255,0.2); color: white; border-color: white;">?</button>
+            </div>
+            <div>(77× จาก L1-L4) × (5.3× จาก L0)</div>
+            <p style="font-size: 1.2rem; margin-top: 15px;">
+                เวลาประมวลผลทั้งลุ่มน้ำ (M=30) จะลดจาก <strong>4.3 ชั่วโมง</strong> เหลือเพียง <strong>~1.2 ชั่วโมง</strong>
+            </p>
+        </div>
+
+    </div>
+    
+    <script>
+        // --- Modal Control Script ---
+        const overlay = document.getElementById('modal-overlay');
+        const allModals = document.querySelectorAll('.modal');
+        const allCalcButtons = document.querySelectorAll('.calc-btn');
+        const allCloseButtons = document.querySelectorAll('.modal-close-btn');
+
+        function openModal(modalId) {
+            closeModal(); // Close any open modal first
+            const modal = document.getElementById(modalId);
+            if (modal) {
+                overlay.classList.add('active');
+                modal.classList.add('active');
+                
+                // *** THE FIX (v6/v7/v8) ***
+                // Manually find the formula box inside *this* modal and render it.
+                const formulaBox = modal.querySelector('.formula-box');
+                if (formulaBox && window.katex) {
+                    const formulaString = formulaBox.getAttribute('data-formula');
+                    try {
+                        // Use the core KaTeX render function
+                        window.katex.render(formulaString, formulaBox, {
+                            displayMode: true,
+                            throwOnError: false
+                        });
+                    } catch (e) {
+                        console.error('KaTeX rendering error:', e);
+                        formulaBox.innerText = `Error rendering formula: ${formulaString}`;
+                    }
+                }
+            }
+        }
+
+        function closeModal() {
+            overlay.classList.remove('active');
+            allModals.forEach(modal => modal.classList.remove('active'));
+        }
+
+        allCalcButtons.forEach(button => {
+            button.addEventListener('click', () => {
+                const modalId = button.getAttribute('data-modal-target');
+                openModal(modalId);
+            });
+        });
+
+        allCloseButtons.forEach(button => {
+            button.addEventListener('click', closeModal);
+        });
+        
+        overlay.addEventListener('click', closeModal);
+
+        // --- Animation Scripts ---
+        function animateGauges() {
+            // Must wait a bit for the page to be ready
+            setTimeout(() => {
+                // Solve Efficiency: 99% of 180 deg = 178.2 deg
+                const solveFill = document.getElementById('solve-eff-fill');
+                if(solveFill) solveFill.style.transform = 'rotate(178.2deg)';
+                
+                // L1 Efficiency: 70% of 180 deg = 126 deg
+                const l1Fill = document.getElementById('l1-eff-fill');
+                if(l1Fill) l1Fill.style.transform = 'rotate(126deg)';
+            }, 300); // 300ms delay
+        }
+        
+        function animateBottlenecks() {
+            // Before
+            const barBeforeAssembly = document.getElementById('bar-before').querySelector('.assembly');
+            const barBeforeSolve = document.getElementById('bar-before').querySelector('.solve');
+            if(barBeforeAssembly) barBeforeAssembly.style.flexBasis = '9.3%';
+            if(barBeforeSolve) barBeforeSolve.style.flexBasis = '90.5%';
+            
+            // After (Animate the change)
+            setTimeout(() => {
+                const afterAssembly = document.getElementById('bar-after').querySelector('.assembly');
+                const afterSolve = document.getElementById('bar-after').querySelector('.solve');
+                const afterOther = document.getElementById('bar-after').querySelector('.other');
+                
+                if(afterAssembly) afterAssembly.style.flexBasis = '65.8%';
+                if(afterSolve) afterSolve.style.flexBasis = '23.2%';
+                if(afterOther) afterOther.style.flexBasis = '11.1%';
+            }, 500); // Start animation after 0.5s
+        }
+        
+        window.onload = () => {
+            animateGauges();
+            animateBottlenecks();
+            // We don't need the initial full-body render anymore
+        };
+
+    </script>
+
+</body>
+</html>

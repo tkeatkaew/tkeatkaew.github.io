@@ -1,0 +1,718 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Four-Level Hierarchical Parallelization</title>
+    <style>
+        /* General Styling */
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+            line-height: 1.6;
+            background-color: #1e1e1e;
+            color: #e0e0e0;
+            margin: 0;
+            padding: 20px;
+        }
+        .container {
+            max-width: 900px;
+            margin: 0 auto;
+            background-color: #2a2a2a;
+            border-radius: 8px;
+            box-shadow: 0 4px 12px rgba(0,0,0,0.4);
+            overflow: hidden;
+        }
+        header {
+            padding: 20px 30px;
+            background-color: #333;
+            border-bottom: 2px solid #444;
+        }
+        header h1 {
+            margin: 0;
+            color: #58a6ff;
+        }
+        header h1 span {
+            font-size: 0.7em;
+            color: #c9d1d9;
+            font-weight: 300;
+        }
+
+        /* Interactive Navigation Tabs */
+        nav {
+            display: flex;
+            flex-wrap: wrap;
+            background-color: #333;
+            padding: 10px 20px;
+            border-bottom: 1px solid #444;
+        }
+        nav button {
+            font-size: 14px;
+            padding: 10px 15px;
+            margin: 5px;
+            border: none;
+            border-radius: 6px;
+            background-color: #444;
+            color: #e0e0e0;
+            cursor: pointer;
+            transition: background-color 0.2s, color 0.2s;
+        }
+        nav button:hover {
+            background-color: #555;
+        }
+        nav button.active {
+            background-color: #58a6ff;
+            color: #1e1e1e;
+            font-weight: bold;
+        }
+
+        /* Content Area */
+        main {
+            padding: 30px;
+        }
+        .content-section {
+            display: none; /* Hidden by default */
+        }
+        .content-section.active {
+            display: block; /* Shown when active */
+        }
+        .content-section h2 {
+            color: #58a6ff;
+            border-bottom: 2px solid #444;
+            padding-bottom: 5px;
+            margin-top: 0;
+        }
+        .content-section h3 {
+            color: #c9d1d9;
+            border-bottom: 1px solid #3a3a3a;
+            padding-bottom: 3px;
+        }
+
+        /* Correction Box */
+        .correction-box {
+            background-color: #2d2d2d;
+            border: 1px solid #444;
+            border-radius: 6px;
+            padding: 20px;
+            margin-bottom: 20px;
+        }
+        .correction-box h2 {
+            color: #ffab70;
+            margin-top: 0;
+        }
+        .correction-box .correct {
+            color: #7ee787;
+        }
+        .correction-box .incorrect {
+            color: #f85149;
+            text-decoration: line-through;
+        }
+
+        /* Code Blocks */
+        pre {
+            background-color: #1e1e1e;
+            border: 1px solid #444;
+            border-radius: 6px;
+            padding: 15px;
+            overflow-x: auto;
+            font-family: "SFMono-Regular", Consolas, "Liberation Mono", Menlo, monospace;
+            font-size: 14px;
+        }
+        code {
+            font-family: inherit;
+        }
+        
+        /* Hierarchy Diagram */
+        .hierarchy {
+            font-family: monospace;
+            background: #222;
+            padding: 15px;
+            border-radius: 5px;
+            border: 1px solid #444;
+        }
+
+        /* Table */
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            margin-top: 15px;
+        }
+        th, td {
+            border: 1px solid #444;
+            padding: 10px;
+            text-align: left;
+        }
+        th {
+            background-color: #333;
+        }
+        td {
+            background-color: #2d2d2d;
+        }
+
+    </style>
+</head>
+<body>
+
+    <div class="container">
+        <header>
+            <h1>Four-Level Hierarchical Parallelization <span>Visual Guide</span></h1>
+        </header>
+
+        <nav>
+            <button id="btn-seq-0" class="active" onclick="showSection('seq-0')">Start Here</button>
+            <button id="btn-seq-1" onclick="showSection('seq-1')">Overview</button>
+            <button id="btn-seq-2" onclick="showSection('seq-2')">Level 0: Layers</button>
+            <button id="btn-seq-3" onclick="showSection('seq-3')">Level 1: OpenMP</button>
+            <button id="btn-seq-4" onclick="showSection('seq-4')">Level 2: Cache</button>
+            <button id="btn-seq-5" onclick="showSection('seq-5')">Level 3: SIMD</button>
+            <button id="btn-seq-6" onclick="showSection('seq-6')">Level 4: LAPACK</button>
+            <button id="btn-seq-7" onclick="showSection('seq-7')">Total System</button>
+            <button id="btn-seq-8" onclick="showSection('seq-8')">Summary</button>
+        </nav>
+
+        <main id="content-area">
+
+            <section id="seq-0" class="content-section active">
+                <h2>Start Here: What is a "Zone"?</h2>
+                <div class="correction-box">
+                    <h2>IMPORTANT CLARIFICATION</h2>
+                    <p class="correct">✅ <strong>CORRECT Definition:</strong><br>
+                    <strong>Zone = Layer between two adjacent contour lines</strong><br>
+                    - Zone $z_i$ is bounded by contour $C_i$ (upper) and $C_{i+1}$ (lower)<br>
+                    - M zones means N = M+1 contour lines<br>
+                    - Each zone is a <strong>BEM computational domain</strong> with two boundaries</p>
+                    
+                    <p class="incorrect">❌ <strong>INCORRECT (Previous Misunderstanding):</strong><br>
+                    - Zone = Independent drainage sub-catchment<br>
+                    - M = 30 independent watershed areas</p>
+                </div>
+                <h3>Overview: The Four Levels</h3>
+                <pre class="hierarchy">
+┌─────────────────────────────────────────────────────────────┐
+│ LEVEL 0: Contour-Layer Parallelism                         │
+│ ↓ M = 30 elevation layers (between 31 contour lines)       │
+│ ↓ Each layer: computational domain with 2 contour bounds   │
+│                                                             │
+│  ┌────────────────────────────────────────────────────┐   │
+│  │ LEVEL 1: Row-Level OpenMP Parallelism              │   │
+│  │ ↓ P = 6 threads, each computing N/P rows           │   │
+│  │                                                     │   │
+│  │  ┌─────────────────────────────────────────────┐  │   │
+│  │  │ LEVEL 2: Cache-Aware Blocking               │  │   │
+│  │  │ ↓ B×B tiles (B=32) for L2 cache reuse      │  │   │
+│  │  │                                             │  │   │
+│  │  │  ┌─────────────────────────────────────┐   │  │   │
+│  │  │  │ LEVEL 3: SIMD Vectorization         │   │  │   │
+│  │  │  │ ↓ AVX2 4-way parallelism            │   │  │   │
+│  │  │  │   [dx dx dx dx] computed at once   │   │  │   │
+│  │  │  └─────────────────────────────────────┘   │  │   │
+│  │  └─────────────────────────────────────────────┘  │   │
+│  └────────────────────────────────────────────────────┘   │
+└─────────────────────────────────────────────────────────────┘</pre>
+            </section>
+
+            <section id="seq-1" class="content-section">
+                <h2>SEQUENCE 1: Overview - The Big Picture</h2>
+                
+                <h3>Frame 1: Sequential Baseline (Before Parallelization)</h3>
+                <pre>
+DONTAKO WATERSHED - SEQUENTIAL PROCESSING
+═══════════════════════════════════════════
+
+┌─────────────────────────────────────────────────────────┐
+│ 🏔️ WATERSHED STRUCTURE:                                │
+│                                                         │
+│ N = 31 contour lines (C₁, C₂, ..., C₃₁)               │
+│ M = 30 elevation layers (zones) between contours      │
+│                                                         │
+│  Layer 1 (C₁-C₂)  → [████████████] 11.0 hours         │
+│  Layer 2 (C₂-C₃)  → [████████████] 11.0 hours         │
+│  ...                                                   │
+│  Layer 30(C₃₀-C₃₁)→ [████████████] 11.0 hours         │
+│                                                         │
+│  TOTAL TIME: 30 × 11 hr = 330 hours (≈14 days!)       │
+└─────────────────────────────────────────────────────────┘
+
+Each layer contains:
+  N = 10,740 boundary segments
+  Matrix size: 10,740 × 10,740
+  Memory: 2.76 GB per layer
+</pre>
+
+                <h3>Frame 2: After Four-Level Parallelization</h3>
+                <pre>
+PARALLEL PROCESSING WITH FOUR LEVELS
+═══════════════════════════════════════════
+
+┌─────────────────────────────────────────────────────────┐
+│ Level 0: Process layers sequentially (memory limited)  │
+│ Levels 1-3: Parallel within each layer (77× speedup)   │
+│                                                         │
+│  Layer 1 (C₁-C₂)  → [██] 8.6 min ✓                    │
+│  Layer 2 (C₂-C₃)  → [██] 8.6 min ✓                    │
+│  ...                                                   │
+│  Layer 30(C₃₀-C₃₁)→ [██] 8.6 min ✓                    │
+│                                                         │
+│  TOTAL TIME: 30 × 8.6 min = 4.3 hours                  │
+│  SPEEDUP: 330 hr → 4.3 hr = 77×                        │
+└─────────────────────────────────────────────────────────┘
+</pre>
+            </section>
+
+            <section id="seq-2" class="content-section">
+                <h2>SEQUENCE 2: Level 0 - Contour-Layer Parallelism</h2>
+
+                <h3>Frame 1: Watershed Vertical Structure</h3>
+                <pre>
+DONTAKO WATERSHED TOPOLOGY (CORRECTED)
+══════════════════════════════════════════════
+
+Vertical Cross-Section View:
+
+Elevation
+2000m  ━━━━━━━━━━━━━━━━━━━━━━  C₁ (Hilltop contour)
+       ╔════════════════════╗
+       ║   Layer z₁         ║  ← BEM domain 1
+1983m  ╚════════════════════╝
+       ━━━━━━━━━━━━━━━━━━━━━━  C₂
+       ╔════════════════════╗
+       ║   Layer z₂         ║  ← BEM domain 2
+1967m  ╚════════════════════╝
+       ━━━━━━━━━━━━━━━━━━━━━━  C₃
+           ...
+       ╔════════════════════╗
+       ║   Layer z₃₀        ║  ← BEM domain 30
+1500m  ╚════════════════════╝
+       ━━━━━━━━━━━━━━━━━━━━━━  C₃₁ (Outlet contour)
+       🌊 River/Outlet
+
+</pre>
+                <h3>Frame 2: Why Layers Can Be Computed Independently</h3>
+                <pre>
+BEM COMPUTATIONAL INDEPENDENCE
+═══════════════════════════════════════════
+
+For Layer $z_i$ (between contours $C_i$ and $C_{i+1}$):
+
+Problem: Solve $\nabla^2h(x,y) = 0$ in domain $\Omega_i$
+
+Boundary Conditions (Dirichlet):
+  • Upper boundary $C_i$:   $h(x,y) = h_i$   (known elevation)
+  • Lower boundary $C_{i+1}$: $h(x,y) = h_{i+1}$ (known elevation)
+
+KEY INSIGHT:
+  Matrix system for layer $z_i$ only depends on:
+    - Geometry of $C_i$ and $C_{i+1}$ (independent of other layers)
+    - Boundary values $h_i$ and $h_{i+1}$ (independent of other layers)
+    
+  Therefore: Can solve all layers in parallel!
+</pre>
+                <h3>Frame 3: Sequential Processing (Current Implementation)</h3>
+                <pre>
+LEVEL 0: SEQUENTIAL LAYER PROCESSING
+═══════════════════════════════════════════
+
+Reason: Memory constraint (32 GB RAM)
+  Each layer needs: 2.76 GB
+  All 30 layers: 82.8 GB (exceeds available RAM)
+  
+Solution: Process one layer at a time
+
+Time →
+  0s      514s     1028s     ...   15,420s
+  ├────────┼────────┼────────┼────────┤
+  [Layer 1]                             (8.6 min)
+          [Layer 2]                     (8.6 min)
+                  [Layer 3]             (8.6 min)
+                                ...
+</pre>
+                <h3>Frame 4: Future Parallel Processing (128 GB RAM)</h3>
+                <pre>
+LEVEL 0: PARALLEL LAYER PROCESSING (FUTURE)
+═══════════════════════════════════════════
+
+Hardware: 128 GB RAM
+  Can process all M=30 layers in parallel!
+
+Time →
+  0s                                      514s
+  ├───────────────────────────────────────┤
+  
+  [Layer 1 ]████████████████████████████████░
+  [Layer 2 ]████████████████████████████████░
+  ...
+  [Layer 30]████████████████████████████████░
+  
+  All layers finish simultaneously!
+  
+Speedup: 15,420s → 514s = 30× additional speedup!
+Combined: 77× (per-layer) × 30× (layer-level) = 2,310× total
+</pre>
+            </section>
+
+            <section id="seq-3" class="content-section">
+                <h2>SEQUENCE 3: Level 1 - Row-Level OpenMP Parallelism</h2>
+                
+                <h3>Frame 1: Matrix Structure (Single Layer)</h3>
+                <pre>
+LEVEL 1: PARALLEL MATRIX ASSEMBLY
+═══════════════════════════════════════════
+Problem: Compute N×N matrices H and G for layer $z_i$
+  N = 10,740 boundary segments
+  Total elements: N² = 115,347,600 elements
+  
+Each element $H_{ij}$ computed independently
+Key insight: NO DEPENDENCIES between rows!
+</pre>
+
+                <h3>Frame 2: Sequential Processing (Before Level 1)</h3>
+                <pre>
+SEQUENTIAL ROW-BY-ROW COMPUTATION
+═══════════════════════════════════════════
+Single thread processes all rows:
+CPU Utilization:
+  Core 0: ████████████████████ 100%
+  Core 1: ░░░░░░░░░░░░░░░░░░░░   0%  ← Idle!
+  Core 2: ░░░░░░░░░░░░░░░░░░░░   0%  ← Idle!
+  Core 3: ░░░░░░░░░░░░░░░░░░░░   0%  ← Idle!
+  Core 4: ░░░░░░░░░░░░░░░░░░░░   0%  ← Idle!
+  Core 5: ░░░░░░░░░░░░░░░░░░░░   0%  ← Idle!
+
+Time: 3,673 seconds per layer
+</pre>
+
+                <h3>Frame 3: Parallel Processing with OpenMP</h3>
+                <pre>
+PARALLEL ROW-BY-ROW COMPUTATION
+═══════════════════════════════════════════
+P = 6 threads, each processing N/P rows
+
+All threads work simultaneously!
+
+CPU Utilization:
+  Core 0: ████████████████████ 100%
+  Core 1: ████████████████████ 100%
+  Core 2: ████████████████████ 100%
+  Core 3: ████████████████████ 100%
+  Core 4: ████████████████████ 100%
+  Core 5: ████████████████████ 100%
+
+Time: 874 seconds per layer (from 3,673s)
+Speedup: 4.2× (efficiency: 4.2/6 = 70%)
+
+Code:
+  #pragma omp parallel for schedule(static) num_threads(6)
+  for (int i = 0; i < N; i++) {
+      compute_matrix_row(i, H, G, boundary_points);
+  }
+</pre>
+            </section>
+
+            <section id="seq-4" class="content-section">
+                <h2>SEQUENCE 4: Level 2 - Cache-Aware Blocking</h2>
+                
+                <h3>Frame 1: Memory Hierarchy Challenge</h3>
+                <pre>
+MEMORY ACCESS PATTERNS
+═══════════════════════════════════════════
+AMD EPYC 7313P Memory Hierarchy:
+  L2 cache: 512 KB/core
+  DRAM: 32 GB (latency: 200+ cycles)
+
+Problem: Without blocking:
+  ┌──────────────────────────────────────────┐
+  │ Compute H[i][0]  → Load $x_i$, $x_0$          │
+  │ Compute H[i][1]  → Load $x_i$, $x_1$          │  $x_i$ reloaded!
+  │ Compute H[i][2]  → Load $x_i$, $x_2$          │  $x_i$ reloaded!
+  └──────────────────────────────────────────┘
+Result: Cache thrashing, 42% miss rate!
+</pre>
+
+                <h3>Frame 2: Cache Blocking Strategy</h3>
+                <pre>
+BLOCKED MATRIX COMPUTATION
+═══════════════════════════════════════════
+Block size: B = 32 rows × 32 columns
+
+Computation order:
+  For each B×B tile:
+    1. Load source points for B rows → Stays in L2 cache
+    2. Load target segment for B columns → Stays in L2 cache
+    3. Compute all B² elements in tile
+    
+Each tile:
+  • Fits in L2 cache (512 KB)
+  • Total data < 10 KB << 512 KB ✓
+</pre>
+
+                <h3>Frame 3: Cache Hit Rate Improvement</h3>
+                <pre>
+CACHE PERFORMANCE COMPARISON
+═══════════════════════════════════════════
+WITHOUT BLOCKING (Row-major):
+  L2 cache miss rate: 42%
+
+WITH BLOCKING (B=32):
+  L2 cache miss rate: 12%
+  Reduction factor: B = 32× fewer DRAM accesses!
+
+Performance Impact:
+  Time: 874s → 547s
+  Speedup: 1.6× additional
+</pre>
+            </section>
+
+            <section id="seq-5" class="content-section">
+                <h2>SEQUENCE 5: Level 3 - SIMD Vectorization (AVX2)</h2>
+                
+                <h3>Frame 1: Scalar vs Vector Processing</h3>
+                <pre>
+SIMD CONCEPT (Single Instruction, Multiple Data)
+═══════════════════════════════════════════
+SCALAR PROCESSING (one element at a time):
+  Time: 4 iterations × (5 ops/iter) = 20 operations
+
+VECTOR PROCESSING (4 elements at once):
+  __m256d dx_vec = _mm256_sub_pd(x_tgt_vec, x_src_vec);
+  __m256d r_vec = _mm256_sqrt_pd(r2_vec);
+  Time: 1 iteration × 5 ops = 5 operations (4× faster!)
+
+AVX2 Register (256 bits = 4× 64-bit doubles):
+  ┌──────────┬──────────┬──────────┬──────────┐
+  │ double 0 │ double 1 │ double 2 │ double 3 │
+  └──────────┴──────────┴──────────┴──────────┘
+</pre>
+
+                <h3>Frame 2: Vectorized Gaussian Quadrature</h3>
+                <pre>
+16-POINT GAUSSIAN QUADRATURE (VECTORIZED)
+═══════════════════════════════════════════
+Traditional scalar loop:
+  for (int k = 0; k < 16; k++) { ... }
+  Time: 16 iterations
+
+Vectorized (4 points at once):
+  for (int k = 0; k < 16; k += 4) {
+      // Load 4 Gauss points & weights simultaneously
+      __m256d xi_vec = _mm256_load_pd(&gauss_points[k]);
+      // ... compute 4 points at once ...
+  }
+  Time: 4 iterations (4× fewer than scalar!)
+</pre>
+
+                <h3>Frame 3: SIMD Challenges - log() and atan2()</h3>
+                <pre>
+SIMD CHALLENGE: LOG() AND ATAN2()
+═══════════════════════════════════════════
+Problem: BEM kernel contains transcendental functions
+  G(P,Q) = -(1/2π) ln|P-Q|
+  AVX2 has no native _mm256_log_pd or _mm256_atan2_pd!
+
+Solution: HYBRID Scalar/Vector ✓ (CHOSEN)
+  • Vectorize distance computations (40%)
+  • Fall back to scalar for log/atan2 (60%)
+  • Maintains full accuracy
+
+Measured Performance:
+  Pure scalar: 547 seconds
+  Hybrid SIMD: 338 seconds
+  Speedup: 1.6×
+</pre>
+            </section>
+
+            <section id="seq-6" class="content-section">
+                <h2>SEQUENCE 6: Level 4 - LAPACK Integration</h2>
+                
+                <h3>Frame 1: Two-Phase Architecture</h3>
+                <pre>
+COMPLETE HYBRID ARCHITECTURE
+═══════════════════════════════════════════
+
+PHASE 1: Custom Assembly (Levels 1-3)
+  • Compute matrices H and G
+  • Memory-bound
+  • Custom 3-level optimization
+  • Time: 338 s (from 3,673 s)
+  • Speedup: 10.9×
+                    ↓
+PHASE 2: LAPACK Solve (Level 4)
+  • LU factorization: DGETRF(A)
+  • Compute-bound, O(N³)
+  • Multi-threaded BLAS-3
+  • Time: 119 s (from 35,858 s)
+  • Speedup: 301×
+                    ↓
+  • Solve: DGETRS(L, U, b)
+
+TOTAL SPEEDUP: 77×
+</pre>
+
+                <h3>Frame 2: Thread Management</h3>
+                <pre>
+PHASE-BASED EXPLICIT THREAD CONTROL
+═══════════════════════════════════════════
+
+Key Problem: Prevent oversubscription!
+  OpenMP threads (6) + LAPACK threads (6) = 12 threads
+  But only 6 physical cores available!
+
+Solution: Mutual exclusion
+
+PHASE 1: Custom Assembly
+  ┌─────────────────────────────────────┐
+  │ setenv OPENBLAS_NUM_THREADS 1       │
+  │                                     │
+  │ #pragma omp parallel num_threads(6) │
+  │ { ... }                             │
+  │                                     │
+  │ OpenMP:  ████ (6 threads active)   │
+  │ LAPACK:  ░░░░ (idle)                │
+  └─────────────────────────────────────┘
+            ↓
+PHASE 2: LAPACK Solve
+  ┌─────────────────────────────────────┐
+  │ setenv OPENBLAS_NUM_THREADS 6       │
+  │                                     │
+  │ LAPACKE_dgetrf(...);                │
+  │                                     │
+  │ OpenMP:  ░░░░ (idle)                │
+  │ LAPACK:  ████ (6 threads active)   │
+  └─────────────────────────────────────┘
+
+Result: Perfect 100% core utilization, no contention.
+</pre>
+            </section>
+
+            <section id="seq-7" class="content-section">
+                <h2>SEQUENCE 7: Complete System Animation</h2>
+                
+                <h3>Frame 1: Timeline View (11 hours → 8.6 minutes)</h3>
+                <pre>
+COMPLETE TRANSFORMATION: SEQUENTIAL → PARALLEL
+═══════════════════════════════════════════════
+
+BEFORE (Sequential baseline):
+Time scale: 0                            11 hours
+           ├─────────────────────────────────────┤
+Assembly:  [████]  3,673 s (1.02 hr)
+LU Solve:  [████████████████████████] 35,858 s (9.96 hr)
+Total: 39,586 seconds = 11.0 hours per layer
+       
+       
+AFTER (Four-level parallel):
+Time scale: 0      8.6 minutes
+           ├───────────────┤
+Assembly:  [██████] 338 s (5.6 min)   ← Levels 1-3
+LU Solve:  [████] 119 s (2.0 min)     ← Level 4 
+Total: 514 seconds = 8.6 minutes per layer
+
+Speedup: 11.0 hours / 8.6 minutes = 77×
+
+For M=30 layers:
+  Before: 330 hours (≈14 days)
+  After:  4.3 hours (half a workday!)
+  Speedup: 77×
+</pre>
+            </section>
+            
+            <section id="seq-8" class="content-section">
+                <h2>Summary: The Four-Level Hierarchy (CORRECTED)</h2>
+                
+                <pre class="hierarchy">
+┌─────────────────────────────────────────────────────────────┐
+│ LEVEL 0: Contour-Layer Parallelism                         │
+│   Current: Sequential (memory-limited, 32 GB)               │
+│   M = 30 elevation layers (between N=31 contours)          │
+│   Each layer: BEM domain bounded by 2 contour lines        │
+│   Future:  Parallel (30× with 128 GB RAM)                  │
+│                                                             │
+│  ┌─────────────────────────────────────────────────────┐   │
+│  │ LEVEL 1: Row-Level OpenMP Parallelism                │   │
+│  │   Benefit: 4.2× speedup (70% efficiency)             │   │
+│  │                                                       │   │
+│  │  ┌─────────────────────────────────────────────┐    │   │
+│  │  │ LEVEL 2: Cache-Aware Blocking               │    │   │
+│  │  │   Block size: B = 32 (fits in L2 cache)     │    │   │
+│  │  │   Benefit: 1.6× additional (6.7× cumulative)│    │   │
+│  │  │                                             │    │   │
+│  │  │  ┌─────────────────────────────────────┐   │    │   │
+│  │  │  │ LEVEL 3: SIMD Vectorization (AVX2)  │   │    │   │
+│  │  │  │   Benefit: 1.6× additional (10.9×)  │   │    │   │
+│  │  │  └─────────────────────────────────────┘   │    │   │
+│  │  └─────────────────────────────────────────────┘    │   │
+│  └─────────────────────────────────────────────────────┘   │
+│                                                             │
+│  + LEVEL 4: LAPACK Integration (301× solver speedup)       │
+└─────────────────────────────────────────────────────────────┘
+</pre>
+                
+                <h3>Final Tally</h3>
+                <table>
+                    <thead>
+                        <tr>
+                            <th>Phase</th>
+                            <th>Sequential Time</th>
+                            <th>Parallel Time</th>
+                            <th>Speedup</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        <tr>
+                            <td>Assembly</td>
+                            <td>3,673 s</td>
+                            <td>338 s</td>
+                            <td>10.9×</td>
+                        </tr>
+                        <tr>
+                            <td>Solver</td>
+                            <td>35,858 s</td>
+                            <td>119 s</td>
+                            <td>301×</td>
+                        </tr>
+                        <tr>
+                            <td><strong>Total (per layer)</strong></td>
+                            <td><strong>39,586 s (11.0 hr)</strong></td>
+                            <td><strong>514 s (8.6 min)</strong></td>
+                            <td><strong>77.0×</strong></td>
+                        </tr>
+                    </tbody>
+                </table>
+            </section>
+
+        </main>
+    </div>
+
+    <script>
+        // Simple JavaScript for tab navigation
+        const contentArea = document.getElementById('content-area');
+        const sections = contentArea.getElementsByTagName('section');
+        const navButtons = document.getElementsByTagName('nav')[0].getElementsByTagName('button');
+
+        function showSection(sectionId) {
+            // Hide all sections
+            for (let i = 0; i < sections.length; i++) {
+                sections[i].classList.remove('active');
+            }
+
+            // Deactivate all buttons
+            for (let i = 0; i < navButtons.length; i++) {
+                navButtons[i].classList.remove('active');
+            }
+
+            // Show the target section
+            document.getElementById(sectionId).classList.add('active');
+
+            // Activate the target button
+            document.getElementById('btn-' + sectionId).classList.add('active');
+            
+            // Scroll to top of content
+            contentArea.scrollTop = 0;
+        }
+
+        // Show the first section by default
+        document.addEventListener('DOMContentLoaded', () => {
+            showSection('seq-0');
+        });
+    </script>
+
+</body>
+</html>

@@ -1,0 +1,596 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Infographic: SEQUENCE 7 & Animated Summary (Corrected)</title>
+    <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+Thai:wght@400;700&family=Noto+Sans:wght@400;700;900&display=swap" rel="stylesheet">
+    <style>
+        :root {
+            --color-primary: #004a99; /* Academic Blue */
+            --color-secondary: #0073e6; /* Assembly / L1-L3 */
+            --color-accent: #ff6600; /* LAPACK / Solve */
+            --color-danger: #dc3545;
+            --color-success: #28a745;
+            --color-simd: #911EB4; /* Level 3 */
+            --color-cache: #F58231; /* Level 2 */
+            --color-text: #333;
+            --color-bg: #f4f7f6;
+            --color-slide-bg: #ffffff;
+            --color-code-bg: #f8f8f8;
+            --color-border: #ddd;
+        }
+
+        body {
+            font-family: 'Noto Sans', 'Noto Sans Thai', sans-serif;
+            background-color: var(--color-bg);
+            color: var(--color-text);
+            padding: 30px;
+        }
+
+        .infographic-container {
+            max-width: 1400px;
+            margin: auto;
+            background: var(--color-slide-bg);
+            border: 1px solid var(--color-border);
+            border-radius: 10px;
+            box-shadow: 0 6px 18px rgba(0,0,0,0.07);
+            margin-bottom: 30px;
+            overflow: hidden;
+        }
+
+        header {
+            padding: 20px 40px;
+            border-bottom: 2px solid var(--color-accent);
+        }
+        header h1 {
+            font-size: 2rem;
+            color: var(--color-primary);
+        }
+        header p {
+            font-size: 1.2rem;
+            color: #555;
+        }
+
+        .sequence-frames {
+            display: grid;
+            grid-template-columns: 1fr 1fr; /* 2 frames */
+            gap: 1px;
+            background-color: var(--color-border);
+            border-top: 1px solid var(--color-border);
+        }
+
+        .frame {
+            background: var(--color-slide-bg);
+            padding: 30px;
+            display: flex;
+            flex-direction: column;
+            min-height: 600px; /* Set a min height for animations */
+        }
+        
+        .frame.summary-frame {
+            grid-column: 1 / -1; /* Span all columns */
+            border-top: 1px solid var(--color-border);
+        }
+
+        .frame-title {
+            font-size: 1.3rem;
+            font-weight: 700;
+            color: var(--color-primary);
+            margin-bottom: 20px;
+            border-bottom: 2px solid #eee;
+            padding-bottom: 10px;
+        }
+        .frame-title .step {
+            display: inline-block;
+            background: var(--color-primary);
+            color: white;
+            border-radius: 50%;
+            width: 30px;
+            height: 30px;
+            line-height: 30px;
+            text-align: center;
+            font-size: 1rem;
+            margin-right: 10px;
+        }
+        
+        .kpi-box {
+            border: 1px solid var(--color-border);
+            border-radius: 8px;
+            padding: 15px;
+            margin-top: 15px;
+            text-align: center;
+        }
+        .kpi-box .kpi-title {
+            font-size: 0.9rem;
+            font-weight: 700;
+            color: #555;
+            margin-bottom: 5px;
+        }
+        .kpi-box .kpi-value {
+            font-size: 2.2rem;
+            font-weight: 900;
+        }
+        .kpi-box .kpi-value.good { color: var(--color-success); }
+        .kpi-box .kpi-value.bad { color: var(--color-danger); }
+
+        /* --- SEQUENCE 7 Visualizations --- */
+        .comparison-panel {
+            display: flex;
+            flex-direction: column;
+            gap: 20px;
+        }
+        .comparison-panel h4 {
+            font-size: 1.5rem;
+            text-align: center;
+            padding: 10px;
+            border-radius: 8px;
+        }
+        .comparison-panel.before h4 { background: #fff0f0; color: var(--color-danger); }
+        .comparison-panel.after h4 { background: #f0fff4; color: var(--color-success); }
+        
+        /* Frame 1: Timeline "Squeeze" Animation */
+        .timeline-squeeze-box {
+            padding: 20px;
+            background: var(--color-code-bg);
+            border-radius: 8px;
+        }
+        .timeline-bar {
+            display: flex;
+            width: 100%;
+            height: 40px;
+            border-radius: 4px;
+            overflow: hidden;
+            border: 2px solid;
+            margin-bottom: 10px;
+        }
+        .timeline-bar .segment {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: white;
+            font-size: 0.75rem;
+            font-weight: 700;
+            overflow: hidden;
+            white-space: nowrap;
+        }
+        .segment.assembly { background: var(--color-secondary); }
+        .segment.solve { background: var(--color-accent); }
+        .segment.other { background: #aaa; }
+        
+        .timeline-before { border-color: var(--color-danger); }
+        .timeline-after { border-color: var(--color-success); animation: squeeze-in 2s forwards; }
+        
+        @keyframes squeeze-in {
+            /* 77.13x speedup */
+            0% { transform: scaleX(77.13); transform-origin: left; }
+            100% { transform: scaleX(1); transform-origin: left; }
+        }
+
+        /* Frame 2: Live Dashboard */
+        #live-dashboard {
+            border: 2px solid var(--color-border);
+            border-radius: 8px;
+            background: #fdfdfd;
+            flex-grow: 1;
+        }
+        #phase-display {
+            padding: 15px;
+            text-align: center;
+            font-size: 1.3rem;
+            font-weight: 900;
+            transition: all 0.4s ease;
+        }
+        .gauge-panel {
+            display: flex;
+            gap: 20px;
+            padding: 0 20px 20px 20px;
+        }
+        .gauge {
+            flex: 1;
+            text-align: center;
+        }
+        .gauge-name { font-weight: 700; }
+        .gauge-body {
+            width: 100%;
+            height: 80px;
+            background: #eee;
+            border-radius: 40px 40px 0 0;
+            position: relative;
+            overflow: hidden;
+        }
+        .gauge-fill {
+            position: absolute;
+            bottom: 0; left: 0;
+            width: 100%;
+            height: 100%;
+            background: var(--color-success);
+            transform-origin: bottom center;
+            transition: all 0.4s ease;
+        }
+        .gauge-cover {
+            position: absolute;
+            bottom: -10px; left: 10%;
+            width: 80%;
+            height: 100%;
+            background: #fdfdfd;
+            border-radius: 50% 50% 0 0;
+        }
+        .gauge-value {
+            position: absolute;
+            bottom: 5px;
+            left: 50%;
+            transform: translateX(-50%);
+            font-size: 1.5rem;
+            font-weight: 900;
+        }
+        
+        #cpu-cores {
+            display: grid;
+            grid-template-columns: repeat(6, 1fr);
+            gap: 10px;
+            padding: 20px;
+            background: #333;
+            border-top: 1px solid var(--color-border);
+        }
+        .core-light {
+            height: 30px;
+            border-radius: 4px;
+            background: #555;
+            transition: all 0.1s;
+            animation: core-blink 1s infinite alternate;
+        }
+        @keyframes core-blink {
+            0% { opacity: 0.4; }
+            100% { opacity: 1; }
+        }
+
+        /* Dashboard States */
+        #live-dashboard.phase-assembly #phase-display {
+            background: var(--color-secondary); color: white;
+        }
+        /* 69% = 0.345 turn */
+        #live-dashboard.phase-assembly #mem-gauge-fill {
+            transform: rotate(0.345turn); 
+            background: var(--color-cache);
+        }
+        #live-dashboard.phase-assembly #mem-gauge-value { color: var(--color-cache); }
+        #live-dashboard.phase-assembly .core-light { background: var(--color-secondary); }
+        
+        #live-dashboard.phase-solve #phase-display {
+            background: var(--color-accent); color: white;
+        }
+        /* 30% = 0.15 turn (Assumed) */
+        #live-dashboard.phase-solve #mem-gauge-fill {
+            transform: rotate(0.15turn);
+            background: var(--color-success);
+        }
+        #live-dashboard.phase-solve #mem-gauge-value { color: var(--color-success); }
+        #live-dashboard.phase-solve .core-light { background: var(--color-accent); }
+
+        /* CPU Stall Animation */
+        .stall-viz {
+            text-align: center;
+            margin-top: 20px;
+        }
+        .cpu-icon {
+            font-size: 4rem;
+        }
+        .stall-text {
+            font-size: 1.5rem;
+            font-weight: 900;
+            color: var(--color-danger);
+            animation: stall-flash 1.5s infinite;
+        }
+        @keyframes stall-flash {
+            0%, 100% { opacity: 1; }
+            50% { opacity: 0.2; }
+        }
+        
+        /* --- SUMMARY Visualizations --- */
+        .summary-hierarchy {
+            border: 3px solid var(--color-primary);
+            border-radius: 8px;
+            background: #fdfdfd;
+            padding: 20px;
+            margin-top: 10px;
+            text-align: center;
+            position: relative;
+        }
+        .summary-title {
+            display: block; font-size: 1.3rem; font-weight: 700;
+            color: var(--color-primary); margin-bottom: 15px;
+        }
+        .summary-level {
+            border: 2px dashed #aaa;
+            border-radius: 6px;
+            padding: 15px;
+            margin: 15px;
+            background: white;
+            text-align: left;
+            position: relative;
+            opacity: 0; /* Hidden by default */
+            animation: fadeInDown 0.6s ease-out forwards;
+        }
+        .level-kpi {
+            position: absolute;
+            top: 10px;
+            right: 15px;
+            font-size: 1.3rem;
+            font-weight: 900;
+        }
+        
+        .summary-level h4 {
+            font-size: 1.1rem;
+            border: none;
+            margin: 0 0 10px 0;
+            padding: 0;
+            color: var(--color-primary);
+        }
+        .summary-level p {
+            font-size: 0.95rem;
+            margin: 0;
+        }
+        
+        .summary-level.l0 { border-color: var(--color-danger); background: #fff8f8; animation-delay: 0.2s; }
+        .summary-level.l0 h4 { color: var(--color-danger); }
+        .summary-level.l1 { border-color: var(--color-secondary); animation-delay: 0.7s; }
+        .summary-level.l2 { border-color: var(--color-cache); animation-delay: 1.2s; }
+        .summary-level.l2 h4 { color: var(--color-cache); }
+        .summary-level.l3 { border-color: var(--color-simd); animation-delay: 1.7s; }
+        .summary-level.l3 h4 { color: var(--color-simd); }
+        
+        .lapack-summary-box {
+            border: 3px solid var(--color-accent);
+            background: #fff8f0;
+            margin: 15px;
+            padding: 15px;
+            border-radius: 6px;
+            text-align: left;
+            position: relative;
+            opacity: 0; /* Hidden by default */
+            animation: fadeInDown 0.6s ease-out forwards;
+            animation-delay: 2.2s;
+        }
+        .lapack-summary-box h4 {
+            font-size: 1.1rem;
+            border: none;
+            margin: 0 0 10px 0;
+            padding: 0;
+            color: var(--color-accent);
+        }
+        
+        .total-kpi-box {
+            position: absolute;
+            top: -20px;
+            right: 20px;
+            background: var(--color-success);
+            color: white;
+            padding: 10px 20px;
+            border-radius: 8px;
+            box-shadow: 0 4px 10px rgba(0,0,0,0.2);
+            opacity: 0;
+            animation: fadeInDown 0.6s ease-out forwards;
+            animation-delay: 2.7s;
+        }
+        .total-kpi-box .kpi-title {
+            font-size: 1rem;
+            font-weight: 700;
+            margin: 0;
+        }
+        .total-kpi-box .kpi-value {
+            font-size: 2.5rem;
+            font-weight: 900;
+            margin: 0;
+            line-height: 1;
+        }
+        
+        @keyframes fadeInDown {
+            0% { opacity: 0; transform: translateY(-20px); }
+            100% { opacity: 1; transform: translateY(0); }
+        }
+
+        /* Responsive */
+        @media (max-width: 900px) {
+            .sequence-frames {
+                grid-template-columns: 1fr;
+            }
+            .frame:not(:last-child) {
+                border-right: none;
+                border-bottom: 1px solid var(--color-border);
+            }
+        }
+    </style>
+</head>
+<body>
+
+    <div class="infographic-container">
+        <header>
+            <h1>SEQUENCE 7: Animated Dashboard (Corrected)</h1>
+            <p>ภาพรวมการเปรียบเทียบ "ก่อน" (Static) และ "หลัง" (Live Dashboard) - (Benchmark 10 Zones)</p>
+        </header>
+
+        <div class="sequence-frames">
+            
+            <div class="frame">
+                <div class="comparison-panel before">
+                    <h4>BEFORE (Sequential)</h4>
+                    
+                    <div class="kpi-box">
+                        <div class="kpi-title">Total Time (Benchmark 10 Zones)</div>
+                        <div class="kpi-value bad">10.8 Hours</div>
+                        (38,974.7 วินาที)
+                    </div>
+                    
+                    <div class="timeline-squeeze-box" style="margin-top: 20px;">
+                        <div class="timeline-bar timeline-before">
+                            <div class="segment assembly" style="flex-basis: 9.3%;">Assembly (9.3%)</div>
+                            <div class="segment solve" style="flex-basis: 90.7%;">LU Solve (90.7%)</div>
+                        </div>
+                    </div>
+
+                    <div class="stall-viz">
+                        <div class="cpu-icon">💻</div>
+                        <div class="stall-text">CPU IDLE<br>(1 Core Working)</div>
+                        <p style="margin-top: 15px;">
+                            (อ้างอิง Part 1, Sec 3.5) การทำงานแบบ Sequential ใช้ CPU เพียง 1 Core และติดคอขวด (Bottleneck) ที่ Phase 2 (LU Solve) ถึง <strong>90.7%</strong> ของเวลาทั้งหมด
+                        </p>
+                    </div>
+                </div>
+            </div>
+            <div class="frame">
+                <div class="comparison-panel after">
+                    <h4>AFTER (Hybrid Parallel)</h4>
+                    
+                    <div class="kpi-box">
+                        <div class="kpi-title">Total Time (Benchmark 10 Zones)</div>
+                        <div class="kpi-value good">8.4 Minutes</div>
+                        (505.3 วินาที) &mdash; <strong>77.13x Speedup!</strong>
+                    </div>
+
+                    <div class="timeline-squeeze-box" style="margin-top: 20px; overflow: hidden;">
+                        <div class="timeline-bar timeline-after">
+                            <div class="segment assembly" style="flex-basis: 74.0%;">Assembly (74.0%)</div>
+                            <div class="segment solve" style="flex-basis: 26.0%;">Solve (26.0%)</div>
+                        </div>
+                    </div>
+                    
+                    <div id="live-dashboard" class="phase-assembly">
+                        <div id="phase-display">PHASE 1: ASSEMBLY</div>
+                        <div class="gauge-panel">
+                            <div class="gauge">
+                                <div class="gauge-name">CPU Utilization (6 Cores)</div>
+                                <div class="gauge-body">
+                                    <div class="gauge-fill" style="transform: rotate(0.447turn); background: var(--color-success);"></div> <div class="gauge-cover"></div>
+                                    <div class="gauge-value" style="color: var(--color-success);">89.5%</div>
+                                </div>
+                            </div>
+                            <div class="gauge">
+                                <div class="gauge-name">Memory Bandwidth</div>
+                                <div class="gauge-body">
+                                    <div class="gauge-fill" id="mem-gauge-fill"></div>
+                                    <div class="gauge-cover"></div>
+                                    <div class="gauge-value" id="mem-gauge-value">69%</div>
+                                </div>
+                            </div>
+                        </div>
+                        <div id="cpu-cores">
+                            <div class="core-light"></div><div class="core-light"></div>
+                            <div class="core-light"></div><div class="core-light"></div>
+                            <div class="core-light"></div><div class="core-light"></div>
+                        </div>
+                    </div>
+                    
+                </div>
+            </div>
+            </div>
+    </div>
+
+    <div class="infographic-container">
+        <header>
+            <h1>SUMMARY: The Four-Level Hierarchy (Corrected Build-up)</h1>
+            <p>สรุปกลยุทธ์การเพิ่มประสิทธิภาพทั้งระบบ (N≈2685, M=10, P=6)</p>
+        </header>
+
+        <div class="sequence-frames" style="grid-template-columns: 1fr;">
+            
+            <div class="frame summary-frame">
+                <div class="summary-hierarchy">
+                    
+                    <div class="total-kpi-box">
+                        <div class="kpi-title">TOTAL SPEEDUP</div>
+                        <div class="kpi-value">77.13×</div>
+                    </div>
+
+                    <span class="summary-title">Complete Workflow (M=10 Layers Benchmark)</span>
+
+                    <div class="summary-level l0">
+                        <h4>Level 0: Sequential Zone Processing</h4>
+                        <div class="level-kpi" style="color: var(--color-danger);">1.0×</div>
+                        <p>
+                            ประมวลผล <strong>M=10 Layers</strong> ทีละชั้น (Sequential) เพราะ RAM 32GB (ต้องการ 27.6GB)
+                            <br><strong>Status:</strong> Sequential (Potential: 8-9× with more RAM)
+                        </p>
+                    </div>
+
+                    <div class="summary-level l1">
+                        <h4>Level 1: Row-Level OpenMP</h4>
+                        <div class="level-kpi" style="color: var(--color-secondary);">5.37×</div>
+                        <p>
+                            ภายใน 1 Layer, แบ่ง <strong>N≈2,685 แถว</strong> ให้ <strong>P=6 Threads</strong> ทำงานพร้อมกัน (Assembly Phase)
+                            <br><strong>Status:</strong> High Efficiency (89.5%). Not memory-bound.
+                        </p>
+                    </div>
+
+                    <div class="summary-level l2">
+                        <h4>Level 2: Cache-Aware Blocking</h4>
+                        <div class="level-kpi" style="color: var(--color-cache);">8.32× <span style="font-size: 0.8rem; opacity: 0.7;">(Cumulative)</span></div>
+                        <p>
+                            ภายใน 1 Thread, ประมวลผลทีละบล็อก <strong>B=32 (24.6 KB)</strong> เพื่อให้ข้อมูลพอดีใน L2 Cache
+                            <br><strong>Status:</strong> L2 Cache Misses reduced 63%.
+                        </p>
+                    </div>
+
+                    <div class="summary-level l3">
+                        <h4>Level 3: SIMD (AVX2)</h4>
+                        <div class="level-kpi" style="color: var(--color-simd);">10.90× <span style="font-size: 0.8rem; opacity: 0.7;">(Cumulative)</span></div>
+                        <p>
+                            ภายใน 1 บล็อก, ประมวลผล <strong>4 <code>double</code></strong> พร้อมกันด้วย AVX2/FMA
+                            <br><strong>Status:</strong> Bottlenecked by scalar <code>log()</code>/<code>sqrt()</code>. (Overall 1.31× boost)
+                        </p>
+                    </div>
+                    <div class="lapack-summary-box">
+                        <h4>+ LAPACK Integration (Solver Phase)</h4>
+                        <div class="level-kpi" style="color: var(--color-accent);">303.6×</div>
+                        <p>
+                            แก้ปัญหาคอขวด 90.7% (O(N³)) โดยใช้ <strong>Multi-Threaded BLAS (DGETRF)</strong>
+                            <br><strong>Status:</strong> 35,281 วินาที &rarr; <strong>116 วินาที</strong>. (ตัวคูณ Speedup หลัก)
+                        </p>
+                    </div>
+
+                </div>
+            </div>
+        </div>
+    </div>
+
+
+    <script>
+        const dashboard = document.getElementById('live-dashboard');
+        const phaseDisplay = document.getElementById('phase-display');
+        const memGaugeFill = document.getElementById('mem-gauge-fill');
+        const memGaugeValue = document.getElementById('mem-gauge-value');
+        
+        // (อ้างอิง Part 1, Sec 9.3) สัดส่วนเวลาใหม่ Assembly 74.0%, Solve 26.0%
+        const assemblyTime = 74.0;
+        const solveTime = 26.0;
+        const totalPhaseTime = assemblyTime + solveTime;
+        
+        // Animate the dashboard to flip between Assembly and Solve
+        function animateDashboard() {
+            if (dashboard.classList.contains('phase-assembly')) {
+                // Currently Assembly, switch to Solve
+                dashboard.classList.remove('phase-assembly');
+                dashboard.classList.add('phase-solve');
+                phaseDisplay.innerText = 'PHASE 2: LU SOLVE (26.0%)';
+                memGaugeValue.innerText = '30%'; // (Assumed, Compute-bound)
+                
+                // Stay in Solve phase for its proportion of time
+                setTimeout(animateDashboard, (solveTime / totalPhaseTime) * 4000); // 4-second total cycle
+            } else {
+                // Currently Solve, switch to Assembly
+                dashboard.classList.remove('phase-solve');
+                dashboard.classList.add('phase-assembly');
+                phaseDisplay.innerText = 'PHASE 1: ASSEMBLY (74.0%)';
+                memGaugeValue.innerText = '69%'; // (From Part 2, Sec 14.3)
+                
+                // Stay in Assembly phase for its proportion of time
+                setTimeout(animateDashboard, (assemblyTime / totalPhaseTime) * 4000);
+            }
+        }
+
+        // Start the animation loop
+        setTimeout(animateDashboard, 1000); // Initial delay
+    </script>
+
+</body>
+</html>

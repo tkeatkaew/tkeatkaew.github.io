@@ -1,0 +1,323 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Four‑Level Hierarchical Parallelization — Infographic</title>
+<style>
+  :root{
+    --bg:#0b1020;
+    --card:#121a34;
+    --ink:#e8eefc;
+    --muted:#9ab0ff;
+    --accent:#6ae3ff;
+    --accent2:#a5ff8a;
+    --warn:#ffca76;
+    --hot:#ff7a90;
+    --ok:#86f7a1;
+    --grid:#1c274a;
+  }
+  *{box-sizing:border-box}
+  body{
+    margin:0;
+    background:linear-gradient(180deg,#0a0f1f 0%,#0b1020 60%,#0a0e1c 100%);
+    color:var(--ink);
+    font:16px/1.45 Inter, ui-sans-serif, system-ui, -apple-system, Segoe UI, Roboto, "Helvetica Neue", Arial, "Noto Sans", "Apple Color Emoji","Segoe UI Emoji","Segoe UI Symbol";
+    padding:32px;
+  }
+  header{
+    display:grid;
+    grid-template-columns:1fr auto;
+    gap:16px;
+    align-items:end;
+    margin-bottom:24px;
+  }
+  h1{
+    margin:0;
+    font-size:clamp(20px,3.2vw,40px);
+    letter-spacing:.3px;
+  }
+  .sub{
+    color:var(--muted);
+    font-size:clamp(12px,1.6vw,14px);
+  }
+  .grid{
+    display:grid;
+    gap:16px;
+  }
+  @media(min-width:980px){
+    .grid.cols-3{grid-template-columns:repeat(3,1fr)}
+    .grid.cols-2{grid-template-columns:repeat(2,1fr)}
+    .grid.cols-4{grid-template-columns:repeat(4,1fr)}
+  }
+  .card{
+    background:linear-gradient(180deg,rgba(255,255,255,.04),rgba(255,255,255,.01));
+    border:1px solid #1c274a;
+    border-radius:16px;
+    padding:18px 18px 16px;
+    position:relative;
+    overflow:hidden;
+    box-shadow:0 8px 24px rgba(7,10,25,.35);
+  }
+  .kicker{ text-transform:uppercase; letter-spacing:.12em; font-weight:700; font-size:12px; color:var(--muted)}
+  h2{margin:.35rem 0 0.6rem;font-size:clamp(18px,2.4vw,24px)}
+  .pill{
+    display:inline-flex;
+    gap:8px;
+    align-items:center;
+    padding:6px 10px;
+    border-radius:999px;
+    border:1px solid #23315d;
+    background:#0e152b;
+    color:var(--muted);
+    font-size:12px;
+  }
+  .hl{color:var(--accent)}
+  .num{font-weight:800; color:var(--accent2)}
+  .row{display:flex; gap:12px; align-items:center}
+  .tag{padding:3px 8px;border-radius:8px;background:#0f1a35;border:1px solid #24315c;color:#c0d1ff;font-size:12px}
+  .note{color:#b6c5ff;font-size:13px;opacity:.9}
+  .mono{font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, "Liberation Mono", "Courier New", monospace;}
+  .bar{height:14px;border-radius:8px;background:#18224a;position:relative;overflow:hidden}
+  .bar > span{position:absolute;left:0;top:0;bottom:0;background:linear-gradient(90deg,var(--accent),#59f3cf);box-shadow:0 0 16px rgba(106,227,255,.45) inset}
+  .bar.red > span{background:linear-gradient(90deg,#ff7a90,#ffd08e)}
+  .metric{display:grid;grid-template-columns:auto 1fr auto;gap:8px;align-items:center;margin:.3rem 0}
+  .metric .label{color:#c7d4ff;font-size:13px}
+  .metric .value{font-weight:800}
+  .gridline{
+    background-image: linear-gradient(#111a33,#111a33), 
+                      linear-gradient(to right, transparent 0, transparent calc(100% - 1px), #111a33 calc(100% - 1px)),
+                      linear-gradient(#111a33,#111a33);
+    background-repeat:no-repeat;
+    background-size: 1px 100%, 100% 1px, 1px 100%;
+    background-position: left top, left bottom, right top;
+    border-radius:14px;
+  }
+  .code{
+    background:#0f1630;border:1px solid #24315c;border-radius:12px;padding:10px 12px;font-size:13px;white-space:pre;overflow:auto;
+  }
+  .legend{display:flex;gap:8px;flex-wrap:wrap}
+  .legend .key{display:inline-flex;gap:8px;align-items:center}
+  .swatch{width:14px;height:14px;border-radius:4px}
+  svg{max-width:100%;height:auto;display:block}
+  footer{opacity:.8;color:#aac3ff;margin-top:24px;font-size:12px}
+</style>
+</head>
+<body>
+<header>
+  <div>
+    <h1>Four‑Level Hierarchical Parallelization (BEM SWP)</h1>
+    <div class="sub">Infographic summary for the corrected visual guide — zone‑layer model, OpenMP strategies, cache blocking, and SIMD.</div>
+  </div>
+  <div class="pill">Version: 7 Nov 2025 • Author: Parallel BEM</div>
+</header>
+
+<div class="grid cols-3">
+  <section class="card gridline">
+    <div class="kicker">Clarification</div>
+    <h2>What is a <span class="hl">Zone</span>?</h2>
+    <p><strong>Zone = the layer between two adjacent contour lines</strong> (e.g., C<sub>i</sub> to C<sub>i+1</sub>). Each zone is an independent BEM domain bounded by exactly two contours.</p>
+    <div class="legend">
+      <span class="key"><span class="swatch" style="background:var(--accent)"></span>Upper contour C<sub>i</sub></span>
+      <span class="key"><span class="swatch" style="background:var(--accent2)"></span>Lower contour C<sub>i+1</sub></span>
+      <span class="key"><span class="swatch" style="background:#7de2ff"></span>BEM domain Ω<sub>i</sub></span>
+    </div>
+    <svg viewBox="0 0 640 180" aria-label="Zone diagram">
+      <defs>
+        <linearGradient id="g1" x1="0" x2="1">
+          <stop offset="0" stop-color="#1b2a4f"/>
+          <stop offset="1" stop-color="#0e1733"/>
+        </linearGradient>
+      </defs>
+      <rect x="0" y="0" width="640" height="180" fill="url(#g1)" rx="12"/>
+      <path d="M30,50 Q160,20 300,50 T610,48" fill="none" stroke="#6ae3ff" stroke-width="2.5"/>
+      <path d="M30,130 Q160,100 300,130 T610,128" fill="none" stroke="#a5ff8a" stroke-width="2.5"/>
+      <path d="M30,50 Q160,20 300,50 T610,48 L610,128 Q460,100 300,130 T30,130 Z" fill="#1a2a50aa"/>
+      <text x="34" y="40" fill="#6ae3ff" font-size="12">Cᵢ (upper)</text>
+      <text x="34" y="145" fill="#a5ff8a" font-size="12">Cᵢ₊₁ (lower)</text>
+      <text x="420" y="95" fill="#cbe1ff" font-size="13">Ωᵢ: BEM domain (Zone)</text>
+    </svg>
+    <p class="note">A watershed with N=31 contours implies M=30 zones (layers).</p>
+  </section>
+
+  <section class="card gridline">
+    <div class="kicker">Overview</div>
+    <h2>The Four Levels</h2>
+    <ul>
+      <li><strong>Level 0 — Contour‑Layer Parallelism:</strong> independent zones between contours.</li>
+      <li><strong>Level 1 — Row‑Level OpenMP:</strong> split matrix rows across threads.</li>
+      <li><strong>Level 2 — Cache‑Aware Blocking:</strong> compute in B×B tiles (B=32).</li>
+      <li><strong>Level 3 — SIMD Vectorization:</strong> AVX2 processes 4 Gauss points at once.</li>
+    </ul>
+    <svg viewBox="0 0 620 190" aria-label="Hierarchy">
+      <rect x="0" y="0" width="620" height="190" rx="12" fill="#0f1730"/>
+      <g transform="translate(14,16)">
+        <rect width="592" height="36" rx="8" fill="#15224a" stroke="#223064"/>
+        <text x="12" y="24" fill="#cfe0ff" font-weight="700">LEVEL 0: Contour‑Layer Parallelism</text>
+        <g transform="translate(18,52)">
+          <rect width="556" height="36" rx="8" fill="#142245" stroke="#223064"/>
+          <text x="12" y="24" fill="#cfe0ff" font-weight="700">LEVEL 1: Row‑Level OpenMP (P threads)</text>
+          <g transform="translate(18,52)">
+            <rect width="520" height="36" rx="8" fill="#132042" stroke="#223064"/>
+            <text x="12" y="24" fill="#cfe0ff" font-weight="700">LEVEL 2: Cache‑Aware Blocking (B×B tiles)</text>
+            <g transform="translate(18,52)">
+              <rect width="484" height="36" rx="8" fill="#111e3e" stroke="#223064"/>
+              <text x="12" y="24" fill="#cfe0ff" font-weight="700">LEVEL 3: SIMD Vectorization (AVX2 ×4)</text>
+            </g>
+          </g>
+        </g>
+      </g>
+    </svg>
+    <div class="note">This hierarchy is applied per zone; Level 0 can also be parallelized with enough RAM.</div>
+  </section>
+
+  <section class="card gridline">
+    <div class="kicker">Per‑Layer Runtime</div>
+    <h2>Before vs After (per layer)</h2>
+    <div class="metric">
+      <div class="label">Sequential</div>
+      <div class="bar red"><span style="width:100%"></span></div>
+      <div class="value mono">11.0 h</div>
+    </div>
+    <div class="metric">
+      <div class="label">Four‑Level Parallel</div>
+      <div class="bar"><span style="width:1.3%"></span></div>
+      <div class="value mono">8.6 min</div>
+    </div>
+    <p class="note">Speedup ≈ <strong>77×</strong> per layer.</p>
+    <svg viewBox="0 0 620 110" aria-label="Layer totals">
+      <text x="10" y="22" fill="#bcd1ff">For M=30 layers:</text>
+      <rect x="10" y="32" width="580" height="18" rx="6" fill="#18224a"/>
+      <rect x="10" y="32" width="560" height="18" rx="6" fill="#ff7a90"/>
+      <text x="572" y="45" text-anchor="end" fill="#ffe1e7" class="mono">330 h</text>
+      <rect x="10" y="72" width="580" height="18" rx="6" fill="#18224a"/>
+      <rect x="10" y="72" width="35" height="18" rx="6" fill="#6ae3ff"/>
+      <text x="56" y="85" fill="#dff9ff" class="mono">4.3 h</text>
+    </svg>
+    <div class="note">Totals: 330 h → 4.3 h for 30 layers.</div>
+  </section>
+</div>
+
+<div class="grid cols-2" style="margin-top:16px">
+  <section class="card gridline">
+    <div class="kicker">Level 0</div>
+    <h2>Contour‑Layer Parallelism</h2>
+    <p>Each zone is solved with BEM using only its <em>two</em> bounding contours (Dirichlet on elevations).</p>
+    <div class="grid cols-2">
+      <div>
+        <div class="tag">Independence</div>
+        <ul>
+          <li>No data dependency between zones</li>
+          <li>Can process in any order</li>
+          <li>Memory limits may force sequential at this level</li>
+        </ul>
+        <div class="tag">Memory</div>
+        <ul>
+          <li>~2.76 GB per layer</li>
+          <li>30 layers → 82.8 GB</li>
+        </ul>
+      </div>
+      <div>
+        <div class="tag">Future (128 GB RAM)</div>
+        <p>Run layers concurrently for additional ~30× speedup (e.g., 5 zones × 6 cores = 30 cores).</p>
+        <div class="bar"><span style="width:85%"></span></div>
+        <p class="note">Combined with per‑layer speedup: up to ≈2,310× overall (illustrative).</p>
+      </div>
+    </div>
+  </section>
+
+  <section class="card gridline">
+    <div class="kicker">Level 1</div>
+    <h2>Row‑Level OpenMP</h2>
+    <p>Rows of the dense matrices <span class="mono">H</span> and <span class="mono">G</span> are independent — perfect for <span class="mono">#pragma omp parallel for</span>.</p>
+    <div class="code mono">#pragma omp parallel for schedule(static) num_threads(6)
+for (int i = 0; i &lt; N; i++) {
+    compute_matrix_row(i, H, G, boundary_points);
+}</div>
+    <ul>
+      <li>Measured: <strong>4.2×</strong> vs 1 core (6 threads, ~70% efficiency)</li>
+      <li>Limits: memory bandwidth, mild load imbalance, barriers</li>
+    </ul>
+  </section>
+</div>
+
+<div class="grid cols-2" style="margin-top:16px">
+  <section class="card gridline">
+    <div class="kicker">Level 2</div>
+    <h2>Cache‑Aware Blocking (B=32)</h2>
+    <ul>
+      <li>Compute tiles of <strong>32×32</strong> elements → reuse source/target data in L2</li>
+      <li>DRAM loads reduced by ~<strong>32×</strong>; miss rate ↓; bandwidth ↑</li>
+      <li>Observed time: 874 s → 547 s for assembly (tile + parallel)</li>
+    </ul>
+    <svg viewBox="0 0 620 140" aria-label="Tile sketch">
+      <rect x="0" y="0" width="620" height="140" rx="12" fill="#0f1730"/>
+      <g transform="translate(24,20)">
+        <rect width="320" height="100" fill="#14224a" rx="8"/>
+        <g>
+          <!-- draw a few tiles -->
+          <rect x="8" y="8" width="48" height="48" fill="#1b2a54" rx="6"/>
+          <rect x="60" y="8" width="48" height="48" fill="#1b2a54" rx="6"/>
+          <rect x="112" y="8" width="48" height="48" fill="#1b2a54" rx="6"/>
+          <rect x="8" y="60" width="48" height="32" fill="#1b2a54" rx="6"/>
+          <rect x="60" y="60" width="48" height="32" fill="#1b2a54" rx="6"/>
+          <rect x="112" y="60" width="48" height="32" fill="#1b2a54" rx="6"/>
+        </g>
+        <text x="196" y="72" fill="#cfe0ff">B×B tiles processed in L2</text>
+      </g>
+    </svg>
+    <p class="note">Tip: combine with dynamic scheduling for uneven rows.</p>
+  </section>
+
+  <section class="card gridline">
+    <div class="kicker">Level 3</div>
+    <h2>SIMD Vectorization (AVX2)</h2>
+    <ul>
+      <li>Process 4 Gauss points per iteration (distance and kernel parts)</li>
+      <li>Use scalar fallback for <span class="mono">log/atan2</span> to keep accuracy and portability</li>
+      <li>Practical gain when paired with cache blocking</li>
+    </ul>
+    <div class="code mono">__m256d xi  = _mm256_load_pd(&amp;gp[k]);
+__m256d w   = _mm256_load_pd(&amp;gw[k]);
+__m256d x   = _mm256_fmadd_pd(xi, dx, x1);
+__m256d y   = _mm256_fmadd_pd(xi, dy, y1);
+__m256d dxv = _mm256_sub_pd(x, xs);
+__m256d dyv = _mm256_sub_pd(y, ys);
+__m256d r   = _mm256_sqrt_pd(_mm256_fmadd_pd(dxv,dxv,_mm256_mul_pd(dyv,dyv)));
+// accumulate ...</div>
+    <p class="note">Vectorize what’s safe; keep transcendental functions scalar.</p>
+  </section>
+</div>
+
+<div class="grid cols-2" style="margin-top:16px">
+  <section class="card gridline">
+    <div class="kicker">Threading</div>
+    <h2>Two‑Phase Thread Management</h2>
+    <ul>
+      <li><strong>Phase 1 (Assembly):</strong> OpenMP on, BLAS threads = 1</li>
+      <li><strong>Phase 2 (Solve):</strong> OpenMP idle, BLAS threads = P</li>
+    </ul>
+    <div class="code mono">setenv OPENBLAS_NUM_THREADS 1
+#pragma omp parallel num_threads(6) { /* Levels 1–3 */ }
+setenv OPENBLAS_NUM_THREADS 6
+LAPACKE_dgetrf(...); LAPACKE_dgetrs(...);</div>
+    <p class="note">Avoid oversubscription; keep 100% useful CPU.</p>
+  </section>
+
+  <section class="card gridline">
+    <div class="kicker">Why it matters</div>
+    <h2>From Days to Hours</h2>
+    <p>Dense BEM matrices love BLAS‑3. With the right hierarchy, we push the bottleneck into compute where CPUs shine.</p>
+    <ul>
+      <li>Per layer: 11.0 h → 8.6 min (77×)</li>
+      <li>30 layers: 330 h → 4.3 h</li>
+      <li>With Level‑0 parallel: illustrative overall &gt; 2,000×</li>
+    </ul>
+  </section>
+</div>
+
+<footer>
+  Built for the Parallel BEM project • This is a single‑file infographic (HTML/CSS/SVG). You can open it offline or embed it in your docs.
+</footer>
+</body>
+</html>

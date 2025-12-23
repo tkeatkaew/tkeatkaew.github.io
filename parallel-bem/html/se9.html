@@ -1,0 +1,3301 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+  <meta charset="UTF-8" />
+  <title>The 2026 Developer's Compass v3</title>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <style>
+    /* ========= GLOBAL STYLE ========= */
+    @import url("https://fonts.googleapis.com/css2?family=Kanit:wght@300;400;500;600;700&display=swap");
+
+    :root {
+      --primary-glow: #00c1ff;
+      --secondary-glow: #e040fb;
+      --bg-dark: #0b1020;
+      --bg-soft: #1c2035;
+      --bg-soft-2: #252a44;
+      --bg-soft-3: #2c3152;
+      --card-bg: rgba(16, 20, 40, 0.95);
+      --border-subtle: rgba(255, 255, 255, 0.08);
+      --accent-green: #00e676;
+      --accent-yellow: #ffeb3b;
+      --accent-red: #ff5252;
+      --accent-blue-soft: #40c4ff;
+      --accent-purple-soft: #b388ff;
+      --text-main: #f5f5ff;
+      --text-soft: #c3c8e8;
+      --text-muted: #8b90b3;
+      --badge-bg: rgba(255, 255, 255, 0.06);
+      --shadow-soft: 0 18px 55px rgba(0, 0, 0, 0.65);
+      --radius-lg: 18px;
+      --radius-pill: 999px;
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    body {
+      font-family: "Kanit", sans-serif;
+      background:
+        radial-gradient(circle at 0% 0%, rgba(0, 193, 255, 0.22), transparent 55%),
+        radial-gradient(circle at 100% 0%, rgba(224, 64, 251, 0.18), transparent 55%),
+        radial-gradient(circle at 50% 100%, rgba(63, 81, 181, 0.35), transparent 60%),
+        linear-gradient(145deg, #050814, #050814 45%, #0b1025 100%);
+      color: var(--text-main);
+      min-height: 100vh;
+      display: flex;
+      justify-content: center;
+      align-items: stretch;
+      padding: 24px;
+    }
+
+    .page-frame {
+      width: 100%;
+      max-width: 1120px;
+      border-radius: 24px;
+      background: radial-gradient(circle at 0% 0%, rgba(0, 193, 255, 0.22), transparent 55%),
+        radial-gradient(circle at 100% 0%, rgba(224, 64, 251, 0.2), transparent 55%),
+        radial-gradient(circle at 50% 100%, rgba(0, 150, 136, 0.18), transparent 60%),
+        linear-gradient(160deg, rgba(11, 16, 40, 0.98), rgba(10, 14, 30, 0.98));
+      box-shadow: var(--shadow-soft);
+      border: 1px solid rgba(255, 255, 255, 0.06);
+      display: flex;
+      flex-direction: column;
+      overflow: hidden;
+      position: relative;
+    }
+
+    .page-frame::before {
+      content: "";
+      position: absolute;
+      inset: 0;
+      background:
+        linear-gradient(
+          135deg,
+          rgba(0, 193, 255, 0.22),
+          rgba(224, 64, 251, 0.22),
+          rgba(0, 193, 255, 0.16)
+        );
+      mix-blend-mode: soft-light;
+      opacity: 0.16;
+      pointer-events: none;
+    }
+
+    .page-inner {
+      position: relative;
+      z-index: 1;
+      padding: 26px 26px 20px;
+      display: flex;
+      flex-direction: column;
+      gap: 24px;
+      max-height: calc(100vh - 48px);
+      overflow: hidden;
+    }
+
+    .main-layout {
+      display: grid;
+      grid-template-columns: minmax(0, 1.5fr) minmax(0, 2.1fr);
+      gap: 20px;
+      min-height: 0;
+    }
+
+    @media (max-width: 980px) {
+      body {
+        padding: 12px;
+      }
+
+      .page-inner {
+        max-height: none;
+      }
+
+      .main-layout {
+        grid-template-columns: minmax(0, 1fr);
+      }
+    }
+
+    /* ========= HEADER ========= */
+    .header {
+      display: flex;
+      align-items: center;
+      gap: 18px;
+      padding: 8px 10px 4px;
+      border-radius: 18px;
+      background: radial-gradient(
+          circle at 0% 0%,
+          rgba(0, 193, 255, 0.35),
+          transparent 55%
+        ),
+        radial-gradient(
+          circle at 100% 0%,
+          rgba(224, 64, 251, 0.28),
+          transparent 55%
+        ),
+        linear-gradient(
+          135deg,
+          rgba(10, 14, 30, 0.9),
+          rgba(16, 20, 46, 0.95),
+          rgba(12, 18, 40, 0.96)
+        );
+      border: 1px solid rgba(255, 255, 255, 0.12);
+      box-shadow: 0 12px 30px rgba(0, 0, 0, 0.5);
+    }
+
+    .icon-orb {
+      width: 58px;
+      height: 58px;
+      border-radius: 22px;
+      background:
+        radial-gradient(circle at 30% 20%, #fff, transparent 45%),
+        radial-gradient(circle at 70% 80%, rgba(0, 193, 255, 0.7), transparent 55%),
+        linear-gradient(135deg, #00c1ff, #e040fb);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 28px;
+      box-shadow: 0 0 0 1px rgba(255, 255, 255, 0.22),
+        0 16px 35px rgba(0, 0, 0, 0.7);
+    }
+
+    .header-main {
+      flex: 1;
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+    }
+
+    .badge-row {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      flex-wrap: wrap;
+      margin-bottom: 2px;
+    }
+
+    .badge {
+      font-size: 0.75rem;
+      padding: 3px 10px;
+      border-radius: var(--radius-pill);
+      background: rgba(4, 10, 30, 0.8);
+      color: var(--accent-blue-soft);
+      border: 1px solid rgba(64, 196, 255, 0.45);
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+    }
+
+    .badge span {
+      font-size: 0.8em;
+      opacity: 0.9;
+    }
+
+    .badge-variant {
+      color: var(--accent-purple-soft);
+      border-color: rgba(179, 136, 255, 0.52);
+    }
+
+    .header-title-row {
+      display: flex;
+      align-items: baseline;
+      flex-wrap: wrap;
+      gap: 6px 10px;
+    }
+
+    .title-main {
+      font-size: 1.65rem;
+      letter-spacing: 0.03em;
+      font-weight: 700;
+      background: linear-gradient(90deg, #ffffff, #d0e5ff, #f3d1ff);
+      -webkit-background-clip: text;
+      color: transparent;
+    }
+
+    .title-sub {
+      font-size: 0.92rem;
+      color: var(--text-soft);
+      opacity: 0.95;
+    }
+
+    .header-desc {
+      font-size: 0.86rem;
+      color: var(--text-muted);
+    }
+
+    .header-desc strong {
+      color: var(--accent-blue-soft);
+      font-weight: 500;
+    }
+
+    .header-meta {
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+      align-items: flex-end;
+      min-width: 180px;
+      font-size: 0.75rem;
+      color: var(--text-muted);
+    }
+
+    .header-meta-row {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      justify-content: flex-end;
+      flex-wrap: wrap;
+    }
+
+    .pill {
+      padding: 2px 10px;
+      border-radius: 999px;
+      background: rgba(255, 255, 255, 0.06);
+      border: 1px solid rgba(255, 255, 255, 0.14);
+      color: var(--text-soft);
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .pill-dot {
+      width: 7px;
+      height: 7px;
+      border-radius: 50%;
+      background: radial-gradient(circle, var(--accent-green), #008f4c);
+      box-shadow: 0 0 6px rgba(0, 230, 118, 0.8);
+    }
+
+    .pill-time {
+      border-color: rgba(255, 235, 59, 0.6);
+      color: var(--accent-yellow);
+    }
+
+    .pill-time .pill-dot {
+      background: radial-gradient(circle, var(--accent-yellow), #c8a600);
+      box-shadow: 0 0 6px rgba(255, 235, 59, 0.8);
+    }
+
+    .pill-size {
+      border-color: rgba(64, 196, 255, 0.6);
+      color: var(--accent-blue-soft);
+    }
+
+    /* ========= LEFT COLUMN ========= */
+    .left-column {
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+      min-width: 0;
+    }
+
+    .card {
+      position: relative;
+      border-radius: var(--radius-lg);
+      background: radial-gradient(
+          circle at 0% 0%,
+          rgba(0, 193, 255, 0.12),
+          transparent 58%
+        ),
+        radial-gradient(
+          circle at 100% 0%,
+          rgba(224, 64, 251, 0.22),
+          transparent 55%
+        ),
+        linear-gradient(145deg, rgba(17, 22, 60, 0.96), rgba(10, 14, 35, 0.98));
+      border: 1px solid var(--border-subtle);
+      padding: 14px 14px 12px;
+      box-shadow: 0 12px 30px rgba(0, 0, 0, 0.65);
+      overflow: hidden;
+    }
+
+    .card::before {
+      content: "";
+      position: absolute;
+      inset: 0;
+      background: radial-gradient(
+        circle at 20% -10%,
+        rgba(0, 193, 255, 0.1),
+        transparent 40%
+      );
+      opacity: 0.7;
+      pointer-events: none;
+    }
+
+    .card-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      margin-bottom: 8px;
+    }
+
+    .card-title {
+      font-size: 0.88rem;
+      font-weight: 600;
+      letter-spacing: 0.06em;
+      text-transform: uppercase;
+      color: var(--text-soft);
+      display: flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .card-title span.accent {
+      font-size: 1rem;
+      color: var(--accent-purple-soft);
+    }
+
+    .card-badges {
+      display: flex;
+      gap: 6px;
+      flex-wrap: wrap;
+    }
+
+    .tiny-pill {
+      font-size: 0.7rem;
+      padding: 2px 8px;
+      border-radius: 999px;
+      background: rgba(255, 255, 255, 0.04);
+      border: 1px solid rgba(255, 255, 255, 0.12);
+      color: var(--text-muted);
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+    }
+
+    .tiny-pill .dot-soft {
+      width: 6px;
+      height: 6px;
+      border-radius: 50%;
+      background: rgba(0, 193, 255, 0.8);
+    }
+
+    /* --- Student Info Form --- */
+    .student-form {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 10px;
+      margin-bottom: 8px;
+      position: relative;
+      z-index: 1;
+    }
+
+    .student-form-group {
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+    }
+
+    .student-label {
+      font-size: 0.75rem;
+      color: var(--text-muted);
+    }
+
+    .student-input {
+      padding: 7px 9px;
+      font-size: 0.8rem;
+      border-radius: 10px;
+      border: 1px solid rgba(255, 255, 255, 0.16);
+      background: rgba(3, 8, 26, 0.9);
+      color: var(--text-main);
+      outline: none;
+      transition: border-color 0.2s ease, box-shadow 0.2s ease, background 0.2s ease;
+    }
+
+    .student-input:focus {
+      border-color: rgba(0, 193, 255, 0.8);
+      background: rgba(8, 14, 40, 0.95);
+      box-shadow: 0 0 0 1px rgba(0, 193, 255, 0.5);
+    }
+
+    .student-input::placeholder {
+      color: rgba(195, 200, 232, 0.55);
+      font-size: 0.78rem;
+    }
+
+    @media (max-width: 720px) {
+      .student-form {
+        grid-template-columns: minmax(0, 1fr);
+      }
+    }
+
+    .year-select-row {
+      display: flex;
+      gap: 8px;
+      align-items: center;
+      margin-top: 2px;
+      flex-wrap: wrap;
+    }
+
+    .year-label {
+      font-size: 0.78rem;
+      color: var(--text-muted);
+    }
+
+    .year-select {
+      padding: 5px 9px;
+      border-radius: 999px;
+      border: 1px solid rgba(255, 255, 255, 0.18);
+      background: rgba(3, 8, 26, 0.9);
+      color: var(--text-soft);
+      font-size: 0.8rem;
+      outline: none;
+      cursor: pointer;
+    }
+
+    .year-select option {
+      background: #050814;
+      color: var(--text-main);
+    }
+
+    /* --- Interest selector --- */
+    .interest-grid {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 8px;
+      position: relative;
+      z-index: 1;
+    }
+
+    @media (max-width: 720px) {
+      .interest-grid {
+        grid-template-columns: minmax(0, 1fr);
+      }
+    }
+
+    .interest-card {
+      position: relative;
+      padding: 10px 10px 9px;
+      border-radius: 12px;
+      background: radial-gradient(
+          circle at 0% 0%,
+          rgba(0, 193, 255, 0.25),
+          transparent 50%
+        ),
+        linear-gradient(
+          140deg,
+          rgba(22, 28, 68, 0.95),
+          rgba(14, 18, 42, 0.96)
+        );
+      border: 1px solid rgba(255, 255, 255, 0.16);
+      cursor: pointer;
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+      transition: transform 0.18s ease, box-shadow 0.18s ease,
+        border-color 0.18s ease, background 0.18s ease;
+      overflow: hidden;
+    }
+
+    .interest-card::before {
+      content: "";
+      position: absolute;
+      inset: -40%;
+      background: radial-gradient(
+        circle at 0% 0%,
+        rgba(0, 193, 255, 0.06),
+        transparent 55%
+      );
+      opacity: 0;
+      transition: opacity 0.35s ease;
+      pointer-events: none;
+    }
+
+    .interest-card:hover {
+      transform: translateY(-1px) scale(1.01);
+      box-shadow: 0 12px 30px rgba(0, 0, 0, 0.7);
+      border-color: rgba(0, 193, 255, 0.7);
+      background: radial-gradient(
+          circle at 0% 0%,
+          rgba(0, 193, 255, 0.28),
+          transparent 52%
+        ),
+        linear-gradient(
+          140deg,
+          rgba(24, 32, 80, 0.97),
+          rgba(18, 22, 54, 0.98)
+        );
+    }
+
+    .interest-card:hover::before {
+      opacity: 1;
+    }
+
+    .interest-card.selected {
+      border-color: rgba(0, 230, 118, 0.9);
+      box-shadow: 0 0 0 1px rgba(0, 230, 118, 0.5), 0 14px 40px rgba(0, 0, 0, 0.85);
+      background: radial-gradient(
+          circle at 0% 0%,
+          rgba(0, 230, 118, 0.32),
+          transparent 55%
+        ),
+        linear-gradient(
+          145deg,
+          rgba(18, 40, 52, 0.98),
+          rgba(16, 32, 44, 0.98)
+        );
+    }
+
+    .interest-card.selected .interest-title,
+    .interest-card.selected .interest-tag {
+      color: var(--accent-green);
+    }
+
+    .interest-title {
+      font-size: 0.98rem;
+      font-weight: 500;
+      margin-bottom: 6px;
+      color: var(--primary-glow);
+    }
+
+    .interest-desc {
+      font-size: 0.78rem;
+      color: var(--text-soft);
+      line-height: 1.45;
+    }
+
+    .interest-bottom-row {
+      margin-top: 4px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 6px;
+      flex-wrap: wrap;
+    }
+
+    .interest-tag {
+      font-size: 0.72rem;
+      padding: 2px 8px;
+      border-radius: 999px;
+      background: rgba(4, 10, 28, 0.7);
+      border: 1px solid rgba(0, 193, 255, 0.4);
+      color: var(--accent-blue-soft);
+    }
+
+    .interest-meta {
+      font-size: 0.7rem;
+      color: var(--text-muted);
+      display: flex;
+      align-items: center;
+      gap: 4px;
+    }
+
+    .interest-meta span.dot {
+      width: 6px;
+      height: 6px;
+      border-radius: 50%;
+      background: rgba(255, 255, 255, 0.6);
+      opacity: 0.6;
+    }
+
+    .note {
+      margin-top: 8px;
+      font-size: 0.78rem;
+      color: var(--text-muted);
+      display: flex;
+      gap: 6px;
+      align-items: flex-start;
+    }
+
+    .note span {
+      color: var(--accent-yellow);
+    }
+
+    /* ========= RIGHT COLUMN (QUIZ + RESULT) ========= */
+    .right-column {
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+      min-width: 0;
+    }
+
+    .quiz-card {
+      flex: 1;
+      display: flex;
+      flex-direction: column;
+      border-radius: var(--radius-lg);
+      background: radial-gradient(
+          circle at 0% 0%,
+          rgba(0, 193, 255, 0.16),
+          transparent 58%
+        ),
+        radial-gradient(
+          circle at 100% 0%,
+          rgba(224, 64, 251, 0.16),
+          transparent 58%
+        ),
+        linear-gradient(
+          145deg,
+          rgba(10, 14, 35, 0.96),
+          rgba(12, 18, 44, 0.98)
+        );
+      border: 1px solid rgba(255, 255, 255, 0.12);
+      padding: 12px 14px 12px;
+      box-shadow: 0 14px 40px rgba(0, 0, 0, 0.75);
+      position: relative;
+      overflow: hidden;
+    }
+
+    .quiz-card::before {
+      content: "";
+      position: absolute;
+      inset: 0;
+      background: radial-gradient(
+        circle at 80% -20%,
+        rgba(0, 193, 255, 0.14),
+        transparent 55%
+      );
+      opacity: 0.6;
+      pointer-events: none;
+    }
+
+    .quiz-card-inner {
+      position: relative;
+      z-index: 1;
+      display: flex;
+      flex-direction: column;
+      height: 100%;
+      min-height: 0;
+    }
+
+    .quiz-header-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      margin-bottom: 6px;
+    }
+
+    .quiz-title-box {
+      display: flex;
+      flex-direction: column;
+      gap: 2px;
+    }
+
+    .quiz-title {
+      font-size: 0.9rem;
+      font-weight: 600;
+      color: var(--text-soft);
+      display: flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .quiz-title span {
+      font-size: 1rem;
+    }
+
+    .quiz-subtitle {
+      font-size: 0.76rem;
+      color: var(--text-muted);
+    }
+
+    .quiz-meta-badges {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      flex-wrap: wrap;
+      justify-content: flex-end;
+    }
+
+    .quiz-meta-pill {
+      font-size: 0.74rem;
+      padding: 2px 8px;
+      border-radius: 999px;
+      background: rgba(4, 10, 28, 0.9);
+      border: 1px solid rgba(255, 255, 255, 0.18);
+      color: var(--text-soft);
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+    }
+
+    .quiz-meta-pill .dot {
+      width: 6px;
+      height: 6px;
+      border-radius: 50%;
+      background: var(--accent-green);
+    }
+
+    .quiz-progress-bar-wrapper {
+      margin: 6px 0 10px;
+    }
+
+    .quiz-progress-track {
+      height: 6px;
+      width: 100%;
+      border-radius: 999px;
+      background: rgba(255, 255, 255, 0.06);
+      overflow: hidden;
+      position: relative;
+    }
+
+    .quiz-progress-fill {
+      position: absolute;
+      inset: 0;
+      width: 0%;
+      border-radius: 999px;
+      background: linear-gradient(
+        90deg,
+        rgba(0, 193, 255, 1),
+        rgba(0, 230, 118, 1)
+      );
+      box-shadow: 0 0 12px rgba(0, 193, 255, 0.9);
+      transition: width 0.28s ease-out;
+    }
+
+    .quiz-progress-label-row {
+      margin-top: 4px;
+      display: flex;
+      justify-content: space-between;
+      font-size: 0.7rem;
+      color: var(--text-muted);
+    }
+
+    .quiz-body {
+      flex: 1;
+      min-height: 0;
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+      margin-top: 4px;
+    }
+
+    .question-text {
+      font-size: 0.98rem;
+      font-weight: 500;
+      color: var(--text-main);
+      margin-bottom: 6px;
+    }
+
+    .question-note {
+      font-size: 0.75rem;
+      color: var(--text-muted);
+      margin-bottom: 6px;
+    }
+
+    .options-grid {
+      display: grid;
+      grid-template-columns: minmax(0, 1fr);
+      gap: 7px;
+      margin-bottom: 6px;
+    }
+
+    @media (min-width: 780px) {
+      .options-grid.two-cols {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+      }
+    }
+
+    .option {
+      border-radius: 11px;
+      padding: 8px 9px;
+      background: rgba(4, 10, 28, 0.94);
+      border: 1px solid rgba(255, 255, 255, 0.08);
+      cursor: pointer;
+      display: flex;
+      gap: 8px;
+      align-items: flex-start;
+      transition: transform 0.15s ease, box-shadow 0.15s ease,
+        border-color 0.15s ease, background 0.15s ease;
+      font-size: 0.8rem;
+      color: var(--text-soft);
+    }
+
+    .option:hover {
+      transform: translateY(-1px);
+      border-color: rgba(0, 193, 255, 0.6);
+      box-shadow: 0 10px 24px rgba(0, 0, 0, 0.7);
+      background: radial-gradient(
+          circle at 0% 0%,
+          rgba(0, 193, 255, 0.15),
+          transparent 55%
+        ),
+        rgba(8, 14, 40, 0.98);
+    }
+
+    .option.selected {
+      border-color: rgba(0, 230, 118, 0.9);
+      background: radial-gradient(
+          circle at 0% 0%,
+          rgba(0, 230, 118, 0.22),
+          transparent 50%
+        ),
+        rgba(10, 20, 40, 0.98);
+      box-shadow: 0 0 0 1px rgba(0, 230, 118, 0.6),
+        0 14px 34px rgba(0, 0, 0, 0.85);
+      color: var(--text-main);
+    }
+
+    .option-indicator {
+      width: 18px;
+      height: 18px;
+      border-radius: 50%;
+      border: 1px solid rgba(255, 255, 255, 0.25);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      margin-top: 1px;
+      font-size: 0.7rem;
+      flex-shrink: 0;
+      color: var(--text-muted);
+    }
+
+    .option.selected .option-indicator {
+      border-color: rgba(0, 230, 118, 0.9);
+      background: radial-gradient(
+        circle,
+        rgba(0, 230, 118, 0.9),
+        rgba(0, 150, 86, 1)
+      );
+      color: #020609;
+    }
+
+    .option-content {
+      display: flex;
+      flex-direction: column;
+      gap: 2px;
+    }
+
+    .option-label {
+      font-weight: 500;
+      font-size: 0.84rem;
+      color: #f8f8ff;
+    }
+
+    .option-helper {
+      font-size: 0.74rem;
+      color: var(--text-muted);
+    }
+
+    .quiz-footer {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-top: 4px;
+      gap: 8px;
+    }
+
+    .quiz-status {
+      font-size: 0.75rem;
+      color: var(--text-muted);
+    }
+
+    .btn {
+      border-radius: 999px;
+      padding: 7px 14px;
+      border: none;
+      background: linear-gradient(
+        120deg,
+        rgba(0, 193, 255, 0.95),
+        rgba(0, 230, 118, 0.95)
+      );
+      color: #020812;
+      font-size: 0.82rem;
+      font-weight: 600;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      box-shadow: 0 12px 30px rgba(0, 0, 0, 0.85),
+        0 0 0 1px rgba(255, 255, 255, 0.12);
+      transition: transform 0.15s ease, box-shadow 0.15s ease,
+        filter 0.15s ease;
+      white-space: nowrap;
+    }
+
+    .btn span {
+      font-size: 1rem;
+    }
+
+    .btn:hover {
+      transform: translateY(-1px);
+      filter: brightness(1.07);
+      box-shadow: 0 16px 36px rgba(0, 0, 0, 0.9);
+    }
+
+    .btn:disabled {
+      opacity: 0.5;
+      cursor: default;
+      transform: none;
+      box-shadow: none;
+    }
+
+    .btn-secondary {
+      background: rgba(4, 10, 30, 0.96);
+      border: 1px solid rgba(255, 255, 255, 0.2);
+      color: var(--text-soft);
+      box-shadow: none;
+    }
+
+    .btn-secondary:hover {
+      background: rgba(10, 16, 46, 0.98);
+      box-shadow: 0 12px 26px rgba(0, 0, 0, 0.8);
+    }
+
+    .btn-ghost {
+      background: transparent;
+      border: 1px dashed rgba(255, 255, 255, 0.25);
+      color: var(--text-soft);
+      box-shadow: none;
+    }
+
+    .btn-ghost:hover {
+      background: rgba(6, 10, 30, 0.9);
+    }
+
+    /* ========= RESULT CARD ========= */
+    .result-card {
+      border-radius: var(--radius-lg);
+      background: radial-gradient(
+          circle at 0% 0%,
+          rgba(0, 193, 255, 0.14),
+          transparent 55%
+        ),
+        radial-gradient(
+          circle at 100% 0%,
+          rgba(224, 64, 251, 0.14),
+          transparent 55%
+        ),
+        linear-gradient(
+          155deg,
+          rgba(10, 16, 40, 0.98),
+          rgba(12, 18, 46, 0.98)
+        );
+      border: 1px solid rgba(255, 255, 255, 0.12);
+      padding: 10px 14px 12px;
+      box-shadow: 0 14px 40px rgba(0, 0, 0, 0.8);
+      position: relative;
+      overflow: hidden;
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+    }
+
+    .result-card::before {
+      content: "";
+      position: absolute;
+      inset: 0;
+      background: radial-gradient(
+        circle at 100% 50%,
+        rgba(0, 193, 255, 0.25),
+        transparent 55%
+      );
+      opacity: 0.65;
+      pointer-events: none;
+    }
+
+    .result-card-inner {
+      position: relative;
+      z-index: 1;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+      max-height: 260px;
+      overflow: hidden;
+    }
+
+    @media (max-width: 980px) {
+      .result-card-inner {
+        max-height: none;
+      }
+    }
+
+    .result-header-row {
+      display: flex;
+      justify-content: space-between;
+      gap: 10px;
+      align-items: center;
+      margin-bottom: 2px;
+    }
+
+    .result-title-box {
+      display: flex;
+      flex-direction: column;
+      gap: 3px;
+    }
+
+    .result-title {
+      font-size: 1rem;
+      font-weight: 600;
+      color: var(--text-main);
+      display: flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .result-title span.big {
+      font-size: 1.1rem;
+    }
+
+    .result-subtitle {
+      font-size: 0.78rem;
+      color: var(--text-muted);
+    }
+
+    .result-meta-row {
+      display: flex;
+      flex-direction: column;
+      align-items: flex-end;
+      gap: 4px;
+      font-size: 0.72rem;
+      color: var(--text-muted);
+    }
+
+    .result-meta-row .pill {
+      padding: 2px 8px;
+      border-radius: 999px;
+      border-color: rgba(0, 193, 255, 0.7);
+      color: var(--accent-blue-soft);
+    }
+
+    .result-meta-row .pill .pill-dot {
+      background: radial-gradient(circle, var(--accent-blue-soft), #116f9b);
+      box-shadow: 0 0 6px rgba(64, 196, 255, 0.8);
+    }
+
+    .result-grid {
+      display: grid;
+      grid-template-columns: minmax(0, 1.4fr) minmax(0, 1.6fr);
+      gap: 10px;
+      min-height: 0;
+    }
+
+    @media (max-width: 980px) {
+      .result-grid {
+        grid-template-columns: minmax(0, 1fr);
+      }
+    }
+
+    .class-score-list {
+      border-radius: 12px;
+      background: rgba(4, 10, 30, 0.92);
+      border: 1px solid rgba(255, 255, 255, 0.12);
+      padding: 6px 8px;
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+      min-height: 0;
+    }
+
+    .class-score-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      font-size: 0.74rem;
+      color: var(--text-muted);
+      margin-bottom: 2px;
+    }
+
+    .score-badge {
+      padding: 1px 8px;
+      border-radius: 999px;
+      background: rgba(0, 193, 255, 0.12);
+      border: 1px solid rgba(0, 193, 255, 0.6);
+      color: var(--accent-blue-soft);
+    }
+
+    .class-score-row {
+      display: flex;
+      flex-direction: column;
+      gap: 3px;
+    }
+
+    .class-score-label-row {
+      display: flex;
+      justify-content: space-between;
+      gap: 6px;
+      font-size: 0.76rem;
+      color: var(--text-soft);
+    }
+
+    .class-score-label-main {
+      display: flex;
+      gap: 5px;
+      align-items: center;
+      max-width: 100%;
+    }
+
+    .class-chip {
+      font-size: 0.72rem;
+      padding: 1px 7px;
+      border-radius: 999px;
+      background: rgba(255, 255, 255, 0.06);
+      border: 1px solid rgba(255, 255, 255, 0.12);
+    }
+
+    .score-percent {
+      font-size: 0.74rem;
+      color: var(--text-soft);
+      white-space: nowrap;
+    }
+
+    .score-bar-track {
+      position: relative;
+      width: 100%;
+      height: 8px;
+      border-radius: 999px;
+      background: rgba(255, 255, 255, 0.06);
+      overflow: hidden;
+    }
+
+    .score-bar-fill {
+      position: absolute;
+      inset: 0;
+      width: 0%;
+      border-radius: 999px;
+      background: linear-gradient(
+        90deg,
+        rgba(0, 193, 255, 0.9),
+        rgba(0, 230, 118, 0.9)
+      );
+      box-shadow: 0 0 10px rgba(0, 193, 255, 0.9);
+      transition: width 0.45s ease-out;
+    }
+
+    .class-score-row.top-match .score-bar-fill {
+      background: linear-gradient(
+        90deg,
+        rgba(255, 235, 59, 1),
+        rgba(255, 152, 0, 1)
+      );
+      box-shadow: 0 0 12px rgba(255, 235, 59, 0.9);
+    }
+
+    .class-score-row.top-match .class-chip {
+      border-color: rgba(255, 235, 59, 0.85);
+      background: rgba(255, 235, 59, 0.1);
+      color: var(--accent-yellow);
+    }
+
+    .class-score-row.top-match .score-percent {
+      color: var(--accent-yellow);
+    }
+
+    .result-detail {
+      border-radius: 12px;
+      background: rgba(4, 10, 30, 0.94);
+      border: 1px solid rgba(255, 255, 255, 0.18);
+      padding: 7px 9px 8px;
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+      min-height: 0;
+    }
+
+    .result-detail-title {
+      font-size: 0.84rem;
+      font-weight: 600;
+      color: var(--accent-blue-soft);
+    }
+
+    .result-detail-body {
+      font-size: 0.76rem;
+      color: var(--text-soft);
+      line-height: 1.5;
+      max-height: 110px;
+      overflow-y: auto;
+    }
+
+    .result-detail-body b,
+    .result-detail-body strong {
+      color: #ffffff;
+      font-weight: 600;
+    }
+
+    .result-detail-body ul {
+      margin-left: 14px;
+      margin-top: 2px;
+    }
+
+    .result-detail-body li {
+      margin-bottom: 2px;
+    }
+
+    .result-footer-row {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 8px;
+      margin-top: 2px;
+    }
+
+    .result-footer-left {
+      font-size: 0.72rem;
+      color: var(--text-muted);
+    }
+
+    .result-footer-right {
+      display: flex;
+      gap: 6px;
+      align-items: center;
+    }
+
+    .btn-sm {
+      padding: 4px 10px;
+      font-size: 0.72rem;
+      border-radius: 999px;
+    }
+
+    .btn-outline {
+      background: transparent;
+      border: 1px solid rgba(255, 255, 255, 0.3);
+      color: var(--text-soft);
+      box-shadow: none;
+    }
+
+    .btn-outline:hover {
+      background: rgba(6, 10, 30, 0.95);
+      box-shadow: 0 8px 18px rgba(0, 0, 0, 0.75);
+    }
+
+    .btn-capture {
+      background: linear-gradient(
+        120deg,
+        rgba(0, 193, 255, 0.96),
+        rgba(179, 136, 255, 0.96)
+      );
+      color: #020813;
+      border: none;
+      box-shadow: 0 12px 30px rgba(0, 0, 0, 0.9);
+    }
+
+    .btn-capture:hover {
+      filter: brightness(1.07);
+    }
+
+    /* ========= FOOTNOTE / INFO ROW ========= */
+    .footer-row {
+      display: flex;
+      justify-content: space-between;
+      gap: 10px;
+      align-items: center;
+      font-size: 0.7rem;
+      color: var(--text-muted);
+      margin-top: 2px;
+    }
+
+    .footer-row a {
+      color: var(--accent-blue-soft);
+      text-decoration: none;
+    }
+
+    .footer-row a:hover {
+      text-decoration: underline;
+    }
+
+    .footer-right {
+      display: flex;
+      gap: 6px;
+      align-items: center;
+      flex-wrap: wrap;
+    }
+
+    .footer-chip {
+      padding: 2px 8px;
+      border-radius: 999px;
+      background: rgba(255, 255, 255, 0.06);
+      border: 1px solid rgba(255, 255, 255, 0.1);
+    }
+
+    /* ========= HIDE SCROLLBAR ========= */
+    .result-detail-body::-webkit-scrollbar {
+      width: 6px;
+    }
+
+    .result-detail-body::-webkit-scrollbar-track {
+      background: transparent;
+    }
+
+    .result-detail-body::-webkit-scrollbar-thumb {
+      background: rgba(255, 255, 255, 0.16);
+      border-radius: 999px;
+    }
+
+    /* For screenshot area */
+    #capture-area {
+      position: relative;
+    }
+
+    #capture-preview {
+      margin-top: 6px;
+      font-size: 0.7rem;
+      color: var(--text-muted);
+    }
+  </style>
+</head>
+<body>
+  <div class="page-frame">
+    <div class="page-inner">
+      <header class="header">
+        <div class="icon-orb">🧭</div>
+        <div class="header-main">
+          <div class="badge-row">
+            <div class="badge">
+              <span>🎓</span> CMU SE • Developer Orientation
+            </div>
+            <div class="badge badge-variant">
+              <span>🧬</span> The 2026 Developer's Compass v3
+            </div>
+          </div>
+          <div class="header-title-row">
+            <h1 class="title-main">แบบประเมินเส้นทางอาชีพสายซอฟต์แวร์ 2026</h1>
+            <span class="title-sub">สำรวจ “คลาส” ที่ใช่ + แม็ปรายวิชาตลอด 4 ปี</span>
+          </div>
+          <p class="header-desc">
+            แบบประเมินนี้จะถามคำถามเชิงสถานการณ์ <strong>40–50 ข้อ</strong> เพื่อดูแนวโน้มว่า
+            คุณเหมาะกับสาย <strong>Frontend / Backend / Platform(SRE) / AI-Data / Cybersecurity / Niche / Entrepreneur</strong>
+            และจะแนะนำ <strong>รายวิชา (ENGSExxx) ที่ควรโฟกัสในแต่ละปี</strong> ให้สอดคล้องกับผลลัพธ์
+          </p>
+        </div>
+        <div class="header-meta">
+          <div class="header-meta-row">
+            <div class="pill pill-time">
+              <span class="pill-dot"></span>
+              ใช้เวลาประเมิน ~ 12–18 นาที
+            </div>
+          </div>
+          <div class="header-meta-row">
+            <div class="pill pill-size">
+              <span class="pill-dot"></span>
+              40 คำถาม · 7 Career Classes
+            </div>
+          </div>
+        </div>
+      </header>
+
+      <!-- ==== MAIN LAYOUT ==== -->
+      <div class="main-layout">
+        <!-- LEFT COLUMN -->
+        <section class="left-column">
+          <!-- Student Info + Interest -->
+          <div class="card">
+            <div class="card-header">
+              <div class="card-title">
+                <span class="accent">👤</span> ข้อมูลนักศึกษา & ความสนใจเริ่มต้น
+              </div>
+              <div class="card-badges">
+                <div class="tiny-pill">
+                  <span class="dot-soft"></span> ใช้ประกอบคำแนะนำรายวิชา
+                </div>
+              </div>
+            </div>
+
+            <div class="student-form">
+              <div class="student-form-group">
+                <label class="student-label" for="studentNick">ชื่อเล่น</label>
+                <input
+                  type="text"
+                  id="studentNick"
+                  class="student-input"
+                  placeholder="เช่น กัง, นัท, ฝน"
+                />
+              </div>
+              <div class="student-form-group">
+                <label class="student-label" for="studentId">รหัสนักศึกษา</label>
+                <input
+                  type="text"
+                  id="studentId"
+                  class="student-input"
+                  placeholder="เช่น 66xxxxxx"
+                />
+              </div>
+              <div class="student-form-group">
+                <label class="student-label" for="studentName">ชื่อ - นามสกุล</label>
+                <input
+                  type="text"
+                  id="studentName"
+                  class="student-input"
+                  placeholder="ชื่อเต็มตามทะเบียน"
+                />
+              </div>
+              <div class="student-form-group">
+                <label class="student-label" for="studentYear">ชั้นปี (ตอนทำแบบประเมิน)</label>
+                <select id="studentYear" class="student-input">
+                  <option value="">เลือกชั้นปี</option>
+                  <option value="1">ปี 1</option>
+                  <option value="2">ปี 2</option>
+                  <option value="3">ปี 3</option>
+                  <option value="4">ปี 4</option>
+                  <option value="อื่น ๆ">อื่น ๆ / ศิษย์เก่า</option>
+                </select>
+              </div>
+            </div>
+
+            <div class="year-select-row">
+              <span class="year-label">ความตั้งใจปัจจุบัน (เปลี่ยนได้ภายหลัง):</span>
+              <select id="intendedPath" class="year-select">
+                <option value="">ยังไม่แน่ใจ / ขอให้ระบบช่วยแนะนำ</option>
+                <option value="frontend">Frontend / UI / UX</option>
+                <option value="backend">Backend / API / System</option>
+                <option value="platform">Platform / DevOps / SRE</option>
+                <option value="data_ai">AI / Data / ML</option>
+                <option value="security">Cybersecurity</option>
+                <option value="niche">Game / AR-VR / Blockchain</option>
+                <option value="entrepreneur">Startup Founder / Tech Entrepreneur</option>
+              </select>
+            </div>
+
+            <div style="margin-top: 10px; margin-bottom: 4px;">
+              <div class="card-title" style="font-size: 0.86rem;">
+                <span class="accent">🎯</span> ถ้าต้องเลือกตอนนี้ คุณสนใจภาพรวมสายไหนที่สุด?
+              </div>
+            </div>
+
+            <div class="interest-grid" id="interestGrid">
+              <div class="interest-card" data-interest="frontend">
+                <div class="interest-title">🎨 สาย Frontend / UI / UX</div>
+                <div class="interest-desc">
+                  ชอบออกแบบหน้าจอ คิดประสบการณ์ผู้ใช้
+                  ใส่ใจดีเทลเล็ก ๆ จนหน้าเว็บ/แอป “รู้สึกดี” ตอนใช้งาน
+                </div>
+                <div class="interest-bottom-row">
+                  <span class="interest-tag">React · CSS · Design · Interaction</span>
+                  <div class="interest-meta">
+                    <span class="dot"></span> โฟกัสฝั่งที่ผู้ใช้สัมผัสโดยตรง
+                  </div>
+                </div>
+              </div>
+
+              <div class="interest-card" data-interest="backend">
+                <div class="interest-title">🧩 สาย Backend / System Design</div>
+                <div class="interest-desc">
+                  สนุกกับการออกแบบตรรกะ ระบบฐานข้อมูล และ API หลังบ้าน
+                  ชอบคิดโครงสร้างระบบให้รองรับผู้ใช้จำนวนมาก
+                </div>
+                <div class="interest-bottom-row">
+                  <span class="interest-tag">API · DB · Logic · System</span>
+                  <div class="interest-meta">
+                    <span class="dot"></span> โฟกัส “เครื่องยนต์” ของระบบ
+                  </div>
+                </div>
+              </div>
+
+              <div class="interest-card" data-interest="platform">
+                <div class="interest-title">🚀 สาย Platform / DevOps / SRE</div>
+                <div class="interest-desc">
+                  ชอบดูภาพรวมระบบ สนุกกับการทำ CI/CD, Automation, Monitoring
+                  อยากให้ระบบ “ไม่ล่ม” และ Deploy ได้บ่อย ๆ
+                </div>
+                <div class="interest-bottom-row">
+                  <span class="interest-tag">Docker · K8s · Cloud · Ops</span>
+                  <div class="interest-meta">
+                    <span class="dot"></span> โฟกัสเสถียรภาพและประสิทธิภาพ
+                  </div>
+                </div>
+              </div>
+
+              <div class="interest-card" data-interest="data_ai">
+                <div class="interest-title">🧠 สาย Data / AI / Machine Learning</div>
+                <div class="interest-desc">
+                  สนใจการใช้ข้อมูลและโมเดล ML เพื่อทำนาย/ตัดสินใจ ชอบสถิติ กราฟ และแพทเทิร์นที่ซ่อนอยู่ในข้อมูล
+                </div>
+                <div class="interest-bottom-row">
+                  <span class="interest-tag">Python · ML · Data Pipeline</span>
+                  <div class="interest-meta">
+                    <span class="dot"></span> โฟกัส “ความฉลาด” ของระบบ
+                  </div>
+                </div>
+              </div>
+
+              <div class="interest-card" data-interest="security">
+                <div class="interest-title">🛡️ สาย Cybersecurity / SecOps</div>
+                <div class="interest-desc">
+                  สนใจการป้องกันระบบจากการโจมตี ชอบมองหาช่องโหว่ คิดแบบ “แฮ็กเกอร์” เพื่อปกป้องข้อมูลและระบบ
+                </div>
+                <div class="interest-bottom-row">
+                  <span class="interest-tag">Pentest · Secure Design · GRC</span>
+                  <div class="interest-meta">
+                    <span class="dot"></span> โฟกัสความปลอดภัยและความเสี่ยง
+                  </div>
+                </div>
+              </div>
+
+              <div class="interest-card" data-interest="niche">
+                <div class="interest-title">🎮 สาย Game / AR-VR / Blockchain</div>
+                <div class="interest-desc">
+                  มี Passion ชัดเจน อยากสร้างเกม โลกเสมือน หรือระบบบนบล็อกเชน
+                  ยอมทุ่มเทเพื่อสร้างสิ่งที่ “รักมาก” แม้อาจเหนื่อย
+                </div>
+                <div class="interest-bottom-row">
+                  <span class="interest-tag">Unity · Unreal · Web3</span>
+                  <div class="interest-meta">
+                    <span class="dot"></span> โฟกัสงานเฉพาะทาง/ลึก
+                  </div>
+                </div>
+              </div>
+            </div>
+
+            <p class="note">
+              <span>💡</span>
+              <span>
+                ถ้ายังไม่แน่ใจ ให้เลือก “ยังไม่แน่ใจ” ไว้ก่อน แล้วตอบคำถามตามความรู้สึกจริง
+                ระบบจะช่วยแม็ป “คลาสที่ใช่” และรายวิชาให้ภายหลัง
+              </span>
+            </p>
+          </div>
+        </section>
+
+        <!-- RIGHT COLUMN -->
+        <section class="right-column" id="capture-area">
+          <!-- QUIZ CARD -->
+          <div class="quiz-card">
+            <div class="quiz-card-inner">
+              <div class="quiz-header-row">
+                <div class="quiz-title-box">
+                  <div class="quiz-title">
+                    <span>🧩</span> Section A – คำถามแนวสถานการณ์
+                  </div>
+                  <div class="quiz-subtitle">
+                    ตอบตาม “ตัวตนจริง ๆ” ของคุณ ไม่มีคำตอบถูกหรือผิด
+                  </div>
+                </div>
+                <div class="quiz-meta-badges">
+                  <div class="quiz-meta-pill">
+                    <span class="dot"></span> 40 คำถาม
+                  </div>
+                  <div class="quiz-meta-pill">
+                    <span>⚖️</span> วิเคราะห์แนวโน้มอาชีพ
+                  </div>
+                </div>
+              </div>
+
+              <div class="quiz-progress-bar-wrapper">
+                <div class="quiz-progress-track">
+                  <div class="quiz-progress-fill" id="quizProgressBar"></div>
+                </div>
+                <div class="quiz-progress-label-row">
+                  <span id="quizProgressLabelLeft">คำถาม 1 / 40</span>
+                  <span id="quizProgressLabelRight">เริ่มสำรวจตัวเองกันเลย</span>
+                </div>
+              </div>
+
+              <div class="quiz-body">
+                <div class="question-text" id="questionText">
+                  ...
+                </div>
+                <div class="question-note" id="questionNote">
+                  เลือกตัวเลือกที่ “ใช่ที่สุด” สำหรับคุณในตอนนี้
+                </div>
+                <div id="optionsContainer" class="options-grid"></div>
+              </div>
+
+              <div class="quiz-footer">
+                <div class="quiz-status" id="quizStatus">
+                  เลือกคำตอบ เพื่อไปยังคำถามถัดไป
+                </div>
+                <div style="display: flex; gap: 6px; align-items: center;">
+                  <button class="btn btn-secondary" id="restartBtn" type="button">
+                    🔁 เริ่มใหม่
+                  </button>
+                  <button class="btn" id="nextBtn" type="button">
+                    ถัดไป <span>➡️</span>
+                  </button>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <!-- RESULT CARD -->
+          <div class="result-card" id="resultCard">
+            <div class="result-card-inner">
+              <div class="result-header-row">
+                <div class="result-title-box">
+                  <div class="result-title">
+                    <span class="big">🧬</span> ผลลัพธ์เบื้องต้น – Developer Class
+                  </div>
+                  <div class="result-subtitle">
+                    สรุปแนวโน้มจากคำตอบของคุณ และแม็ปไปยังสายอาชีพ + วิชาที่ควรโฟกัส
+                  </div>
+                </div>
+                <div class="result-meta-row">
+                  <div class="pill">
+                    <span class="pill-dot"></span> คำนวณแบบถ่วงน้ำหนัก (weighted score)
+                  </div>
+                  <div>Auto-save (เตรียมส่งไป backend เป็น JSON)</div>
+                </div>
+              </div>
+
+              <div class="result-grid">
+                <div class="class-score-list" id="classScoreList">
+                  <div class="class-score-header">
+                    <span>สัดส่วนคะแนนต่อสาย</span>
+                    <span class="score-badge">0% = ไม่ชัด · 100% = ชัดมาก</span>
+                  </div>
+                  <!-- filled by JS -->
+                </div>
+
+                <div class="result-detail">
+                  <div class="result-detail-title" id="resultDetailTitle">
+                    เลือกตอบคำถามให้ครบก่อน ระบบจะวิเคราะห์ให้แบบละเอียด
+                  </div>
+                  <div class="result-detail-body" id="resultDetailBody">
+                    เมื่อทำแบบประเมินครบ ระบบจะ:
+                    <ul>
+                      <li>สรุปว่า “คลาสหลัก” ของคุณคืออะไร (เช่น Frontend, Backend, Platform, AI/Data ฯลฯ)</li>
+                      <li>แสดงแนวโน้มรอง (Secondary Classes) เช่น 60% Backend + 40% Platform</li>
+                      <li>แนะนำรายวิชา (ENGSExxx) ที่ควรโฟกัสในแต่ละปี ปี 1–4</li>
+                      <li>สร้าง JSON เพื่อนำไปเก็บใน backend สำหรับดูสถิติของรุ่นต่อ ๆ ไป</li>
+                    </ul>
+                    <p style="margin-top: 4px;">
+                      <b>Tip:</b> ผลลัพธ์นี้ไม่ใช่คำตัดสิน แต่เป็น “กระจกสะท้อนตัวตนช่วงหนึ่ง”
+                      ให้นักศึกษาใช้ประกอบการวางแผนการเรียน/เส้นทางอาชีพได้อย่างมีเป้าหมายขึ้น
+                    </p>
+                  </div>
+                </div>
+              </div>
+
+              <div class="result-footer-row">
+                <div class="result-footer-left" id="capture-preview">
+                  หลังประเมินเสร็จ สามารถ <b>Export JSON</b> และ <b>Capture หน้าจอเป็นภาพ (PNG)</b> ได้
+                </div>
+                <div class="result-footer-right">
+                  <button class="btn btn-sm btn-outline" id="exportJsonBtn" type="button">
+                    📦 Export JSON
+                  </button>
+                  <button class="btn btn-sm btn-capture" id="captureBtn" type="button">
+                    📸 Capture เป็นภาพ
+                  </button>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <div class="footer-row">
+            <div>
+              แนวทางรายวิชาตามหลักสูตร <b>วิศวกรรมซอฟต์แวร์ (SE) CMU</b> –
+              ใช้เพื่อประกอบการตัดสินใจ ร่วมกับอาจารย์ที่ปรึกษา
+            </div>
+            <div class="footer-right">
+              <div class="footer-chip">v3 – Prototype Advisor Tool</div>
+            </div>
+          </div>
+        </section>
+      </div>
+    </div>
+  </div>
+
+  <!-- html2canvas สำหรับ capture -->
+  <script src="https://cdn.jsdelivr.net/npm/html2canvas@1.4.1/dist/html2canvas.min.js"></script>
+
+  <script>
+    // ===== Career classes with scores =====
+    const careerClasses = {
+      frontend: { key: "frontend", name: "🎨 Frontend / UX Engineer", score: 0 },
+      backend: { key: "backend", name: "🔩 Backend / System Engineer", score: 0 },
+      platform: { key: "platform", name: "🚀 Platform / DevOps / SRE", score: 0 },
+      data_ai: { key: "data_ai", name: "🧠 AI / Data / ML Engineer", score: 0 },
+      security: { key: "security", name: "🛡️ Cybersecurity / SecOps", score: 0 },
+      niche: { key: "niche", name: "🎮 Niche Specialist (Game/AR-VR/Blockchain)", score: 0 },
+      entrepreneur: { key: "entrepreneur", name: "🚀 Tech Entrepreneur / Startup Founder", score: 0 },
+    };
+
+    // ===== Questions (40 items) =====
+    const questions = [
+      {
+        id: 1,
+        text: "ถ้าเลือกได้ตอนนี้ คุณรู้สึกใกล้เคียงกับสายไหนมากที่สุด (แบบคร่าว ๆ)?",
+        note: "ถ้ายังไม่แน่ใจ ให้เลือกตัวเลือกที่คิดว่า 'ไม่น่าจะใช่' น้อยที่สุด",
+        options: [
+          {
+            label: "อยากสร้างหน้าจอ/แอปให้คนใช้งาน รู้สึกดีเวลาคนบอกว่า “ใช้ง่าย”",
+            weights: [{ class: "frontend", points: 10 }],
+          },
+          {
+            label: "ชอบคิดว่าข้อมูลจะวิ่งไปมาอย่างไร ระบบหลังบ้านทำงานอย่างไร",
+            weights: [{ class: "backend", points: 8 }, { class: "platform", points: 2 }],
+          },
+          {
+            label: "อยากให้ระบบไม่มีวันล่ม สนุกกับการดู Log / Monitoring / Infra",
+            weights: [{ class: "platform", points: 10 }],
+          },
+          {
+            label: "หลงใหลการใช้ข้อมูลและ AI มาช่วยทำนาย/ตัดสินใจ",
+            weights: [{ class: "data_ai", points: 10 }],
+          },
+          {
+            label: "สงสัยเสมอว่าระบบจะถูกโจมตีจากตรงไหนได้บ้าง",
+            weights: [{ class: "security", points: 10 }],
+          },
+          {
+            label: "มี Passion อยากทำเกม/โลกเสมือน/Blockchain เป็นของตัวเอง",
+            weights: [{ class: "niche", points: 10 }, { class: "entrepreneur", points: 5 }],
+          },
+        ],
+      },
+      {
+        id: 2,
+        text: "อาจารย์ให้ทำระบบจองห้องเรียนทั้งเว็บ ทั้งฐานข้อมูล คุณจะสนุกกับส่วนไหนที่สุด?",
+        options: [
+          {
+            label: "ออกแบบหน้าเว็บให้ใช้ง่าย สวย และ Responsive",
+            weights: [{ class: "frontend", points: 10 }],
+          },
+          {
+            label: "ออกแบบตารางฐานข้อมูล และเขียน API จัดการการจอง",
+            weights: [{ class: "backend", points: 10 }],
+          },
+          {
+            label: "จัดระบบ Deploy บน Cloud ให้รองรับคนใช้เยอะ ๆ",
+            weights: [{ class: "platform", points: 10 }],
+          },
+          {
+            label: "เก็บ Log การใช้งาน มาวิเคราะห์ Pattern การจอง",
+            weights: [{ class: "data_ai", points: 10 }],
+          },
+        ],
+      },
+      {
+        id: 3,
+        text: "เวลาคุณเจอเว็บไซต์ที่ UI สวยมาก แต่โหลดช้า คุณรู้สึกอย่างไร?",
+        options: [
+          {
+            label: "เสียดาย อยากแก้โค้ด Frontend ให้โหลดเร็วแต่ยังสวย",
+            weights: [{ class: "frontend", points: 8 }, { class: "backend", points: 2 }],
+          },
+          {
+            label: "อยากดูว่า API / Database มีปัญหาอะไร ทำไมตอบช้า",
+            weights: [{ class: "backend", points: 8 }, { class: "platform", points: 2 }],
+          },
+          {
+            label: "อยากดูว่าใช้ CDN/Cache ดีหรือยัง ปรับ Infra ได้ไหม",
+            weights: [{ class: "platform", points: 10 }],
+          },
+          {
+            label: "คิดว่า น่าจะอธิบายได้ด้วย Metric/Graph ถ้ามี Data ให้ดู",
+            weights: [{ class: "data_ai", points: 8 }, { class: "platform", points: 2 }],
+          },
+        ],
+      },
+      {
+        id: 4,
+        text: "ในวิชาโครงงาน ENGSE212 คุณอยากรับบทไหนมากที่สุด?",
+        options: [
+          {
+            label: "คนออกแบบหน้าจอ, Prototype, Flow ของผู้ใช้",
+            weights: [{ class: "frontend", points: 10 }],
+          },
+          {
+            label: "คนออกแบบฐานข้อมูล และเขียน Business Logic หลังบ้าน",
+            weights: [{ class: "backend", points: 10 }],
+          },
+          {
+            label: "คนดู CI/CD, Deploy, Server, Monitoring ทั้งทีม",
+            weights: [{ class: "platform", points: 10 }],
+          },
+          {
+            label: "คนสร้างโมเดลทำนาย/วิเคราะห์ข้อมูลจากระบบ",
+            weights: [{ class: "data_ai", points: 10 }],
+          },
+          {
+            label: "คนดูเรื่อง Security ของระบบ เช่น Login, Access, Log",
+            weights: [{ class: "security", points: 10 }],
+          },
+        ],
+      },
+      {
+        id: 5,
+        text: "ถ้าคุณมีเวลาว่าง 1 วันเต็ม ๆ คุณมักจะอยากทำอะไรเล่นมากที่สุด?",
+        options: [
+          {
+            label: "ลองออกแบบหน้าเว็บใหม่ให้ตัวเอง / ทำ Portfolio UI",
+            weights: [{ class: "frontend", points: 10 }],
+          },
+          {
+            label: "ลองเขียน API เล็ก ๆ เล่น เชื่อมกับฐานข้อมูลหรือบริการอื่น",
+            weights: [{ class: "backend", points: 10 }],
+          },
+          {
+            label: "ลองลง Linux, Docker, เล่นกับ Server/Cloud",
+            weights: [{ class: "platform", points: 10 }],
+          },
+          {
+            label: "ลองเล่น Kaggle / Notebook วิเคราะห์ Dataset",
+            weights: [{ class: "data_ai", points: 10 }],
+          },
+          {
+            label: "ลองเล่น CTF / ทดสอบ Web App หา Bug",
+            weights: [{ class: "security", points: 10 }],
+          },
+          {
+            label: "ลองทำเกมง่าย ๆ หรือโปรเจกต์ Blockchain เล็ก ๆ",
+            weights: [{ class: "niche", points: 10 }],
+          },
+        ],
+      },
+      {
+        id: 6,
+        text: "เวลาเพื่อนมาให้ช่วยดูโปรเจกต์ที่ “มีปัญหา” คุณมักจะเริ่มจากจุดไหน?",
+        options: [
+          {
+            label: "ลองกดเล่นระบบ แล้วสังเกต UX/UI ว่าติดขัดตรงไหน",
+            weights: [{ class: "frontend", points: 8 }],
+          },
+          {
+            label: "เปิดโค้ดฝั่งหลังบ้าน ดู Logic/Query ว่ามี Bug ตรงไหน",
+            weights: [{ class: "backend", points: 10 }],
+          },
+          {
+            label: "ขอดู Log, Server, Deploy Pipeline ก่อนเลย",
+            weights: [{ class: "platform", points: 10 }],
+          },
+          {
+            label: "ขอดู Database/ข้อมูล ก่อนว่ามีค่าแปลก ๆ หรือไม่",
+            weights: [{ class: "data_ai", points: 8 }, { class: "backend", points: 2 }],
+          },
+          {
+            label: "เช็คเรื่อง Security ก่อน เช่น การยืนยันตัวตน, Access",
+            weights: [{ class: "security", points: 10 }],
+          },
+        ],
+      },
+      {
+        id: 7,
+        text: "โจทย์วิชา ENGSE219 ระบบฐานข้อมูล ให้ทำ ER Diagram แอปซื้อขายออนไลน์ คุณรู้สึกยังไง?",
+        options: [
+          {
+            label: "เฉย ๆ แต่พอรับได้ เห็นว่าใช้ต่อกับการทำหน้าบ้านได้",
+            weights: [{ class: "frontend", points: 4 }, { class: "backend", points: 4 }],
+          },
+          {
+            label: "รู้สึกสนุก เหมือนได้ออกแบบโครงกระดูกของระบบ",
+            weights: [{ class: "backend", points: 10 }],
+          },
+          {
+            label: "คิดต่อเลยว่า Data นี้จะเอาไปทำ Dashboard / Analytics ยังไงได้บ้าง",
+            weights: [{ class: "data_ai", points: 10 }],
+          },
+          {
+            label: "เริ่มคิดว่า Query ไหนจะทำให้ระบบช้า และจะ Index ยังไงดี",
+            weights: [{ class: "backend", points: 6 }, { class: "platform", points: 4 }],
+          },
+        ],
+      },
+      {
+        id: 8,
+        text: "ถ้าให้ทำ Dashboard หนึ่งหน้าเพื่อให้ผู้บริหารดูสถานะระบบ คุณสนใจส่วนไหนมากที่สุด?",
+        options: [
+          {
+            label: "แบบกราฟ/สี/เลย์เอาท์ ให้ดูง่ายและสวย",
+            weights: [{ class: "frontend", points: 10 }],
+          },
+          {
+            label: "ออกแบบ API ให้ส่งข้อมูลไปแสดงบน Dashboard",
+            weights: [{ class: "backend", points: 10 }],
+          },
+          {
+            label: "เลือก Metric ที่สำคัญ เช่น Error rate, Latency และตั้ง Alert",
+            weights: [{ class: "platform", points: 10 }],
+          },
+          {
+            label: "คิดว่าจะใช้ Algorithm ไหนช่วยทำนายแนวโน้มตัวเลขต่อไป",
+            weights: [{ class: "data_ai", points: 10 }],
+          },
+        ],
+      },
+      {
+        id: 9,
+        text: "คุณคิดว่าจุดแข็งของตัวเองตอนทำงานกลุ่มคืออะไร?",
+        options: [
+          {
+            label: "สื่อสารกับเพื่อนได้ดี อธิบายงานให้คนอื่นเข้าใจง่าย",
+            weights: [{ class: "frontend", points: 5 }, { class: "entrepreneur", points: 5 }],
+          },
+          {
+            label: "ลงมือเขียนโค้ดแก้ปัญหาหนัก ๆ ให้ทีม",
+            weights: [{ class: "backend", points: 7 }, { class: "platform", points: 3 }],
+          },
+          {
+            label: "ช่วยดูภาพรวมทั้งระบบ เชื่อมส่วนต่าง ๆ เข้าด้วยกัน",
+            weights: [{ class: "platform", points: 7 }, { class: "entrepreneur", points: 3 }],
+          },
+          {
+            label: "คิดฟีเจอร์ใหม่ ๆ ตามมุมมองผู้ใช้/ธุรกิจ",
+            weights: [{ class: "entrepreneur", points: 10 }],
+          },
+        ],
+      },
+      {
+        id: 10,
+        text: "สมมติระบบ Production ล่มตอนกลางคืน คุณอยากอยู่ทีมไหน?",
+        options: [
+          {
+            label: "ทีมดูหน้าเว็บ/แอปว่าผู้ใช้เจออะไรบ้าง",
+            weights: [{ class: "frontend", points: 6 }, { class: "platform", points: 2 }],
+          },
+          {
+            label: "ทีมเช็ค API / Database ว่ามี Error หรือ Deadlock ไหม",
+            weights: [{ class: "backend", points: 8 }, { class: "platform", points: 2 }],
+          },
+          {
+            label: "ทีม Incident Response ดู Log, Infra, ทำ Postmortem",
+            weights: [{ class: "platform", points: 10 }],
+          },
+          {
+            label: "ทีม Security ตรวจสอบว่าโดนโจมตีหรือไม่",
+            weights: [{ class: "security", points: 10 }],
+          },
+        ],
+      },
+      {
+        id: 11,
+        text: "เวลาเรียนวิชาคณิต/สถิติ (เช่น ENGSE100) คุณรู้สึกอย่างไร?",
+        options: [
+          {
+            label: "พอได้ แต่ไม่ถึงกับชอบมาก ใช้เท่าที่จำเป็น",
+            weights: [{ class: "frontend", points: 3 }, { class: "backend", points: 3 }],
+          },
+          {
+            label: "ชอบตัวเลข ชอบพิสูจน์/คำนวณ รู้สึกท้าทายดี",
+            weights: [{ class: "data_ai", points: 10 }],
+          },
+          {
+            label: "สนใจเพราะเห็นว่าใช้กับ Performance / Reliability ได้",
+            weights: [{ class: "platform", points: 6 }, { class: "data_ai", points: 4 }],
+          },
+        ],
+      },
+      {
+        id: 12,
+        text: "ถ้าต้อง Present โปรเจกต์หน้าห้อง คุณชอบแบบไหนมากที่สุด?",
+        options: [
+          {
+            label: "เน้น Demo UI/UX ให้เห็นว่าผู้ใช้จะรู้สึกอย่างไร",
+            weights: [{ class: "frontend", points: 10 }],
+          },
+          {
+            label: "เน้น Diagram โครงสร้างระบบ, Database, API",
+            weights: [{ class: "backend", points: 7 }, { class: "platform", points: 3 }],
+          },
+          {
+            label: "เน้น Graph/ตัวเลข Performance หรือ Data Result",
+            weights: [{ class: "data_ai", points: 7 }, { class: "platform", points: 3 }],
+          },
+          {
+            label: "เล่า Story เรื่องปัญหาธุรกิจและวิธีที่โปรเจกต์แก้ปัญหา",
+            weights: [{ class: "entrepreneur", points: 10 }],
+          },
+        ],
+      },
+      {
+        id: 13,
+        text: "ใน ENGSE200 วิศวกรรมซอฟต์แวร์เบื้องต้น ส่วนไหนที่คุณคิดว่าน่าสนใจที่สุด?",
+        options: [
+          {
+            label: "การเก็บ Requirement จากผู้ใช้ แล้วทำเป็น Mockup/Prototype",
+            weights: [{ class: "frontend", points: 8 }, { class: "entrepreneur", points: 2 }],
+          },
+          {
+            label: "การออกแบบ Architecture / Component Diagram",
+            weights: [{ class: "backend", points: 6 }, { class: "platform", points: 4 }],
+          },
+          {
+            label: "การทดสอบระบบ (Testing) และคุณภาพซอฟต์แวร์",
+            weights: [{ class: "security", points: 5 }, { class: "backend", points: 3 }],
+          },
+          {
+            label: "การวางแผน Product / Release / Roadmap",
+            weights: [{ class: "entrepreneur", points: 10 }],
+          },
+        ],
+      },
+      {
+        id: 14,
+        text: "คุณชอบอ่านอะไรเกี่ยวกับเทคมากที่สุด?",
+        options: [
+          {
+            label: "บทความ/ตัวอย่าง UI/UX, Design System, Motion UI",
+            weights: [{ class: "frontend", points: 10 }],
+          },
+          {
+            label: "บทความเกี่ยวกับ Microservices, Database, API Design",
+            weights: [{ class: "backend", points: 10 }],
+          },
+          {
+            label: "บทความเรื่อง Cloud, Kubernetes, Reliability, SRE",
+            weights: [{ class: "platform", points: 10 }],
+          },
+          {
+            label: "บทความเกี่ยวกับ AI, LLM, Data Engineering",
+            weights: [{ class: "data_ai", points: 10 }],
+          },
+          {
+            label: "ข่าวเรื่อง Breach, Hacking, Pentest Report",
+            weights: [{ class: "security", points: 10 }],
+          },
+        ],
+      },
+      {
+        id: 15,
+        text: "ถ้าให้เลือกทำวิชาเลือกเสริม 1 กลุ่ม คุณสนใจแบบไหนมากที่สุด?",
+        options: [
+          {
+            label: "กลุ่ม Web / Mobile / UX Advance",
+            weights: [{ class: "frontend", points: 10 }],
+          },
+          {
+            label: "กลุ่ม Backend / Distributed Systems",
+            weights: [{ class: "backend", points: 10 }],
+          },
+          {
+            label: "กลุ่ม Cloud / DevOps / Infrastructure",
+            weights: [{ class: "platform", points: 10 }],
+          },
+          {
+            label: "กลุ่ม AI / Data / Machine Learning",
+            weights: [{ class: "data_ai", points: 10 }],
+          },
+          {
+            label: "กลุ่ม Security / Forensics",
+            weights: [{ class: "security", points: 10 }],
+          },
+          {
+            label: "กลุ่ม Game / Multimedia / AR-VR",
+            weights: [{ class: "niche", points: 10 }],
+          },
+        ],
+      },
+      {
+        id: 16,
+        text: "ถ้าเพื่อนถามคำถามด้านเทค คุณมักถูกถามเรื่องอะไรบ่อยสุด?",
+        options: [
+          {
+            label: "ถามเรื่อง HTML/CSS/JS หรือการจัด Layout หน้าเว็บ",
+            weights: [{ class: "frontend", points: 10 }],
+          },
+          {
+            label: "ถามเรื่อง Logic, Algorithm, หรือโครงสร้างข้อมูล",
+            weights: [{ class: "backend", points: 10 }],
+          },
+          {
+            label: "ถามเรื่อง Linux, Server, Deploy, หรือ Network",
+            weights: [{ class: "platform", points: 10 }],
+          },
+          {
+            label: "ถามเรื่อง Data, Python, หรือ Machine Learning",
+            weights: [{ class: "data_ai", points: 10 }],
+          },
+          {
+            label: "ถามเรื่องความปลอดภัย หรือ Hack ยังไง",
+            weights: [{ class: "security", points: 10 }],
+          },
+        ],
+      },
+      {
+        id: 17,
+        text: "คุณรู้สึกอย่างไรกับการต้องเขียน Test (Unit Test / Integration Test)?",
+        options: [
+          {
+            label: "อยากเขียน Test ที่ครอบ UI/UX ให้มั่นใจว่าผู้ใช้ไม่เจอ Bug",
+            weights: [{ class: "frontend", points: 8 }, { class: "security", points: 2 }],
+          },
+          {
+            label: "อยากเขียน Test ที่เช็ค Logic/Business Rule อย่างละเอียด",
+            weights: [{ class: "backend", points: 10 }],
+          },
+          {
+            label: "สนใจ Test ที่เกี่ยวข้องกับ Performance, Load, Reliability",
+            weights: [{ class: "platform", points: 10 }],
+          },
+          {
+            label: "รู้สึกว่าถ้ามี Data/Model ก็ควรมี Test วัด Accuracy, Bias ฯลฯ",
+            weights: [{ class: "data_ai", points: 10 }],
+          },
+        ],
+      },
+      {
+        id: 18,
+        text: "ถ้าต้องอธิบายงานของตัวเองให้ครอบครัวที่ไม่ใช่สายเทคฟัง คุณจะเล่ายังไง?",
+        options: [
+          {
+            label: "หนู/ผมทำหน้าตาเว็บแอปให้คนใช้งานง่ายและสวย",
+            weights: [{ class: "frontend", points: 10 }],
+          },
+          {
+            label: "หนู/ผมทำให้ข้อมูลหลังบ้านมันไหลไปมาถูกต้อง",
+            weights: [{ class: "backend", points: 10 }],
+          },
+          {
+            label: "หนู/ผมดูแลให้ระบบมันไม่ล่มและทำงานเร็ว",
+            weights: [{ class: "platform", points: 10 }],
+          },
+          {
+            label: "หนู/ผมใช้ข้อมูล/AI ช่วยให้ระบบฉลาดขึ้น",
+            weights: [{ class: "data_ai", points: 10 }],
+          },
+          {
+            label: "หนู/ผมทำให้ระบบปลอดภัย ไม่ถูกแฮ็กง่าย ๆ",
+            weights: [{ class: "security", points: 10 }],
+          },
+          {
+            label: "หนู/ผมกำลังสร้าง Product/เกม/ธุรกิจของตัวเอง",
+            weights: [{ class: "entrepreneur", points: 10 }, { class: "niche", points: 4 }],
+          },
+        ],
+      },
+      {
+        id: 19,
+        text: "คุณมีไอเดียอยากทำโปรเจกต์อะไรของตัวเองมากที่สุดตอนนี้?",
+        options: [
+          {
+            label: "เว็บ/แอปที่ UX ดีมาก แก้ Pain Point บางอย่างของคนรอบตัว",
+            weights: [{ class: "frontend", points: 7 }, { class: "entrepreneur", points: 3 }],
+          },
+          {
+            label: "ระบบหลังบ้านสำหรับธุรกิจเล็ก ๆ เช่น ร้านอาหาร, ร้านซ่อม",
+            weights: [{ class: "backend", points: 7 }, { class: "entrepreneur", points: 3 }],
+          },
+          {
+            label: "แพลตฟอร์ม/ระบบกลางที่ให้บริการหลายบริการต่อยอดได้",
+            weights: [{ class: "platform", points: 7 }, { class: "entrepreneur", points: 3 }],
+          },
+          {
+            label: "บริการที่ใช้ AI/ML แก้ปัญหาเฉพาะทาง เช่น การแพทย์/เกษตร",
+            weights: [{ class: "data_ai", points: 7 }, { class: "entrepreneur", points: 3 }],
+          },
+          {
+            label: "เกม/โลกเสมือน/Blockchain DApp ที่อยากทำมานานแล้ว",
+            weights: [{ class: "niche", points: 10 }],
+          },
+        ],
+      },
+      {
+        id: 20,
+        text: "เมื่อเจอ Legacy Code ที่ไม่มีเอกสารเลย คุณมักจะ...",
+        options: [
+          {
+            label: "ลองเล่นหน้าจอ/ฟีเจอร์นั้นก่อน เพื่อเข้าใจ behavior",
+            weights: [{ class: "frontend", points: 8 }],
+          },
+          {
+            label: "เปิดโค้ดทีละไฟล์ ไล่ดู Flow และเขียนโน้ตเป็น Diagram",
+            weights: [{ class: "backend", points: 10 }],
+          },
+          {
+            label: "เริ่มจากดู Log/Monitoring ก่อนว่าโค้ดนี้วิ่งเมื่อไหร่",
+            weights: [{ class: "platform", points: 10 }],
+          },
+          {
+            label: "ดึงข้อมูลที่เกี่ยวข้องออกมาเป็น CSV มาดู Pattern ก่อน",
+            weights: [{ class: "data_ai", points: 8 }],
+          },
+        ],
+      },
+      {
+        id: 21,
+        text: "ถ้าต้องเลือก Skill ที่อยากเก่งเป็นพิเศษ 1 อย่าง คุณจะเลือกอะไร?",
+        options: [
+          {
+            label: "ออกแบบ UI/UX และ Frontend ให้ระดับ Production",
+            weights: [{ class: "frontend", points: 10 }],
+          },
+          {
+            label: "ออกแบบ Backend / Database / API ให้รองรับ Scale",
+            weights: [{ class: "backend", points: 10 }],
+          },
+          {
+            label: "ออกแบบ/ดูแล Infrastructure Cloud ขนาดใหญ่",
+            weights: [{ class: "platform", points: 10 }],
+          },
+          {
+            label: "ทำ Model AI/ML ที่แม่นยำและ Deploy ได้จริง",
+            weights: [{ class: "data_ai", points: 10 }],
+          },
+          {
+            label: "ทำระบบให้ปลอดภัยระดับ Enterprise",
+            weights: [{ class: "security", points: 10 }],
+          },
+        ],
+      },
+      {
+        id: 22,
+        text: "ตอนคุณดูประกาศรับสมัครงานสายเทค คุณสนใจตำแหน่งไหนเป็นพิเศษ?",
+        options: [
+          {
+            label: "Frontend Developer / UI Engineer",
+            weights: [{ class: "frontend", points: 10 }],
+          },
+          {
+            label: "Backend Developer / Software Engineer",
+            weights: [{ class: "backend", points: 10 }],
+          },
+          {
+            label: "DevOps Engineer / SRE / Platform Engineer",
+            weights: [{ class: "platform", points: 10 }],
+          },
+          {
+            label: "Data Scientist / ML Engineer / Data Engineer",
+            weights: [{ class: "data_ai", points: 10 }],
+          },
+          {
+            label: "Security Engineer / SOC / Pentester",
+            weights: [{ class: "security", points: 10 }],
+          },
+          {
+            label: "Game Developer / AR-VR / Blockchain Engineer",
+            weights: [{ class: "niche", points: 10 }],
+          },
+          {
+            label: "Startup Founder / Product Owner / Tech Entrepreneur",
+            weights: [{ class: "entrepreneur", points: 10 }],
+          },
+        ],
+      },
+      {
+        id: 23,
+        text: "ถ้าต้องอธิบายส่วนที่ตัวเองไม่ชอบ/ถนัดน้อยที่สุด จะเป็นอะไร?",
+        options: [
+          {
+            label: "ดีไซน์ UI/UX ละเอียดมาก ๆ (เลือกสี/ตัวอักษร ฯลฯ)",
+            weights: [{ class: "backend", points: 4 }, { class: "platform", points: 3 }],
+          },
+          {
+            label: "เขียน Query / Mapping Data ที่ซับซ้อนมาก ๆ",
+            weights: [{ class: "frontend", points: 4 }, { class: "niche", points: 2 }],
+          },
+          {
+            label: "ตั้งค่า Server / Network / Infra ลึก ๆ",
+            weights: [{ class: "frontend", points: 4 }, { class: "data_ai", points: 3 }],
+          },
+          {
+            label: "คำนวณ/พิสูจน์สมการทางคณิตใน AI เชิงทฤษฎี",
+            weights: [{ class: "frontend", points: 3 }, { class: "backend", points: 2 }],
+          },
+        ],
+      },
+      {
+        id: 24,
+        text: "เวลาเจอ Bug ที่ยากมาก คุณมักจะใช้วิธี...",
+        options: [
+          {
+            label: "ลองเล่น UI แล้วใช้ Console/DevTools ช่วยไล่ดู",
+            weights: [{ class: "frontend", points: 10 }],
+          },
+          {
+            label: "ใส่ Log ตาม Flow ของ Backend แล้วค่อย ๆ ไล่",
+            weights: [{ class: "backend", points: 10 }],
+          },
+          {
+            label: "ดู Log ระดับระบบ/Infra ว่ามี Error แปลก ๆ ไหม",
+            weights: [{ class: "platform", points: 10 }],
+          },
+          {
+            label: "ดึงข้อมูลที่เกี่ยวข้องมาวิเคราะห์ว่าค่าไหนผิด Pattern",
+            weights: [{ class: "data_ai", points: 10 }],
+          },
+          {
+            label: "ตรวจสอบว่ามีการละเมิดสิทธิ์/โจมตีที่เกี่ยวข้องหรือไม่",
+            weights: [{ class: "security", points: 10 }],
+          },
+        ],
+      },
+      {
+        id: 25,
+        text: "เวลาเห็นคำว่า “ENGSE215 ธุรกิจสตาร์อัพด้านซอฟต์แวร์ (Software Startup Business)” คุณรู้สึกยังไง?",
+        options: [
+          {
+            label: "น่าสนใจ แต่คิดว่ายังไม่ใช่แนวหลักของเรา",
+            weights: [{ class: "frontend", points: 3 }, { class: "backend", points: 3 }],
+          },
+          {
+            label: "รู้สึกว่าใช่เลย อยากเรียนเพื่อทำ Product ของตัวเอง",
+            weights: [{ class: "entrepreneur", points: 10 }],
+          },
+          {
+            label: "คิดว่าเรียนไว้ก็ดี เผื่ออนาคตไปสาย Lead / Architect / Founder",
+            weights: [{ class: "backend", points: 4 }, { class: "platform", points: 3 }, { class: "entrepreneur", points: 3 }],
+          },
+        ],
+      },
+      {
+        id: 26,
+        text: "ถ้าให้เลือกทำ Capstone Project ปี 4 คุณจะเลือกโจทย์แบบไหน?",
+        options: [
+          {
+            label: "ระบบที่โชว์ UX/UI สุด ๆ มี Animation/Interaction สวย ๆ",
+            weights: [{ class: "frontend", points: 10 }],
+          },
+          {
+            label: "ระบบที่มี Business Logic และฐานข้อมูลซับซ้อน",
+            weights: [{ class: "backend", points: 10 }],
+          },
+          {
+            label: "ระบบที่เน้น High Availability, Scaling, Auto Deploy",
+            weights: [{ class: "platform", points: 10 }],
+          },
+          {
+            label: "ระบบที่มี AI/ML เป็นหัวใจหลัก",
+            weights: [{ class: "data_ai", points: 10 }],
+          },
+          {
+            label: "เกม/AR-VR/Blockchain ที่สามารถโชว์ในงาน/ตลาดจริง",
+            weights: [{ class: "niche", points: 10 }],
+          },
+        ],
+      },
+      {
+        id: 27,
+        text: "ในวิชาเครือข่ายคอมพิวเตอร์สำหรับวิศวกรรมซอฟต์แวร์ คุณสนใจส่วนไหน?",
+        options: [
+          {
+            label: "เข้าใจพอประมาณ เพื่อใช้เวลา Debug Web/Network ทั่วไป",
+            weights: [{ class: "frontend", points: 3 }],
+          },
+          {
+            label: "สนใจ Protocol, Routing, และ Performance ของ Network",
+            weights: [{ class: "platform", points: 8 }, { class: "backend", points: 2 }],
+          },
+          {
+            label: "สนใจเรื่อง Network Security, Firewall, VPN, Attack Vector",
+            weights: [{ class: "security", points: 10 }],
+          },
+        ],
+      },
+      {
+        id: 28,
+        text: "ถ้าคุณต้องตั้งเป้า Skill หลักช่วงปี 3–4 คุณจะเลือกอะไร?",
+        options: [
+          {
+            label: "พัฒนา Frontend ให้ระดับ Production (React, SPA ฯลฯ)",
+            weights: [{ class: "frontend", points: 10 }],
+          },
+          {
+            label: "พัฒนา Backend ที่รองรับผู้ใช้หลักหมื่นคนได้",
+            weights: [{ class: "backend", points: 10 }],
+          },
+          {
+            label: "ทำ Infrastructure / CI-CD / Monitoring ที่มั่นใจได้",
+            weights: [{ class: "platform", points: 10 }],
+          },
+          {
+            label: "ทำ Data Pipeline + Model + Deploy ได้ครบ",
+            weights: [{ class: "data_ai", points: 10 }],
+          },
+          {
+            label: "ทำ Security Review / Pentest ได้ระดับมืออาชีพ",
+            weights: [{ class: "security", points: 10 }],
+          },
+        ],
+      },
+      {
+        id: 29,
+        text: "คุณชอบเรียนรู้จากอะไรที่สุด?",
+        options: [
+          {
+            label: "ดูตัวอย่าง UI/เว็บจริง แล้วลอง Clone / ปรับปรุงเอง",
+            weights: [{ class: "frontend", points: 10 }],
+          },
+          {
+            label: "อ่านโค้ด Open Source แล้วลงมือแก้/เพิ่ม Feature",
+            weights: [{ class: "backend", points: 10 }],
+          },
+          {
+            label: "ลองตั้ง Server / Cluster เล่นเองบน Cloud / VM",
+            weights: [{ class: "platform", points: 10 }],
+          },
+          {
+            label: "ลองเล่น Notebook / Demo AI จาก GitHub / Kaggle",
+            weights: [{ class: "data_ai", points: 10 }],
+          },
+          {
+            label: "เล่น War Game / CTF / Labs ด้าน Security",
+            weights: [{ class: "security", points: 10 }],
+          },
+        ],
+      },
+      {
+        id: 30,
+        text: "เวลาเห็นคำว่า 'ENGSE213 ปัญญาประดิษฐ์และการเรียนรู้ของเครื่อง' คุณรู้สึกยังไง?",
+        options: [
+          {
+            label: "รู้สึกว่าเป็นวิชาที่ควรเรียนรู้ไว้ แต่ไม่ใช่สายหลัก",
+            weights: [{ class: "backend", points: 4 }, { class: "platform", points: 3 }],
+          },
+          {
+            label: "ตื่นเต้น อยากเรียนมาก เพื่อทำ AI/ML จริง ๆ",
+            weights: [{ class: "data_ai", points: 10 }],
+          },
+          {
+            label: "สนใจว่า AI/ML จะมาช่วยเรื่อง Security / Threat Detection ได้อย่างไร",
+            weights: [{ class: "security", points: 7 }, { class: "data_ai", points: 3 }],
+          },
+        ],
+      },
+      {
+        id: 31,
+        text: "ถ้าให้เลือกทำงานในบริษัทขนาดใหญ่ vs Startup คุณเอนเอียงไปทางไหน?",
+        options: [
+          {
+            label: "บริษัทใหญ่ มีโครงสร้างชัดเจน อยากโตสายเทคนิคเฉพาะทาง",
+            weights: [{ class: "backend", points: 4 }, { class: "platform", points: 4 }, { class: "data_ai", points: 2 }],
+          },
+          {
+            label: "Startup เล็ก ๆ แต่ได้ทำหลายอย่าง ทั้ง Product, Tech, Business",
+            weights: [{ class: "entrepreneur", points: 10 }],
+          },
+        ],
+      },
+      {
+        id: 32,
+        text: "คุณสนใจเรื่อง Performance ของระบบในระดับไหน?",
+        options: [
+          {
+            label: "สนใจเรื่องความลื่นไหลของ UI/Animation เป็นหลัก",
+            weights: [{ class: "frontend", points: 10 }],
+          },
+          {
+            label: "สนใจว่าคำสั่ง/Query จะใช้เวลานานแค่ไหน",
+            weights: [{ class: "backend", points: 10 }],
+          },
+          {
+            label: "สนใจ Throughput/Latency/System Load ภาพรวม",
+            weights: [{ class: "platform", points: 10 }],
+          },
+          {
+            label: "สนใจว่าการ Optimize Model/Data จะช่วยระบบได้แค่ไหน",
+            weights: [{ class: "data_ai", points: 10 }],
+          },
+        ],
+      },
+      {
+        id: 33,
+        text: "ใน ENGSE205 กระบวนการซอฟต์แวร์และการประกันคุณภาพ ส่วนไหนดึงดูดคุณที่สุด?",
+        options: [
+          {
+            label: "กระบวนการที่ทำให้ผู้ใช้ได้ฟีเจอร์ที่ใช้ง่ายและมีคุณภาพ",
+            weights: [{ class: "frontend", points: 7 }, { class: "entrepreneur", points: 3 }],
+          },
+          {
+            label: "การจัดการ Requirement / Change / Version ของระบบ",
+            weights: [{ class: "backend", points: 7 }, { class: "platform", points: 3 }],
+          },
+          {
+            label: "การวัด/ติดตามคุณภาพด้วย Metric ต่าง ๆ",
+            weights: [{ class: "platform", points: 7 }, { class: "data_ai", points: 3 }],
+          },
+          {
+            label: "การวางแผน Test ด้าน Security / Reliability",
+            weights: [{ class: "security", points: 10 }],
+          },
+        ],
+      },
+      {
+        id: 34,
+        text: "คุณรู้สึกอย่างไรเมื่อมีคนบอกว่า 'เธอน่าจะไปสายผู้นำทีม/วาง Product นะ'?",
+        options: [
+          {
+            label: "เฉย ๆ รู้สึกว่าตัวเองอยากโฟกัสด้านเทคนิคมากกว่า",
+            weights: [{ class: "backend", points: 4 }, { class: "platform", points: 4 }],
+          },
+          {
+            label: "รู้สึกใช่ อยากเป็นคนออกแบบทั้ง Product + Tech Direction",
+            weights: [{ class: "entrepreneur", points: 10 }],
+          },
+          {
+            label: "สนใจเป็น Tech Lead หรือ Architect ที่คุยได้ทั้ง Business และ Tech",
+            weights: [{ class: "backend", points: 4 }, { class: "platform", points: 3 }, { class: "entrepreneur", points: 3 }],
+          },
+        ],
+      },
+      {
+        id: 35,
+        text: "ถ้าต้องสอนน้องปี 1 เรื่องหนึ่ง คุณอยากสอนเรื่องอะไร?",
+        options: [
+          {
+            label: "พื้นฐาน HTML/CSS/JS และแนวคิดการทำเว็บ",
+            weights: [{ class: "frontend", points: 10 }],
+          },
+          {
+            label: "การคิดเชิง Algorithm / Data Structure",
+            weights: [{ class: "backend", points: 10 }],
+          },
+          {
+            label: "พื้นฐาน Linux, Command Line, Git",
+            weights: [{ class: "platform", points: 10 }],
+          },
+          {
+            label: "พื้นฐาน Python + การจัดการข้อมูลเบื้องต้น",
+            weights: [{ class: "data_ai", points: 10 }],
+          },
+          {
+            label: "พื้นฐาน Security / Safe Coding / Password Management",
+            weights: [{ class: "security", points: 10 }],
+          },
+        ],
+      },
+      {
+        id: 36,
+        text: "ถ้ามีโอกาสทำวิจัย/Thesis คุณสนใจหัวข้อแนวไหน?",
+        options: [
+          {
+            label: "การปรับปรุง UX/UI หรือ Interaction Design ของระบบบางประเภท",
+            weights: [{ class: "frontend", points: 10 }],
+          },
+          {
+            label: "การปรับปรุงประสิทธิภาพ / ความถูกต้องของระบบขนาดใหญ่",
+            weights: [{ class: "backend", points: 7 }, { class: "platform", points: 3 }],
+          },
+          {
+            label: "หัวข้อเกี่ยวกับ AI/ML/Data Mining",
+            weights: [{ class: "data_ai", points: 10 }],
+          },
+          {
+            label: "หัวข้อด้าน Security / Privacy / Cryptography",
+            weights: [{ class: "security", points: 10 }],
+          },
+          {
+            label: "หัวข้อเกม/กราฟิก/AR-VR",
+            weights: [{ class: "niche", points: 10 }],
+          },
+        ],
+      },
+      {
+        id: 37,
+        text: "คุณชอบทำงานแบบไหนมากกว่ากัน?",
+        options: [
+          {
+            label: "ได้เห็นผลลัพธ์เร็ว ๆ (เช่น UI เปลี่ยนแล้วเห็นทันที)",
+            weights: [{ class: "frontend", points: 10 }],
+          },
+          {
+            label: "ทำงานยาว ๆ กับปัญหายาก ๆ ที่ซ่อนอยู่หลังบ้าน",
+            weights: [{ class: "backend", points: 10 }],
+          },
+          {
+            label: "ทำงานที่เกี่ยวกับระบบโดยรวม มีหลายส่วนเชื่อมกัน",
+            weights: [{ class: "platform", points: 10 }],
+          },
+          {
+            label: "ทดลองโมเดล / ปรับพารามิเตอร์ / ดูกราฟผลลัพธ์ซ้ำ ๆ",
+            weights: [{ class: "data_ai", points: 10 }],
+          },
+        ],
+      },
+      {
+        id: 38,
+        text: "ตอนทำโปรเจกต์ใหญ่ ๆ คุณมักจะคิดเรื่อง Security แค่ไหน?",
+        options: [
+          {
+            label: "คิดในระดับพื้นฐาน (เช่น ไม่เก็บรหัสผ่านดิบ ๆ)",
+            weights: [{ class: "backend", points: 4 }, { class: "frontend", points: 3 }],
+          },
+          {
+            label: "คิดเรื่อง Input Validation, Access Control, Permission",
+            weights: [{ class: "backend", points: 5 }, { class: "security", points: 5 }],
+          },
+          {
+            label: "คิดเรื่อง Threat Model, Attack Vector, Hardening",
+            weights: [{ class: "security", points: 10 }],
+          },
+        ],
+      },
+      {
+        id: 39,
+        text: "ถ้าคุณต้องเลือก 1 คำที่สะท้อนสไตล์ตัวเองมากที่สุดในการทำงานสายซอฟต์แวร์ คืออะไร?",
+        options: [
+          {
+            label: "“ละเอียดกับประสบการณ์ผู้ใช้”",
+            weights: [{ class: "frontend", points: 10 }],
+          },
+          {
+            label: "“จริงจังกับความถูกต้องของระบบ”",
+            weights: [{ class: "backend", points: 10 }],
+          },
+          {
+            label: "“ห่วงเสถียรภาพและความพร้อมใช้งานตลอดเวลา”",
+            weights: [{ class: "platform", points: 10 }],
+          },
+          {
+            label: "“ชอบวิเคราะห์จากข้อมูลและตัวเลข”",
+            weights: [{ class: "data_ai", points: 10 }],
+          },
+          {
+            label: "“ห่วงความปลอดภัยและความเสี่ยงมากที่สุด”",
+            weights: [{ class: "security", points: 10 }],
+          },
+        ],
+      },
+      {
+        id: 40,
+        text: "สุดท้าย ถ้าต้องเดาว่าอีก 5–7 ปีข้างหน้า คุณอยากเห็นตัวเองเป็นแบบไหน?",
+        note: "ไม่มีคำตอบผิด เลือกตามใจจริง ณ ตอนนี้",
+        options: [
+          {
+            label: "วิศวกรที่ทำ Product/ระบบที่ผู้ใช้รัก เพราะใช้ง่ายและสวย",
+            weights: [{ class: "frontend", points: 10 }],
+          },
+          {
+            label: "วิศวกรที่ออกแบบ Backend/ระบบใหญ่ ๆ ให้บริษัทสำคัญ",
+            weights: [{ class: "backend", points: 10 }],
+          },
+          {
+            label: "คนที่ดูแลระบบ/แพลตฟอร์มให้บริษัทระดับประเทศ/ระดับโลก",
+            weights: [{ class: "platform", points: 10 }],
+          },
+          {
+            label: "ผู้เชี่ยวชาญด้าน AI/Data ที่มีผลงานหรือ Paper ชัดเจน",
+            weights: [{ class: "data_ai", points: 10 }],
+          },
+          {
+            label: "ผู้เชี่ยวชาญด้าน Cybersecurity ที่องค์กรไว้วางใจ",
+            weights: [{ class: "security", points: 10 }],
+          },
+          {
+            label: "เจ้าของเกม/แอป/ผลิตภัณฑ์ของตัวเอง (Startup/Indie)",
+            weights: [{ class: "entrepreneur", points: 10 }, { class: "niche", points: 4 }],
+          },
+        ],
+      },
+    ];
+
+    // ===== Result metadata (description + course mapping) =====
+    const resultMeta = {
+      frontend: {
+        title: "🎨 สาย Frontend / UI / UX – The UI/UX Architect",
+        description:
+          "คุณน่าจะเป็นคนที่สังเกตดีเทลบนหน้าจอ ชอบคิดแทนผู้ใช้ว่าควรเจออะไรตรงไหนเวลาใช้งานระบบจริง โดยรวมแล้วคุณมีแนวทางแบบ \"ผู้สร้างประสบการณ์\" มากกว่าผู้สร้างโครงสร้างระบบด้านใน",
+        careers: [
+          "Frontend / Web / Mobile Developer",
+          "Product Engineer ที่ดูทั้ง UX + UI + ฟังก์ชันฝั่ง Client",
+          "บางคนต่อยอดไปเป็น UX Engineer / UI Engineer",
+        ],
+        courses: [
+          "ENGCC304 การเขียนโปรแกรมคอมพิวเตอร์ – พื้นฐานการเขียนโค้ดที่ทุกสายต้องแข็งแรง",
+          "ENGSE200 วิศวกรรมซอฟต์แวร์เบื้องต้น – เข้าใจกระบวนการพัฒนาซอฟต์แวร์ครบวงจร",
+          "ENGSE206 การกำหนดความต้องการและการออกแบบทางซอฟต์แวร์ – ใช้ออกแบบหน้าจอและประสบการณ์ผู้ใช้",
+          "ENGSE205 กระบวนการซอฟต์แวร์และการประกันคุณภาพ – ทำงานเป็นทีมและรักษาคุณภาพ",
+          "ENGSE212 โครงงานทางวิศวกรรมซอฟต์แวร์ 1–2 – เลือกโปรเจกต์ที่เน้น UX/UI ชัด ๆ",
+          "วิชาเลือกด้าน Web / Mobile / UX (ถ้ามีเปิดในปีนั้น)",
+        ],
+        plan: {
+          year1: [
+            "โฟกัสวิชาพื้นฐาน Programming ให้เขียนโค้ดคล่องด้วยภาษาเดียวก่อน",
+            "ตั้งใจวิชาคณิต/ตรรกะ และภาษาอังกฤษ เพื่ออ่านเอกสาร Frontend สมัยใหม่",
+            "สังเกต UX/UI ของแอปที่ใช้ทุกวัน และลองวาด Wireframe ง่าย ๆ เป็นนิสัย",
+          ],
+          year2: [
+            "ลง ENGSE200 วิศวกรรมซอฟต์แวร์เบื้องต้น แล้วดูส่วน Requirement + Design ให้ดี",
+            "ENGSE219 ระบบฐานข้อมูล – เรียนรู้โครงสร้างข้อมูลที่ส่งไป-กลับหน้าเว็บ",
+            "ถ้ามีวิชา Web Programming เลือกทำ Project ที่โชว์ UI/UX ชัด ๆ",
+          ],
+          year3: [
+            "เลือกวิชาที่ได้ใช้ Framework จริง เช่น React / SPA / Mobile Cross-platform",
+            "โฟกัสงานกลุ่มที่ต้องคุยกับเพื่อนเรื่อง UX, Prototype, Usability Test",
+            "ใน ENGSE212 โครงงานทางวิศวกรรมซอฟต์แวร์ ให้เสนอหัวข้อที่เน้น UX/UI จริงจัง",
+          ],
+          year4: [
+            "ทำ Project ที่โชว์ Portfolio ฝั่ง UX/UI ให้เต็มที่ เช่น Dashboard สวย ๆ หรือ Mobile App",
+            "ฝึกใช้ Figma / Design System / Component Library ให้คล่อง",
+            "เตรียม Portfolio Online (GitHub + Behance/Dribbble ถ้าเป็นไปได้)",
+          ],
+        },
+      },
+
+      backend: {
+        title: "🔩 สาย Backend / System – The System Weaver",
+        description:
+          "คุณชอบคิดภาพโครงสร้างด้านหลังของระบบ เช่น จะเก็บข้อมูลยังไง จะเขียน API แบบไหนให้เรียกใช้งานง่าย และรองรับคนใช้เยอะ ๆ คุณสนใจความถูกต้องของตรรกะและข้อมูลมากกว่าหน้าตา UI",
+        careers: [
+          "Backend Developer / API Engineer",
+          "Software Engineer (Generalist) ที่ถนัดฝั่งหลังบ้านมากเป็นพิเศษ",
+          "Software Architect / System Designer",
+        ],
+        courses: [
+          "ENGSE101 คณิตศาสตร์ดิสครีต / ENGSE102 พีชคณิตเชิงเส้นสำหรับวิศวกรรม – ฐานตรรกะและโครงสร้างข้อมูล",
+          "ENGSE219 ระบบฐานข้อมูล – การออกแบบ Schema และ Query ประสิทธิภาพสูง",
+          "การวิเคราะห์ประสิทธิภาพของซอฟต์แวร์ – เข้าใจ Performance และการ Optimize ระบบ",
+          "การวิเคราะห์และแก้ไขปัญหาระบบซอฟต์แวร์ – ฝึก Debug และแก้ปัญหาระบบจริง",
+          "ENGSE213 ปัญญาประดิษฐ์และการเรียนรู้ของเครื่อง – ถ้าสนใจต่อยอดไปสู่ AI / Data API",
+          "ENGSE212 โครงงานทางวิศวกรรมซอฟต์แวร์ – เลือกทำระบบที่มี Business Logic และฐานข้อมูลซับซ้อน",
+        ],
+        plan: {
+          year1: [
+            "โฟกัส Programming + Data Structure พื้นฐานให้แน่น (จะช่วยทุกสายโดยเฉพาะ Backend)",
+            "ฝึกคิดปัญหาเชิงตรรกะ เช่น การแก้โจทย์ Algorithm ง่าย ๆ",
+            "เริ่มดูพื้นฐาน HTTP / REST API ว่ามันทำงานอย่างไร (ในมุม Concept)",
+          ],
+          year2: [
+            "ลง ENGSE200 วิศวกรรมซอฟต์แวร์เบื้องต้น และ ENGSE219 ระบบฐานข้อมูล ให้เข้าใจจริง",
+            "ฝึกออกแบบ ER Diagram / Relational Schema จากโจทย์ธุรกิจง่าย ๆ",
+            "เริ่มลองเขียน REST API เล็ก ๆ (เช่น Node.js, Python หรือภาษาอื่นที่ถนัด)",
+          ],
+          year3: [
+            "เน้นเรียนวิชาที่เกี่ยวข้องกับ System Design, Software Architecture, Performance",
+            "ใน ENGSE212 โครงงานทางวิศวกรรมซอฟต์แวร์ ให้เลือกหัวข้อที่มีตรรกะซับซ้อน และใช้ DB จริงจัง",
+            "ฝึกใช้ Git, CI/CD ขั้นพื้นฐาน และอ่าน Log/Debug อย่างเป็นระบบ",
+          ],
+          year4: [
+            "ทำ Project ที่โชว์ว่าออกแบบระบบได้ (มี ERD, API Spec, Architecture Diagram)",
+            "ลองออกแบบ System Design ตามโจทย์สัมภาษณ์งาน (เช่น ระบบจองตั๋ว, ระบบร้านค้าออนไลน์)",
+            "เตรียม Portfolio ที่มี API/Backend จริง 2–3 โปรเจกต์บน GitHub",
+          ],
+        },
+      },
+
+      platform: {
+        title: "🚀 สาย Platform / DevOps / SRE – The Infrastructure Guardian",
+        description:
+          "คุณสนุกกับการดูภาพรวมระบบมากกว่าการโฟกัสแค่ Feature เดียว ชอบทำ Automation, CI/CD, Monitoring และอยากให้ระบบ 'ไม่ล่ม' และรองรับผู้ใช้จำนวนมากได้อย่างเสถียร",
+        careers: [
+          "Platform Engineer / DevOps Engineer",
+          "Site Reliability Engineer (SRE)",
+          "Cloud Infrastructure Engineer",
+        ],
+        courses: [
+          "ENGSE202 ระบบปฏิบัติการและการจัดโครงแบบเครื่องแม่ข่าย – พื้นฐาน OS + Server",
+          "เครือข่ายคอมพิวเตอร์สำหรับวิศวกรรมซอฟต์แวร์ – Network / Protocol / Routing",
+          "การวิเคราะห์ประสิทธิภาพของซอฟต์แวร์ – ใช้คาดการณ์ Capacity และ Bottleneck",
+          "การวิเคราะห์และแก้ไขปัญหาระบบซอฟต์แวร์ – คิดแบบ Incident / Root Cause",
+          "ENGSE205 กระบวนการซอฟต์แวร์และการประกันคุณภาพ – เชื่อมโยงกับ Release / Deployment Process",
+        ],
+        plan: {
+          year1: [
+            "ตั้งใจเรียน Programming + OS พื้นฐานให้ดี เพราะจะใช้ตลอดสาย Platform",
+            "ลองใช้ Linux จริง ๆ (เช่น WSL/VM) และลองคำสั่งพื้นฐาน เช่น ssh, scp, top, ps ฯลฯ",
+            "อ่าน/ดู Content เกี่ยวกับ Cloud (AWS/GCP/Azure) แบบภาพรวม",
+          ],
+          year2: [
+            "โฟกัส ENGSE202 ระบบปฏิบัติการและการจัดโครงแบบเครื่องแม่ข่าย – เข้าใจ Process, Thread, Memory, File system",
+            "เรียนเครือข่ายคอมพิวเตอร์สำหรับวิศวกรรมซอฟต์แวร์ให้เข้าใจกลไกจริง",
+            "เริ่มเล่นกับ Docker / Container ง่าย ๆ ลอง Deploy Service เล็ก ๆ ของตัวเอง",
+          ],
+          year3: [
+            "ทดลองใช้ CI/CD (GitHub Actions, GitLab CI ฯลฯ) กับโปรเจกต์ในรายวิชา",
+            "ใน ENGSE212 โครงงานทางวิศวกรรมซอฟต์แวร์ ลองรับบท DevOps / Platform ของทีม",
+            "เรียนรู้เรื่อง Monitoring / Logging เบื้องต้น เช่น Prometheus / Grafana (ถ้ามีโอกาส)",
+          ],
+          year4: [
+            "ทำ Project ที่โชว์ความสามารถด้าน Infra เช่น ระบบที่ Deploy อัตโนมัติ มี Monitoring/Alerting ครบ",
+            "ศึกษาหัวข้อ SRE เพิ่มเติม เช่น Error Budget, SLO / SLA",
+            "เตรียม Portfolio ที่แสดง Pipeline / Infra Diagram / Helm Chart (ถ้าใช้งานจริง)",
+          ],
+        },
+      },
+
+      data_ai: {
+        title: "🧠 สาย Data / AI / ML – The Data Oracle",
+        description:
+          "คุณสนใจการใช้ข้อมูลและสถิติในการตอบคำถาม/ทำนาย ชอบดูกราฟ ตาราง หรือ Pattern ที่ซ่อนอยู่ใน Data มีแนวโน้มชอบคิดเชิงวิเคราะห์และตั้งคำถามว่า 'ทำไมตัวเลขถึงออกมาแบบนี้'",
+        careers: [
+          "Data Scientist (วิเคราะห์เชิงสถิติ + สร้างโมเดล)",
+          "ML Engineer (นำโมเดลไปใช้จริงในระบบ)",
+          "Data Engineer (ออกแบบ Data Pipeline / ETL)",
+        ],
+        courses: [
+          "ENGSE100 ความน่าจะเป็นและสถิติในงานวิศวกรรม – ฐานสถิติสำหรับงาน Data/AI",
+          "ENGSE101 คณิตศาสตร์ดิสครีต และ ENGSE102 พีชคณิตเชิงเส้นสำหรับวิศวกรรม – พื้นฐานเมทริกซ์ เวกเตอร์ กราฟ ฯลฯ",
+          "ENGSE219 ระบบฐานข้อมูล – การจัดเก็บข้อมูลสำหรับ Analytics",
+          "ENGSE213 ปัญญาประดิษฐ์และการเรียนรู้ของเครื่อง – supervised / unsupervised / deep learning",
+          "ภาษาสคริปต์เพื่อการประมวลผลเชิงข้อมูล – มักใช้ Python สำหรับ Data Pipeline",
+          "ENGSE212 โครงงานทางวิศวกรรมซอฟต์แวร์ – เลือกหัวข้อที่มี Data/Model ชัดเจน",
+        ],
+        plan: {
+          year1: [
+            "ตั้งใจเรียน Calculus + พื้นฐานคณิตศาสตร์ในระดับมหาวิทยาลัยให้ดี",
+            "โฟกัส ENGSE100 ความน่าจะเป็นและสถิติในงานวิศวกรรม ให้เข้าใจจริง",
+            "ฝึกใช้ Python สำหรับงาน Data พื้นฐาน (เช่น pandas, matplotlib) จากคอร์ส/แหล่งเรียนรู้เสริม",
+          ],
+          year2: [
+            "เน้น ENGSE219 ระบบฐานข้อมูล – ออกแบบ Schema สำหรับ Data Analytics",
+            "ทำ Mini Project วิเคราะห์ข้อมูลเล็ก ๆ (เช่น Kaggle Dataset) ควบคู่ไปกับการเรียนในวิชา",
+            "เริ่มเรียนรู้แนวคิด Machine Learning พื้นฐาน เช่น Regression / Classification",
+          ],
+          year3: [
+            "ลง ENGSE213 ปัญญาประดิษฐ์และการเรียนรู้ของเครื่อง – เชื่อมกับ Python/Library ที่เคยเล่น",
+            "ใน ENGSE212 โครงงานทางวิศวกรรมซอฟต์แวร์ ลองเลือกหัวข้อที่มี Data Pipeline + Model ชัดเจน",
+            "ฝึกทำ Dashboard หรือ Report เพื่อเล่าเรื่องจากข้อมูล",
+          ],
+          year4: [
+            "ทำ Project ด้าน Data/AI ที่จบเป็นระบบ เช่น Recommendation, Prediction, Classification",
+            "เตรียม Portfolio ที่มีทั้ง Notebook (วิเคราะห์) + System (นำไปใช้จริง)",
+            "ลองฝึกใช้เครื่องมือ Data/ML บน Cloud (เช่น BigQuery, Vertex AI ฯลฯ ถ้ามีโอกาส)",
+          ],
+        },
+      },
+
+      security: {
+        title: "🛡️ สาย Cybersecurity – The Digital Sentinel",
+        description:
+          "คุณมองโลกดิจิทัลด้วยแววตาที่ระแวงอย่างสร้างสรรค์ สนใจว่าระบบจะถูกโจมตีอย่างไร และอยากป้องกันไม่ให้เหตุการณ์เลวร้ายเกิดขึ้นจริง ชอบทดสอบระบบให้ 'พังในสภาวะควบคุม' มากกว่ารอให้พังจริง",
+        careers: [
+          "Security Engineer / Application Security",
+          "SOC Analyst / Incident Response",
+          "GRC / Compliance / Security Governance",
+        ],
+        courses: [
+          "ENGSE201 กฎหมายและจริยธรรมด้านเทคโนโลยีสารสนเทศ – พื้นฐานด้านกฎระเบียบ",
+          "จริยธรรมและจรรยาบรรณวิชาชีพวิศวกรซอฟต์แวร์ – มุมมองจริยธรรม",
+          "เครือข่ายคอมพิวเตอร์สำหรับวิศวกรรมซอฟต์แวร์ – พื้นฐาน Network Security",
+          "ENGSE601 การตรวจสอบความสมเหตุสมผลและการทวนสอบซอฟต์แวร์ – ออกแบบระบบให้ปลอดภัยตั้งแต่ต้นแบบ",
+          "ENGSE212 โครงงานทางวิศวกรรมซอฟต์แวร์ – เลือกโปรเจกต์ที่มี Requirement ด้าน Security ชัดเจน",
+        ],
+        plan: {
+          year1: [
+            "ทำความเข้าใจพื้นฐาน OS + Network ผ่านรายวิชาที่เกี่ยวข้อง",
+            "ฝึกคิดในมุมมอง Attacker เล็ก ๆ เช่น ลองหาวิธีทำให้ระบบเล็ก ๆ ของตัวเองพัง แล้วเรียนรู้จากมัน",
+            "สนใจข่าวด้าน Security / Data Breach เพื่อรู้เทรนด์ภัยคุกคาม",
+          ],
+          year2: [
+            "เริ่มต้นจาก ENGSE201 กฎหมายและจริยธรรมด้านเทคโนโลยีสารสนเทศ ให้เข้าใจภาพรวมด้านกฎหมาย/จริยธรรม",
+            "เรียนเครือข่ายคอมพิวเตอร์สำหรับวิศวกรรมซอฟต์แวร์ให้เข้าใจกลไกจริง",
+            "ทดลองใช้เครื่องมือ Security เบื้องต้น เช่น Burp Suite Community, OWASP ZAP (ในสภาพแวดล้อมที่ปลอดภัย)",
+          ],
+          year3: [
+            "เรียน ENGSE601 การตรวจสอบความสมเหตุสมผลและการทวนสอบซอฟต์แวร์ + ENGSE205 กระบวนการซอฟต์แวร์และการประกันคุณภาพ",
+            "ใน ENGSE212 โครงงานทางวิศวกรรมซอฟต์แวร์ รับบท Security / QA ของทีม",
+            "เริ่มสนใจสายย่อย เช่น AppSec, Cloud Security, SOC แล้วเก็บ Portfolio จาก Lab/CTF",
+          ],
+          year4: [
+            "ทำ Project ที่โชว์การออกแบบระบบให้ปลอดภัย เช่น ระบบ Login ที่ป้องกัน OWASP Top 10",
+            "เตรียม Portfolio/lab report ให้ชัดเจน แสดงวิธีคิด วิเคราะห์ และ Hardening",
+            "หากสนใจ GRC ให้ศึกษา Framework เพิ่มเติม (เช่น ISO 27001 ฯลฯ)",
+          ],
+        },
+      },
+
+      niche: {
+        title: "🎮 สาย Game / AR-VR / Blockchain – The Frontier Specialist",
+        description:
+          "คุณมี Passion ชัดเจนต่อเทคโนโลยีเฉพาะทาง เช่น เกม, โลกเสมือน, หรือ Blockchain ยอมทุ่มเวลาและพลังไปกับสิ่งที่รัก แม้เส้นทางอาจจะไม่ตรงเหมือนสายอื่น แต่ถ้าทำได้ดี ก็เป็นสายที่ให้ผลตอบแทนด้านความสุขสูงมาก",
+        careers: [
+          "Game Developer / Technical Game Designer",
+          "AR/VR Developer / Metaverse Engineer",
+          "Blockchain / Web3 Developer",
+        ],
+        courses: [
+          "รายวิชาในกลุ่มกราฟิกคอมพิวเตอร์ / Multimedia (ถ้ามีในหลักสูตรหรือภาควิชาอื่น)",
+          "ENGSE219 ระบบฐานข้อมูล และรายวิชา Backend – ใช้รองรับระบบเกม/บริการจริง",
+          "ENGSE213 ปัญญาประดิษฐ์และการเรียนรู้ของเครื่อง – ถ้าสนใจเกมที่มี AI ซับซ้อน",
+          "ENGSE215 ธุรกิจสตาร์อัพด้านซอฟต์แวร์ (Software Startup Business) – ถ้าต้องการทำเกม/ผลิตภัณฑ์ของตัวเอง",
+          "ENGSE212 โครงงานทางวิศวกรรมซอฟต์แวร์ – เลือกหัวข้อเกม, AR/VR หรือ Blockchain DApp",
+        ],
+        plan: {
+          year1: [
+            "สร้างเกม/โปรเจกต์เล็ก ๆ ของตัวเอง (แม้จะยังไม่สวย) เพื่อทดลองแนวคิด",
+            "เรียน Programming ให้แน่น เพราะใช้ทุกด้านทั้งเกมและ Blockchain",
+            "เริ่มรู้จัก Engine หรือ Framework ที่สนใจ เช่น Unity/Unreal หรือ Web3 stack",
+          ],
+          year2: [
+            "ฝึกเขียนโค้ดจริงจังขึ้น (โครงสร้างเกม, Scene, State, Network)",
+            "ถ้าอยากไปสายบริการ/ธุรกิจเกม ให้เริ่มสนใจ ENGSE219 ระบบฐานข้อมูล และ Backend",
+            "ลองเข้าร่วม Game Jam / Hackathon ขนาดเล็กเพื่อฝึกทำงานเป็นทีม",
+          ],
+          year3: [
+            "ใน ENGSE212 โครงงานทางวิศวกรรมซอฟต์แวร์ ลองเลือกหัวข้อเกม, AR/VR หรือ Blockchain DApp ที่จริงจัง",
+            "ลง ENGSE215 ธุรกิจสตาร์อัพด้านซอฟต์แวร์ (Software Startup Business) ถ้ามี เพื่อเปิดมุมมอง Product & Market",
+            "สร้าง Portfolio เกม/โลกเสมือนสั้น ๆ แต่หลายชิ้น มากกว่าชิ้นเดียวที่ยิ่งใหญ่แต่ไม่เสร็จ",
+          ],
+          year4: [
+            "โฟกัส Project สุดท้ายที่เชื่อม Passion กับความเป็นไปได้เชิงอาชีพ เช่น เกมที่มีผู้ใช้จริง หรือ DApp ที่ใช้งานได้",
+            "ศึกษาโมเดลรายได้ (Business Model) ของเกม/ผลิตภัณฑ์แบบที่สนใจ",
+            "เตรียม Demo + Trailer + GitHub ให้พร้อมต่อการสมัครงาน/เสนอลง Store",
+          ],
+        },
+      },
+
+      entrepreneur: {
+        title: "🚀 สาย Tech Entrepreneur / Startup – The Product Founder",
+        description:
+          "คุณสนใจมากกว่าแค่ 'เขียนโค้ด' คืออยากสร้าง Product หรือธุรกิจที่มีผลกระทบต่อผู้ใช้จริง สนใจทั้งเทคโนโลยีและโมเดลธุรกิจ พร้อมรับความเสี่ยงและความไม่แน่นอน",
+        careers: [
+          "Startup Founder / Co-founder",
+          "Product Manager ที่มีพื้นฐานด้าน Engineering",
+          "Tech Lead ที่มองภาพรวม Product + Business",
+        ],
+        courses: [
+          "ENGSE200 วิศวกรรมซอฟต์แวร์เบื้องต้น – รากฐานการสร้างซอฟต์แวร์ที่ขายได้จริง",
+          "ENGSE215 ธุรกิจสตาร์อัพด้านซอฟต์แวร์ (Software Startup Business) – การเริ่มต้นธุรกิจซอฟต์แวร์และโมเดลธุรกิจ",
+          "วิชากลุ่มผู้ประกอบการ/นวัตกรรม (Entrepreneurship)",
+          "ENGSE212 โครงงานทางวิศวกรรมซอฟต์แวร์ 1–2 – ใช้เป็นสนามทดลอง MVP / Prototype จริง",
+          "วิชาที่เกี่ยวข้องกับ Big Data / AI / Cloud – เพื่อสร้าง Product ทันสมัย",
+          "การฝึกงาน/สหกิจในบริษัทซอฟต์แวร์หรือ Startup",
+        ],
+        plan: {
+          year1: [
+            "โฟกัส Programming + Software Engineering พื้นฐานให้ดี เพราะ Founder ที่เขียนโค้ดได้จะคิด Product ได้ชัดขึ้น",
+            "สังเกต Pain Point รอบตัว (เช่น ปัญหาในชีวิตประจำวัน หรือในมหาวิทยาลัย)",
+            "เริ่มจดไอเดียเล็ก ๆ ที่อยากทำเป็น Product",
+          ],
+          year2: [
+            "เรียนรู้วิธี Validate ไอเดีย (เช่น สัมภาษณ์ผู้ใช้, ทำ Prototype ง่าย ๆ)",
+            "เริ่มทำ Side Project เล็ก ๆ ที่มีคนใช้งานจริง (ไม่จำเป็นต้องสมบูรณ์มาก)",
+            "ลง ENGSE200 วิศวกรรมซอฟต์แวร์เบื้องต้น เพื่อรู้ SDLC ทั้งวงจร",
+          ],
+          year3: [
+            "ลง ENGSE215 ธุรกิจสตาร์อัพด้านซอฟต์แวร์ (Software Startup Business) ให้เห็น Case Study จริง",
+            "ใน ENGSE212 โครงงานทางวิศวกรรมซอฟต์แวร์ 1–2 ลองทำ MVP ของ Product ที่อยากปล่อยใช้จริง",
+            "ฝึก Pitch ไอเดียให้เพื่อน/อาจารย์ฟัง และรับ Feedback เพื่อนำไปปรับปรุง",
+          ],
+          year4: [
+            "เตรียม Product / MVP ให้พร้อมใช้งานจริง (อย่างน้อยในวงจำกัด เช่น ภายในมหาวิทยาลัย)",
+            "มองหาโอกาสเข้าร่วมโครงการบ่มเพาะ Startup / การแข่งขันแผนธุรกิจ",
+            "สะท้อนตัวเองว่าชอบสาย Founder เต็มตัว หรืออยากเริ่มจาก Software Engineer / Product Manager ก่อน",
+          ],
+        },
+      },
+    };
+
+    // ===== DOM Elements =====
+    const interestGrid = document.getElementById("interestGrid");
+    const quizProgressBar = document.getElementById("quizProgressBar");
+    const quizProgressLabelLeft = document.getElementById("quizProgressLabelLeft");
+    const quizProgressLabelRight = document.getElementById("quizProgressLabelRight");
+    const questionTextEl = document.getElementById("questionText");
+    const questionNoteEl = document.getElementById("questionNote");
+    const optionsContainer = document.getElementById("optionsContainer");
+    const quizStatus = document.getElementById("quizStatus");
+    const nextBtn = document.getElementById("nextBtn");
+    const restartBtn = document.getElementById("restartBtn");
+    const classScoreList = document.getElementById("classScoreList");
+    const resultDetailTitle = document.getElementById("resultDetailTitle");
+    const resultDetailBody = document.getElementById("resultDetailBody");
+    const exportJsonBtn = document.getElementById("exportJsonBtn");
+    const captureBtn = document.getElementById("captureBtn");
+
+    const studentNickEl = document.getElementById("studentNick");
+    const studentIdEl = document.getElementById("studentId");
+    const studentNameEl = document.getElementById("studentName");
+    const studentYearEl = document.getElementById("studentYear");
+    const intendedPathEl = document.getElementById("intendedPath");
+
+    let selectedInterest = null;
+    let currentQuestionIndex = 0;
+    let answered = false;
+    let answersLog = [];
+
+    // ===== Interest Card Logic =====
+    interestGrid.addEventListener("click", (e) => {
+      const card = e.target.closest(".interest-card");
+      if (!card) return;
+      const interest = card.dataset.interest;
+
+      document.querySelectorAll(".interest-card").forEach((c) => {
+        c.classList.toggle("selected", c === card);
+      });
+
+      selectedInterest = interest;
+      if (resultMeta[interest]) {
+        quizStatus.textContent =
+          `โหมดเริ่มต้น: ระบบจะให้ความสำคัญกับสาย '${resultMeta[interest].title}' เป็นพิเศษ แต่คะแนนยังมาจากคำตอบของคุณเป็นหลัก`;
+      }
+    });
+
+    // ===== Quiz Rendering =====
+    function renderQuestion() {
+      const q = questions[currentQuestionIndex];
+      if (!q) return;
+
+      answered = false;
+      quizStatus.textContent = "เลือกคำตอบ เพื่อไปยังคำถามถัดไป";
+
+      questionTextEl.textContent = q.text;
+      questionNoteEl.textContent = q.note || "เลือกคำตอบที่ตรงกับคุณที่สุด";
+      optionsContainer.innerHTML = "";
+
+      const total = questions.length;
+      const index = currentQuestionIndex + 1;
+
+      quizProgressBar.style.width = `${(index / total) * 100}%`;
+      quizProgressLabelLeft.textContent = `คำถาม ${index} / ${total}`;
+      quizProgressLabelRight.textContent =
+        index === 1
+          ? "เริ่มสำรวจตัวเองกันเลย"
+          : index === total
+          ? "ข้อสุดท้ายแล้ว! ตอบตามความรู้สึกจริง"
+          : "ตอบต่อไปเรื่อย ๆ อย่างสบาย ๆ";
+
+      const gridClass = q.options.length > 3 ? "options-grid two-cols" : "options-grid";
+      optionsContainer.className = gridClass;
+
+      q.options.forEach((opt, idx) => {
+        const optEl = document.createElement("div");
+        optEl.className = "option";
+        optEl.dataset.index = idx;
+
+        const indicator = document.createElement("div");
+        indicator.className = "option-indicator";
+        indicator.textContent = String.fromCharCode(65 + idx);
+
+        const content = document.createElement("div");
+        content.className = "option-content";
+
+        const label = document.createElement("div");
+        label.className = "option-label";
+        label.textContent = opt.label;
+
+        content.appendChild(label);
+
+        if (opt.helper) {
+          const helper = document.createElement("div");
+          helper.className = "option-helper";
+          helper.textContent = opt.helper;
+          content.appendChild(helper);
+        }
+
+        optEl.appendChild(indicator);
+        optEl.appendChild(content);
+
+        optEl.addEventListener("click", () => {
+          document.querySelectorAll(".option").forEach((o) => o.classList.remove("selected"));
+          optEl.classList.add("selected");
+          applyAnswer(q, opt);
+        });
+
+        optionsContainer.appendChild(optEl);
+      });
+    }
+
+    function applyAnswer(question, option) {
+      answered = true;
+
+      option.weights.forEach((w) => {
+        if (careerClasses[w.class]) {
+          careerClasses[w.class].score += w.points;
+        }
+      });
+
+      answersLog.push({
+        questionId: question.id,
+        selectedLabel: option.label,
+        weights: option.weights,
+      });
+
+      quizStatus.textContent = "บันทึกคำตอบแล้ว คุณสามารถกด 'ถัดไป' เพื่อไปยังข้อถัดไป";
+      renderResultsPreview();
+    }
+
+    function nextQuestion() {
+      if (!answered) {
+        quizStatus.textContent = "กรุณาเลือกคำตอบก่อนจึงจะไปยังข้อถัดไปได้";
+        return;
+      }
+      if (currentQuestionIndex < questions.length - 1) {
+        currentQuestionIndex++;
+        renderQuestion();
+      } else {
+        quizStatus.textContent = "คุณตอบครบทุกข้อแล้ว – สามารถ Export / Capture ผลลัพธ์ได้";
+        renderResultsPreview(true);
+      }
+    }
+
+    function restartQuiz() {
+      Object.keys(careerClasses).forEach((k) => {
+        careerClasses[k].score = 0;
+      });
+      currentQuestionIndex = 0;
+      answered = false;
+      answersLog = [];
+      quizStatus.textContent = "เริ่มใหม่อีกครั้ง เลือกคำตอบตามความรู้สึกจริงของคุณ";
+      renderQuestion();
+      renderResultsPreview();
+    }
+
+    // ===== Result Rendering =====
+    function renderResultsPreview(isFinal = false) {
+      classScoreList.innerHTML = "";
+
+      let totalScore = 0;
+      Object.values(careerClasses).forEach((cls) => {
+        if (cls.score > 0) totalScore += cls.score;
+      });
+      if (totalScore <= 0) {
+        resultDetailTitle.textContent =
+          "รอให้ตอบคำถามมากกว่านี้ก่อน ระบบถึงจะคำนวณแนวโน้มได้ชัดเจน";
+        resultDetailBody.innerHTML =
+          "ตอนนี้คะแนนรวมยังน้อยมาก ลองตอบคำถามอย่างน้อย 8–10 ข้อขึ้นไป แล้วระบบจะเริ่มแสดงแนวโน้มของแต่ละสายอาชีพ พร้อมคำแนะนำรายวิชา (ENGSExxx) ในแต่ละปีให้ชัดเจนยิ่งขึ้น";
+        return;
+      }
+
+      const sorted = Object.values(careerClasses)
+        .map((c) => ({ ...c }))
+        .sort((a, b) => b.score - a.score);
+
+      const topScore = sorted[0].score;
+      const topClassKey = sorted[0].key;
+      const topMeta = resultMeta[topClassKey];
+
+      sorted.forEach((cls) => {
+        const percent = Math.round((cls.score / totalScore) * 100);
+        const row = document.createElement("div");
+        row.className = "class-score-row";
+        if (cls.score === topScore) row.classList.add("top-match");
+
+        const labelRow = document.createElement("div");
+        labelRow.className = "class-score-label-row";
+
+        const labelMain = document.createElement("div");
+        labelMain.className = "class-score-label-main";
+
+        const chip = document.createElement("span");
+        chip.className = "class-chip";
+        chip.textContent = cls.name;
+
+        labelMain.appendChild(chip);
+
+        const percentEl = document.createElement("span");
+        percentEl.className = "score-percent";
+        percentEl.textContent = `${percent}%`;
+
+        labelRow.appendChild(labelMain);
+        labelRow.appendChild(percentEl);
+
+        const barTrack = document.createElement("div");
+        barTrack.className = "score-bar-track";
+
+        const barFill = document.createElement("div");
+        barFill.className = "score-bar-fill";
+        barFill.style.width = "0%";
+        requestAnimationFrame(() => {
+          barFill.style.width = `${percent}%`;
+        });
+
+        barTrack.appendChild(barFill);
+        row.appendChild(labelRow);
+        row.appendChild(barTrack);
+        classScoreList.appendChild(row);
+      });
+
+      if (!topMeta) return;
+
+      resultDetailTitle.textContent = topMeta.title;
+
+      const coursesList = topMeta.courses
+        .map((c) => `<li>${c}</li>`)
+        .join("");
+
+      const plan = topMeta.plan;
+      const planHtml = plan
+        ? `
+        <ul>
+          <li><b>ปี 1:</b> ${plan.year1.join(" / ")}</li>
+          <li><b>ปี 2:</b> ${plan.year2.join(" / ")}</li>
+          <li><b>ปี 3:</b> ${plan.year3.join(" / ")}</li>
+          <li><b>ปี 4:</b> ${plan.year4.join(" / ")}</li>
+        </ul>
+      `
+        : "";
+
+      resultDetailBody.innerHTML = `
+        <p>${topMeta.description}</p>
+        <p><b>ตัวอย่างอาชีพที่สอดคล้อง:</b></p>
+        <ul>
+          ${topMeta.careers.map((c) => `<li>${c}</li>`).join("")}
+        </ul>
+        <p><b>รายวิชาหลักที่ควรโฟกัส (ตามหลักสูตร SE CMU):</b></p>
+        <ul>
+          ${coursesList}
+        </ul>
+        <p><b>แนวทางการวางแผนเรียนปี 1–4:</b></p>
+        ${planHtml}
+      `;
+
+      if (isFinal) {
+        quizStatus.textContent =
+          "คุณตอบครบทุกข้อแล้ว! สามารถ Export JSON หรือ Capture ผลลัพธ์เป็นภาพได้";
+      }
+    }
+
+    // ===== JSON Export =====
+    function buildResultPayload() {
+      const sorted = Object.values(careerClasses)
+        .map((c) => ({ key: c.key, name: c.name, score: c.score }))
+        .sort((a, b) => b.score - a.score);
+
+      const totalScore = sorted.reduce((sum, c) => sum + (c.score > 0 ? c.score : 0), 0) || 1;
+
+      const normalized = sorted.map((c) => ({
+        key: c.key,
+        name: c.name,
+        rawScore: c.score,
+        percent: Math.round((c.score / totalScore) * 100),
+      }));
+
+      const topClass = normalized[0];
+      const topMeta = resultMeta[topClass.key];
+
+      const payload = {
+        meta: {
+          toolVersion: "3.0",
+          timestamp: new Date().toISOString(),
+        },
+        student: {
+          nickname: studentNickEl.value.trim(),
+          studentId: studentIdEl.value.trim(),
+          fullName: studentNameEl.value.trim(),
+          studyYear: studentYearEl.value,
+          intendedPath: intendedPathEl.value,
+          selectedInterest,
+        },
+        quiz: {
+          totalQuestions: questions.length,
+          answeredCount: answersLog.length,
+          answers: answersLog,
+        },
+        results: {
+          classes: normalized,
+          topClass: {
+            key: topClass.key,
+            name: topClass.name,
+            percent: topClass.percent,
+            detail: topMeta || null,
+          },
+        },
+      };
+
+      return payload;
+    }
+
+    function downloadJson() {
+      const payload = buildResultPayload();
+      const dataStr =
+        "data:text/json;charset=utf-8," +
+        encodeURIComponent(JSON.stringify(payload, null, 2));
+      const a = document.createElement("a");
+      a.href = dataStr;
+      const nick = (studentNickEl.value || "student").replace(/\s+/g, "_");
+      const id = (studentIdEl.value || "noid").replace(/\s+/g, "");
+      a.download = `developers_compass_result_${id}_${nick}.json`;
+      document.body.appendChild(a);
+      a.click();
+      document.body.removeChild(a);
+    }
+
+    // ===== Capture as Image (PNG) =====
+    function captureAsImage() {
+      const captureArea = document.getElementById("capture-area");
+      if (!captureArea) return;
+
+      html2canvas(captureArea, {
+        backgroundColor: "#050814",
+        scale: 2,
+      }).then((canvas) => {
+        const dataURL = canvas.toDataURL("image/png");
+        const a = document.createElement("a");
+        const nick = (studentNickEl.value || "student").replace(/\s+/g, "_");
+        const id = (studentIdEl.value || "noid").replace(/\s+/g, "");
+        a.href = dataURL;
+        a.download = `developers_compass_result_${id}_${nick}.png`;
+        document.body.appendChild(a);
+        a.click();
+        document.body.removeChild(a);
+
+        const preview = document.getElementById("capture-preview");
+        if (preview) {
+          preview.innerHTML =
+            "✅ บันทึกภาพผลลัพธ์เป็นไฟล์ PNG แล้ว (ลองเปิดในโฟลเดอร์ดาวน์โหลดของคุณ)";
+        }
+      });
+    }
+
+    // ===== Event bindings =====
+    nextBtn.addEventListener("click", nextQuestion);
+    restartBtn.addEventListener("click", restartQuiz);
+    exportJsonBtn.addEventListener("click", downloadJson);
+    captureBtn.addEventListener("click", captureAsImage);
+
+    // ===== Init =====
+    renderQuestion();
+    renderResultsPreview();
+  </script>
+</body>
+</html>

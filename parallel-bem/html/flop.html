@@ -1,0 +1,469 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Infographic: FLOPs vs FLOPS Analysis (v16 - Syntax Fix)</title>
+    
+    <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+Thai:wght@400;700&family=Noto+Sans:wght@400;700;900&display=swap" rel="stylesheet">
+    
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.10/dist/katex.min.css" integrity="sha384-wcIxkf4k558AjM3Yz3BBFQUbk/zgIYC2R0QpeeYb+TwlBVMrlgLqwRjRtGZiK7ww" crossorigin="anonymous">
+    <script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.10/dist/katex.min.js" integrity="sha384-hIoBPJpTUs74ddyc4bFZSM1TVlQDA60VBbJS0oA934VSz82sBx1X7kSx2ATBDIyd" crossorigin="anonymous"></script>
+    <script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.10/dist/contrib/auto-render.min.js" 
+            integrity="sha384-43gviWU0YVjaDtb/GhzOouOXtZMP/7XUzwPTstBeZFe/+rCMvRwr4yROQP43s0Xk" 
+            crossorigin="anonymous"
+            onload="renderMathInElement(document.body, { delimiters: [{left: '$$', right: '$$', display: true}, {left: '$', right: '$', display: false}], throwOnError: false });"></script>
+    
+
+    <style>
+        :root {
+            --color-primary: #004a99; /* Academic Blue */
+            --color-secondary: #0073e6; /* Assembly */
+            --color-accent: #ffb400; /* LAPACK / Solve */
+            --color-danger: #dc3545;
+            --color-success: #28a745;
+            --color-l1: #0073e6;
+            --color-l2: #F58231;
+            --color-l3: #911EB4;
+            --color-text: #333;
+            --color-bg: #f9f9f9;
+            --color-slide-bg: #ffffff;
+            --color-code-bg: #f8f8f8;
+            --color-border: #ddd;
+        }
+
+        body {
+            font-family: 'Noto Sans', 'Noto Sans Thai', sans-serif;
+            background-color: var(--color-bg);
+            color: var(--color-text);
+            padding: 30px;
+        }
+
+        .infographic-container {
+            max-width: 1200px;
+            margin: auto;
+            background: var(--color-slide-bg);
+            border: 1px solid var(--color-border);
+            border-radius: 10px;
+            box-shadow: 0 6px 18px rgba(0,0,0,0.07);
+            overflow: hidden;
+        }
+
+        header {
+            padding: 30px 40px;
+            background: linear-gradient(135deg, var(--color-secondary) 0%, var(--color-accent) 100%);
+            color: white;
+            border-bottom: 5px solid var(--color-primary);
+        }
+        header h1 {
+            font-size: 2.2rem;
+            margin: 0;
+            line-height: 1.2;
+            text-shadow: 0 1px 3px rgba(0,0,0,0.3);
+        }
+        header p {
+            font-size: 1.2rem;
+            opacity: 0.9;
+            margin: 5px 0 0 0;
+        }
+
+        .section {
+            padding: 30px 40px;
+            border-bottom: 1px solid var(--color-border);
+        }
+        .section:last-child { border-bottom: none; }
+        
+        .section h2 {
+            font-size: 1.8rem;
+            font-weight: 700;
+            color: var(--color-primary);
+            margin: 0 0 20px 0;
+            border-bottom: 3px solid #eee;
+            padding-bottom: 10px;
+        }
+        .section h3 {
+            font-size: 1.4rem;
+            font-weight: 700;
+            color: #444;
+            margin: 20px 0 15px 0;
+        }
+        
+        .grid-2 {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 30px;
+        }
+        
+        /* --- 1. Workload (FLOPs) --- */
+        .workload-chart-container {
+            width: 100%;
+            display: flex;
+            height: 80px;
+            border-radius: 8px;
+            overflow: hidden;
+            border: 2px solid #333;
+        }
+        .workload-segment {
+            height: 100%;
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            align-items: center;
+            color: white;
+            font-weight: 700;
+            width: 0; /* Start at 0 */
+            transition: width 1.5s ease-out; /* Animate width */
+        }
+        .workload-segment .workload-value {
+            font-size: 1.0rem;
+            text-shadow: 0 1px 2px rgba(0,0,0,0.5);
+            opacity: 0;
+            transition: opacity 0.5s 1s; /* Fade in text after bar grows */
+        }
+        .workload-segment .workload-label {
+            font-size: 0.9rem;
+            opacity: 0;
+            transition: opacity 0.5s 1s;
+        }
+        
+        /* --- 2. Performance (FLOPS) --- */
+        .flops-dashboard {
+            border: 3px solid var(--color-border);
+            border-radius: 8px;
+            background: var(--color-code-bg);
+            padding: 20px;
+        }
+        .flops-dashboard h3 {
+            margin-top: 0;
+            text-align: center;
+            font-size: 1.5rem;
+        }
+        .flops-dashboard h3.before { color: var(--color-danger); }
+        .flops-dashboard h3.after { color: var(--color-success); }
+        
+        .kpi-card {
+            background: white;
+            border-radius: 6px;
+            padding: 15px;
+            margin-bottom: 15px;
+            border-left: 5px solid;
+        }
+        .kpi-card .kpi-title {
+            font-size: 1.1rem;
+            font-weight: 700;
+            margin-bottom: 5px;
+        }
+        .kpi-card .kpi-value {
+            font-size: 2.5rem;
+            font-weight: 900;
+            line-height: 1;
+        }
+        .kpi-card .kpi-sub {
+            font-size: 1rem;
+            font-weight: 700;
+            opacity: 0.8;
+        }
+        
+        .kpi-card.assembly { border-color: var(--color-secondary); }
+        .kpi-card.assembly .kpi-title { color: var(--color-secondary); }
+        .kpi-card.solve { border-color: var(--color-accent); }
+        .kpi-card.solve .kpi-title { color: var(--color-accent); }
+        
+        /* Counter Animation */
+        .counter {
+            transition: all 1.5s ease-out;
+        }
+        
+        /* --- 3. Drill-down --- */
+        .drilldown-chart {
+            display: flex;
+            flex-direction: column;
+            gap: 15px;
+            padding: 15px;
+            background: var(--color-code-bg);
+            border-radius: 8px;
+        }
+        .drilldown-level {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+        .level-label {
+            width: 120px;
+            font-weight: 700;
+            text-align: right;
+            font-size: 0.9rem;
+        }
+        .level-label span {
+            display: block;
+            font-weight: 400;
+            font-size: 0.8rem;
+            color: #555;
+        }
+        .level-bar-bg {
+            flex: 1;
+            height: 30px;
+            background: #e0e0e0;
+            border-radius: 4px;
+        }
+        
+        .level-bar-fill {
+            height: 100%;
+            width: 0%; /* Start at 0, width set by JS */
+            background: var(--color-secondary);
+            border-radius: 4px;
+            display: flex;
+            align-items: center;
+            justify-content: flex-end;
+            padding-right: 10px;
+            color: white;
+            font-size: 0.9rem;
+            font-weight: 700;
+            transform: scaleX(0); /* Start scaled to 0 */
+            transform-origin: left;
+        }
+        .level-bar-fill.l2 { background: var(--color-cache); }
+        .level-bar-fill.l3 { background: var(--color-simd); }
+        .level-bar-fill-l2 { background: var(--color-cache); }
+        /* The animation class we will add via JS */
+        .level-bar-fill.animate {
+            animation: grow-bar 1.5s ease-out forwards;
+        }
+        
+        @keyframes grow-bar {
+            0% { transform: scaleX(0); }
+            100% { transform: scaleX(1); }
+        }
+        
+        /* --- 4. Analysis --- */
+        blockquote {
+            background: #fff8f0;
+            border-left: 5px solid var(--color-accent);
+            padding: 15px 20px;
+            margin: 15px 0;
+            font-size: 1.05rem;
+        }
+
+    </style>
+</head>
+<body>
+
+    <div class="infographic-container">
+        <header>
+            <h1>การวิเคราะห์ FLOPs & FLOPS (Work vs. Performance)</h1>
+            <p>สรุปปริมาณงาน (FLOPs) เทียบกับประสิทธิภาพการประมวลผล (FLOPS) ในแต่ละ Level</p>
+        </header>
+
+        <div class="section">
+            <h2>1. ปริมาณงานทั้งหมด (Total FLOPs) ต่อ 1 Layer</h2>
+            <p>
+                จากการวิเคราะห์ (อ้างอิง Slide 14, 16, 20) เราสามารถคำนวณปริมาณงาน (FLOPs) ที่เกิดขึ้นจริงในแต่ละ Phase ได้:
+            </p>
+            <div class="workload-chart-container">
+                <div class="workload-segment" id="workload-asm" style="background: var(--color-secondary);">
+                    <div class="workload-value">~7,402 GFLOPs</div>
+                    <div class="workload-label">Phase 1: Assembly (89.9%)</div>
+                </div>
+                <div class="workload-segment" id="workload-solve" style="background: var(--color-accent);">
+                    <div class="workload-value">~826 GFLOPs</div>
+                    <div class="workload-label">Phase 2: Solve (10.1%)</div>
+                </div>
+            </div>
+            
+            <h3 style="margin-top: 20px;">การคำนวณ FLOPs:</h3>
+            <div class="grid-2">
+                <div>
+                    <h4>Phase 1: Assembly</h4>
+                    <p>อ้างอิง Slide 16 และ 20</p>
+                    $$ \text{FLOPs}_{\text{Asm}} = \text{Performance} \times \text{Time} $$
+                    $$ = 21.9 \text{ GFLOPS} \times 338 \text{ s} $$
+                    $$ \approx \mathbf{7,402 \text{ GFLOPs}} $$
+                </div>
+                 <div>
+                    <h4>Phase 2: LU Solve</h4>
+                    <p>อ้างอิง Slide 14 (N=10,740)</p>
+                    $$ \text{FLOPs}_{\text{Solve}} = \frac{2}{3} N^3 $$
+                    $$ = \frac{2}{3} (10,740)^3 $$
+                    $$ \approx \mathbf{826 \text{ GFLOPs}} $$
+                </div>
+            </div>
+            
+            <blockquote>
+                <strong>💡 การวิเคราะห์ (The Paradox):</strong>
+                งาน Assembly (Phase 1) มีปริมาณงาน (FLOPs) มากกว่า LU Solve (Phase 2) ถึงเกือบ **9 เท่า** ($7402 / 826$)
+                <br>
+                แต่ทำไม LU Solve ถึงใช้เวลาถึง 90.5% ในตอนเริ่มต้น? <strong>...คำตอบคือประสิทธิภาพ (FLOPS)</strong>
+            </blockquote>
+        </div>
+        
+        <div class="section">
+            <h2>2. ประสิทธิภาพการประมวลผล (FLOPS): Before vs. After</h2>
+            <p>
+                FLOPS (FLOPs per Second) คือ "ความเร็ว" ที่แท้จริงของโค้ด
+            </p>
+            <div class="grid-2">
+                <div class="flops-dashboard">
+                    <h3 class="before">BEFORE (Sequential Baseline)</h3>
+                    <div class="kpi-card assembly">
+                        <div class="kpi-title">Assembly (L1-L3)</div>
+                        <div class="kpi-value"><span class="counter" data-target="2.01">0</span> GFLOPS</div>
+                        <div class="kpi-sub">($7402 \text{ GFLOPs} / 3673 \text{ s}$)</div>
+                    </div>
+                    <div class="kpi-card solve">
+                        <div class="kpi-title">LU Solve (L4)</div>
+                        <div class="kpi-value"><span class="counter" data-target="0.023">0</span> GFLOPS</div>
+                        <div class="kpi-sub">(23 MFLOPS!) ($826 \text{ GFLOPs} / 35858 \text{ s}$)</div>
+                    </div>
+                </div>
+                <div class="flops-dashboard">
+                    <h3 class="after">AFTER (Hybrid Parallel, 6 Cores)</h3>
+                    <div class="kpi-card assembly">
+                        <div class="kpi-title">Assembly (L1-L3)</div>
+                        <div class="kpi-value"><span class="counter" data-target="21.9">0</span> GFLOPS</div>
+                        <div class="kpi-sub">($7402 \text{ GFLOPs} / 338 \text{ s}$)</div>
+                    </div>
+                    <div class="kpi-card solve">
+                        <div class="kpi-title">LU Solve (L4)</div>
+                        <div class="kpi-value"><span class="counter" data-target="6.94">0</span> GFLOPS</div>
+                        <div class="kpi-sub">($826 \text{ GFLOPs} / 119 \text{ s}$)</div>
+                    </div>
+                </div>
+            </div>
+            <blockquote>
+                <strong>💡 การวิเคราะห์ (The Flaw):</strong>
+                โค้ด Solve ดั้งเดิม (0.023 GFLOPS) ทำงานช้ากว่า Assembly ดั้งเดิม (2.01 GFLOPS) ถึง <strong>87 เท่า!</strong>
+                <br>
+                การใช้ LAPACK (L4) ช่วยเพิ่มประสิทธิภาพส่วนนี้ <strong>301×</strong> (6.94 / 0.023)
+                <br>
+                การใช้ L1-L3 ช่วยเพิ่มประสิทธิภาพส่วน Assembly <strong>10.9×</strong> (21.9 / 2.01)
+            </blockquote>
+        </div>
+        
+        <div class="section">
+            <h2>3. การเพิ่มประสิทธิภาพ FLOPS ใน Phase 1 (Assembly)</h2>
+            <p>
+                งาน Assembly 7,402 GFLOPs ถูกเร่งความเร็วขึ้น 10.9× ได้อย่างไร? (อ้างอิง Slide 10, 11, 12, 16)
+            </p>
+            <div class="drilldown-chart">
+                <div class="drilldown-level">
+                    <div class="level-label">Sequential
+                        <span>(3,673s)</span>
+                    </div>
+                    <div class="level-bar-bg">
+                        <div class="level-bar-fill" id="bar-l0" data-delay="200" style="width: 18.3%;">2.01 GFLOPS</div>
+                    </div>
+                </div>
+                <div class="drilldown-level">
+                    <div class="level-label">+ L1 (OpenMP)
+                        <span>(874s)</span>
+                    </div>
+                    <div class="level-bar-bg">
+                        <div class="level-bar-fill" id="bar-l1" data-delay="400" style="width: 38.6%;">8.47 GFLOPS</div>
+                    </div>
+                </div>
+                <div class="drilldown-level">
+                    <div class="level-label">+ L2 (Cache)
+                        <span>(547s)</span>
+                    </div>
+                    <div class="level-bar-bg">
+                        <div class="level-bar-fill" id="bar-l2" data-delay="600" style="width: 61.6%;">13.5 GFLOPS</div>
+                    </div>
+                </div>
+                <div class="drilldown-level">
+                    <div class="level-label">+ L3 (SIMD)
+                        <span>(338s)</span>
+                    </div>
+                    <div class="level-bar-bg">
+                        <div class="level-bar-fill" id="bar-l3" data-delay="800" style="width: 100%;">21.9 GFLOPS</div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+    </div>
+    
+    <script>
+        // --- Counter Animation ---
+        function animateCounters() {
+            const counters = document.querySelectorAll('.counter');
+            const speed = 1500; // 1.5 seconds
+
+            counters.forEach(counter => {
+                const target = +counter.getAttribute('data-target');
+                // Calculate increment steps
+                const totalFrames = speed / 16; // Approx 60fps
+                const increment = target / totalFrames;
+                let current = 0;
+                
+                const updateCounter = () => {
+                    current += increment;
+                    if (current < target) {
+                        if (target < 1) counter.innerText = current.toFixed(3);
+                        else if (target < 10) counter.innerText = current.toFixed(2);
+                        else counter.innerText = current.toFixed(1);
+                        requestAnimationFrame(updateCounter);
+                    } else {
+                        // Set final target value
+                        if (target < 1) counter.innerText = target.toFixed(3);
+                        else if (target < 10) counter.innerText = target.toFixed(2);
+                        else counter.innerText = target.toFixed(1);
+                    }
+                };
+                updateCounter();
+            });
+        }
+        
+        // --- Bar Animation (v16 Fix) ---
+        function animateBars() {
+            // Workload bars
+            const workloadAsm = document.getElementById('workload-asm');
+            const workloadSolve = document.getElementById('workload-solve');
+            if (workloadAsm && workloadSolve) {
+                setTimeout(() => {
+                    workloadAsm.style.width = '89.9%';
+                    workloadAsm.querySelector('.workload-value').style.opacity = '1';
+                    workloadAsm.querySelector('.workload-label').style.opacity = '0.9';
+                    
+                    workloadSolve.style.width = '10.1%';
+                    workloadSolve.querySelector('.workload-value').style.opacity = '1';
+                    workloadSolve.querySelector('.workload-label').style.opacity = '0.9';
+                }, 200); // Start after 200ms
+            }
+
+            // Drilldown bars
+            // This now correctly targets all bars
+            const bars = [
+                { id: 'bar-l0', width: '18.3%' },
+                { id: 'bar-l1', width: '38.6%' },
+                { id: 'bar-l2', width: '61.6%' }, // Corrected ID reference
+                { id: 'bar-l3', width: '100%' }
+            ];
+            
+            bars.forEach(barInfo => {
+                const bar = document.getElementById(barInfo.id);
+                if (bar) {
+                    const delay = parseFloat(bar.getAttribute('data-delay') || '0');
+                    
+                    setTimeout(() => {
+                        bar.style.opacity = '1'; // Make visible
+                        bar.style.width = barInfo.width; // Set target width
+                        bar.classList.add('animate'); // Add class to trigger CSS animation
+                    }, delay);
+                }
+            });
+        }
+
+        // --- Initial Start ---
+        window.onload = () => {
+            // Run animations
+            animateCounters();
+            animateBars();
+            
+            // The auto-render script is in the <head> with its own onload,
+            // so it will fire automatically.
+        };
+
+    </script>
+
+</body>
+</html>

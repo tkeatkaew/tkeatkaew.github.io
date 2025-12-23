@@ -1,0 +1,573 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Infographic: Level 2 - Cache-Aware Blocking</title>
+    <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+Thai:wght@400;700&family=Noto+Sans:wght@400;700;900&display=swap" rel="stylesheet">
+    <style>
+        :root {
+            --color-primary: #004a99; /* Academic Blue */
+            --color-secondary: #0073e6;
+            --color-accent: #ff6600; /* Accent Orange */
+            --color-danger: #dc3545;
+            --color-success: #28a745;
+            --color-text: #333;
+            --color-bg: #f4f7f6;
+            --color-slide-bg: #ffffff;
+            --color-code-bg: #f8f8f8;
+            --color-border: #ddd;
+            
+            /* Cache Colors */
+            --color-l1: #FFE119;
+            --color-l2: #F58231;
+            --color-l3: #911EB4;
+            --color-ram: #4363D8;
+        }
+
+        body {
+            font-family: 'Noto Sans', 'Noto Sans Thai', sans-serif;
+            background-color: var(--color-bg);
+            color: var(--color-text);
+            padding: 30px;
+        }
+
+        .infographic-container {
+            max-width: 1600px;
+            margin: auto;
+            background: var(--color-slide-bg);
+            border: 1px solid var(--color-border);
+            border-radius: 10px;
+            box-shadow: 0 6px 18px rgba(0,0,0,0.07);
+        }
+
+        header {
+            padding: 20px 40px;
+            border-bottom: 2px solid var(--color-accent);
+        }
+        header h1 {
+            font-size: 2rem;
+            color: var(--color-primary);
+        }
+        header p {
+            font-size: 1.2rem;
+            color: #555;
+        }
+
+        .sequence-frames {
+            display: grid;
+            grid-template-columns: repeat(5, 1fr); /* 5 frames */
+            gap: 1px;
+            background-color: var(--color-border);
+            border-top: 1px solid var(--color-border);
+        }
+
+        .frame {
+            background: var(--color-slide-bg);
+            padding: 30px;
+            display: flex;
+            flex-direction: column;
+        }
+
+        .frame:not(:last-child) {
+            border-right: 1px solid var(--color-border);
+        }
+
+        .frame-title {
+            font-size: 1.3rem;
+            font-weight: 700;
+            color: var(--color-primary);
+            margin-bottom: 20px;
+            border-bottom: 2px solid #eee;
+            padding-bottom: 10px;
+        }
+        .frame-title .step {
+            display: inline-block;
+            background: var(--color-primary);
+            color: white;
+            border-radius: 50%;
+            width: 30px;
+            height: 30px;
+            line-height: 30px;
+            text-align: center;
+            font-size: 1rem;
+            margin-right: 10px;
+        }
+
+        .frame-content {
+            font-size: 0.95rem;
+            line-height: 1.6;
+            flex-grow: 1;
+        }
+        .frame-content p {
+            margin-bottom: 15px;
+        }
+        .frame-content code {
+            font-family: 'Consolas', monospace;
+            background: var(--color-code-bg);
+            padding: 2px 5px;
+            border-radius: 4px;
+            color: var(--color-danger);
+        }
+        pre {
+            background: var(--color-code-bg);
+            border: 1px solid #eee;
+            padding: 10px;
+            border-radius: 5px;
+            font-size: 0.85rem;
+            overflow-x: auto;
+            margin-top: 10px;
+        }
+        
+        .kpi-box {
+            border: 1px solid var(--color-border);
+            border-radius: 8px;
+            padding: 15px;
+            margin-top: 15px;
+            text-align: center;
+        }
+        .kpi-box .kpi-title {
+            font-size: 0.9rem;
+            font-weight: 700;
+            color: #555;
+            margin-bottom: 5px;
+        }
+        .kpi-box .kpi-value {
+            font-size: 2rem;
+            font-weight: 900;
+        }
+        .kpi-box .kpi-value.good { color: var(--color-success); }
+        .kpi-box .kpi-value.bad { color: var(--color-danger); }
+        .kpi-box .kpi-value.ok { color: var(--color-accent); }
+
+        /* --- Visualizations --- */
+
+        /* Frame 1: Cache Hierarchy */
+        .hierarchy-viz {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            gap: 10px;
+            margin-top: 20px;
+        }
+        .cache-box {
+            border-radius: 4px;
+            padding: 10px;
+            text-align: center;
+            font-weight: 700;
+            color: white;
+            position: relative;
+        }
+        .cache-label {
+            font-size: 1.1rem;
+            display: block;
+        }
+        .cache-spec {
+            font-size: 0.9rem;
+            opacity: 0.8;
+        }
+        .cpu {
+            background: #555;
+            width: 100px;
+        }
+        .l1 {
+            background: var(--color-l1);
+            color: #555;
+            width: 150px;
+        }
+        .l2 {
+            background: var(--color-l2);
+            width: 200px;
+        }
+        .l3 {
+            background: var(--color-l3);
+            width: 250px;
+        }
+        .ram {
+            background: var(--color-ram);
+            width: 300px;
+        }
+        .arrow {
+            font-size: 1.5rem;
+            color: #555;
+            line-height: 1;
+        }
+
+        /* Frame 2: Blocking Strategy */
+        .matrix-blocking-viz {
+            width: 100%;
+            height: 200px;
+            border: 2px solid var(--color-primary);
+            margin-top: 15px;
+            background: linear-gradient(to right, #ccc 1px, transparent 1px) 0 0 / 25px 25px,
+                        linear-gradient(to bottom, #ccc 1px, transparent 1px) 0 0 / 25px 25px;
+            background-color: #fdfdfd;
+            position: relative;
+        }
+        .matrix-blocking-viz .block {
+            position: absolute;
+            width: 25px; /* Visual size of block */
+            height: 25px;
+            background: var(--color-accent);
+            border: 1px solid #a64200;
+            opacity: 0.8;
+            left: 50px;
+            top: 75px;
+        }
+        .matrix-blocking-viz .block-label {
+            position: absolute;
+            left: 80px;
+            top: 80px;
+            font-weight: 700;
+            color: #a64200;
+        }
+        .dim-label {
+            position: absolute;
+            font-weight: 700;
+            color: var(--color-primary);
+        }
+        .dim-n { top: 50%; left: -60px; }
+        .dim-b { top: 80px; left: -40px; }
+
+        /* Frame 3 & 4: Comparison Viz */
+        .comparison-viz {
+            margin-top: 15px;
+            border: 1px solid var(--color-border);
+            border-radius: 8px;
+            overflow: hidden;
+        }
+        .comparison-header {
+            font-size: 1.1rem;
+            font-weight: 700;
+            padding: 10px;
+            text-align: center;
+        }
+        .comparison-header.bad { background: #fff5f5; color: var(--color-danger); }
+        .comparison-header.good { background: #f0fff4; color: var(--color-success); }
+        
+        .comparison-body {
+            padding: 15px;
+        }
+        .ram-access-viz {
+            width: 100%;
+            height: 60px;
+            background: #e3f2fd;
+            border: 2px dashed var(--color-ram);
+            position: relative;
+            margin-top: 10px;
+        }
+        .access-point {
+            position: absolute;
+            width: 5px;
+            height: 100%;
+        }
+        .access-point.miss { background: var(--color-danger); }
+        .access-point.hit { background: var(--color-success); }
+        
+        .cache-fill-viz {
+            width: 100%;
+            height: 40px;
+            background: #fdfdfd;
+            border: 2px dashed var(--color-l2);
+            margin-top: 10px;
+            position: relative;
+        }
+        .cache-line-fill {
+            position: absolute;
+            height: 100%;
+            width: 15%; /* Represents one cache line */
+            background: var(--color-l2);
+            opacity: 0.7;
+        }
+
+        /* Frame 5: Tile Animation */
+        .tile-animation-viz {
+            display: flex;
+            gap: 15px;
+            margin-top: 20px;
+        }
+        .l2-cache-anim {
+            width: 120px;
+            height: 120px;
+            border: 3px solid var(--color-l2);
+            background: #fff8e1;
+            padding: 10px;
+            text-align: center;
+            font-weight: 700;
+            position: relative;
+        }
+        .tile-in-cache {
+            width: 100%;
+            height: 100%;
+            background: var(--color-l2);
+            opacity: 0.8;
+            transform: scale(0);
+            animation: load-tile 5s infinite;
+        }
+        .tile-label-cache {
+            position: absolute;
+            top: 50%; left: 50%;
+            transform: translate(-50%, -50%);
+            color: white;
+            font-size: 0.9rem;
+            opacity: 0;
+            animation: show-label 5s infinite;
+        }
+        .matrix-anim {
+            width: 100%;
+            height: 120px;
+            border: 2px solid var(--color-primary);
+            background: linear-gradient(to right, #ccc 1px, transparent 1px) 0 0 / 20px 20px,
+                        linear-gradient(to bottom, #ccc 1px, transparent 1px) 0 0 / 20px 20px;
+            background-color: #fdfdfd;
+            position: relative;
+        }
+        .processing-tile {
+            position: absolute;
+            width: 20px;
+            height: 20px;
+            background: var(--color-primary);
+            animation: move-tile 5s steps(6, end) infinite;
+        }
+        .processing-tile::before {
+            content: '';
+            position: absolute;
+            top: 0; left: 0;
+            width: 100%; height: 100%;
+            background: var(--color-l2);
+            opacity: 0.8;
+            animation: fill-tile 0.83s linear infinite; /* 5s / 6 steps */
+        }
+        
+        @keyframes load-tile {
+            0%, 100% { transform: scale(0); }
+            10% { transform: scale(1); } /* Tile loaded */
+            90% { transform: scale(1); } /* Tile held */
+        }
+        @keyframes show-label {
+            0%, 10% { opacity: 0; }
+            11%, 90% { opacity: 1; }
+            91%, 100% { opacity: 0; }
+        }
+        @keyframes move-tile {
+            0%   { top: 0px; left: 0px; }
+            16%  { top: 0px; left: 20px; }
+            33%  { top: 0px; left: 40px; }
+            50%  { top: 20px; left: 0px; }
+            66%  { top: 20px; left: 20px; }
+            83%  { top: 20px; left: 40px; }
+            100% { top: 0px; left: 0px; }
+        }
+        @keyframes fill-tile {
+            0% { transform: scale(0); }
+            100% { transform: scale(1); }
+        }
+
+
+        /* Responsive */
+        @media (max-width: 1400px) {
+            .sequence-frames {
+                grid-template-columns: 1fr;
+            }
+            .frame:not(:last-child) {
+                border-right: none;
+                border-bottom: 1px solid var(--color-border);
+            }
+        }
+
+    </style>
+</head>
+<body>
+
+    <div class="infographic-container">
+        <header>
+            <h1>SEQUENCE 4: Level 2 - Cache-Aware Blocking</h1>
+            <p>จำลองการแก้ปัญหา Cache Thrashing โดยใช้เทคนิค Tiling (Blocking)</p>
+        </header>
+
+        <div class="sequence-frames">
+            
+            <div class="frame">
+                <div class="frame-title"><span class="step">1</span>Cache Hierarchy</div>
+                <div class="frame-content">
+                    <p>
+                        CPU เร็วกว่า RAM มาก จึงมีหน่วยความจำขั้นกลาง (Cache) ที่เล็กแต่เร็วมาก
+                    </p>
+                    <p>
+                        <strong>เป้าหมาย:</strong> เก็บข้อมูลที่ใช้บ่อยไว้ใน Cache (L1, L2) เพื่อหลีกเลี่ยงการวิ่งไปเอาข้อมูลที่ RAM (ซึ่งช้า)
+                    </p>
+
+                    <div class="hierarchy-viz">
+                        <div class="cache-box cpu">
+                            <span class="cache-label">CPU Core</span>
+                        </div>
+                        <div class="arrow">↓ ↑</div>
+                        <div class="cache-box l1">
+                            <span class="cache-label">L1 Cache</span>
+                            <span class="cache-spec">(เร็วสุด, เล็กสุด)</span>
+                        </div>
+                        <div class="arrow">↓ ↑</div>
+                        <div class="cache-box l2">
+                            <span class="cache-label">L2 Cache</span>
+                            <span class="cache-spec">(256 KB)</span>
+                        </div>
+                        <div class="arrow">↓ ↑</div>
+                        <div class="cache-box l3">
+                            <span class="cache-label">L3 Cache</span>
+                            <span class="cache-spec">(ช้ากว่า, ใหญ่กว่า)</span>
+                        </div>
+                        <div class="arrow">↓ ↑</div>
+                        <div class="cache-box ram">
+                            <span class="cache-label">Main Memory (RAM)</span>
+                            <span class="cache-spec">(ช้าสุด, ใหญ่สุด 32 GB)</span>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            
+            <div class="frame">
+                <div class="frame-title"><span class="step">2</span>Blocking Strategy (B=32)</div>
+                <div class="frame-content">
+                    <p>
+                        แทนที่จะประมวลผลทีละแถวยาวๆ (1 × 10,740) เราเปลี่ยนมาประมวลผลทีละ "บล็อก" (Tile) ขนาดเล็ก <strong>B × B</strong>
+                    </p>
+                    <p>
+                        เราเลือก <strong>B = 32</strong>
+                    </p>
+                    <p>
+                        <strong>Working Set (ข้อมูลที่ต้องใช้):</strong>
+                    </p>
+                    <pre>
+2 × (32)² × 8 bytes = <strong>16 KB</strong>
+(สำหรับ H[i][j] และ G[i][j])
+</pre>
+                    <p>
+                        16 KB นี้เล็กกว่า L2 Cache (256 KB) มาก ทำให้ข้อมูลทั้งบล็อกถูก "เก็บ" (Cache) ไว้ได้ตลอดการคำนวณ
+                    </p>
+
+                    <div class="matrix-blocking-viz">
+                        <div class="dim-label dim-n">N=10,740</div>
+                        <div class="dim-label dim-b">B=32</div>
+                        <div class="block"></div>
+                        <div class="block-label">B×B Tile<br>(16 KB)</div>
+                    </div>
+                </div>
+            </div>
+
+            <div class="frame">
+                <div class="frame-title"><span class="step">3</span>Visual: Before Blocking</div>
+                <div class="frame-content">
+                    <p>
+                        นี่คือปัญหาเดิม (จาก Sequence 3):
+                    </p>
+                    <p>
+                        การเข้าถึง <code>j</code> และ <code>j+1</code> อยู่ห่างกัน <strong>85,920 bytes</strong> (เรียกว่า Stride) ซึ่งใหญ่กว่า Cache Line (64 bytes) มาก
+                    </p>
+                    <p>
+                        <strong>ผลลัพธ์:</strong> เกิด Cache Miss ตลอดเวลา ข้อมูลถูกโหลดมาแล้วก็ถูกเตะทิ้งทันที
+                    </p>
+
+                    <div class="comparison-viz">
+                        <div class="comparison-header bad">BEFORE (No Blocking)</div>
+                        <div class="comparison-body">
+                            <p>RAM Access (Stride = 85,920 bytes)</p>
+                            <div class="ram-access-viz">
+                                <div class="access-point miss" style="left: 10%;"></div>
+                                <div class="access-point miss" style="left: 12%;"></div>
+                                <div class="access-point miss" style="left: 80%;"></div>
+                                <div class="access-point miss" style="left: 82%;"></div>
+                            </div>
+                            <p>L2 Cache (256 KB)</p>
+                            <div class="cache-fill-viz">
+                                <div class="cache-line-fill" style="left: 10%; animation: evict 1s infinite;"></div>
+                                <div class="cache-line-fill" style="left: 80%; animation: evict 1s infinite 0.5s;"></div>
+                            </div>
+                            <div class="kpi-box" style="margin-top: 25px;">
+                                <div class="kpi-title">L1 Miss Rate</div>
+                                <div class="kpi-value bad">42%</div>
+                            </div>
+                        </div>
+                    </div>
+                    <style>@keyframes evict { 0%, 49% { opacity: 0.7; } 50%, 100% { opacity: 0; } }</style>
+                </div>
+            </div>
+            
+            <div class="frame">
+                <div class="frame-title"><span class="step">4</span>Visual: After Blocking</div>
+                <div class="frame-content">
+                    <p>
+                        <strong>วิธีใหม่ (Blocking):</strong>
+                    </p>
+                    <p>
+                        เราโหลดข้อมูลทั้งบล็อก 16 KB (B=32) มาเก็บใน L2 Cache (256 KB) เพียงครั้งเดียว
+                    </p>
+                    <p>
+                        จากนั้น CPU จะทำการคำนวณ 32 × 32 = 1,024 element <strong>โดยดึงข้อมูลจาก L2 Cache ที่รวดเร็ว</strong>
+                    </p>
+                    <p>
+                        <strong>ผลลัพธ์:</strong> ข้อมูลถูกนำมาใช้ซ้ำ (Data Reuse) สูงมาก Cache Hit Rate พุ่งสูง
+                    </p>
+
+                    <div class="comparison-viz">
+                        <div class="comparison-header good">AFTER (B=32 Blocking)</div>
+                        <div class="comparison-body">
+                            <p>RAM Access (โหลด 16 KB ครั้งเดียว)</p>
+                            <div class="ram-access-viz">
+                                <div class="access-point hit" style="left: 10%;"></div>
+                                <div class="access-point hit" style="left: 11%;"></div>
+                                <div class="access-point hit" style="left: 12%;"></div>
+                                <div class="access-point hit" style="left: 13%;"></div>
+                            </div>
+                            <p>L2 Cache (256 KB)</p>
+                            <div class="cache-fill-viz">
+                                <div class="cache-line-fill" style="left: 10%; width: 6.25%; background: var(--color-success); animation: fill-block 1s forwards;"></div> </div>
+                            <div class="kpi-box" style="margin-top: 25px;">
+                                <div class="kpi-title">L1 Hit Rate</div>
+                                <div class="kpi-value good">92%</div>
+                            </div>
+                        </div>
+                    </div>
+                    <style>@keyframes fill-block { 0% { width: 0; } 100% { width: 6.25%; } }</style>
+                </div>
+            </div>
+
+            <div class="frame">
+                <div class="frame-title"><span class="step">5</span>Tile Processing Animation</div>
+                <div class="frame-content">
+                    <p>
+                        นี่คือภาพจำลองการทำงานของ Thread 1 ตัว ที่กำลังประมวลผลบล็อกต่างๆ
+                    </p>
+                    <p>
+                        <strong>1. โหลด Tile:</strong> โหลดข้อมูล 16 KB จาก RAM มายัง L2 Cache
+                    </p>
+                    <p>
+                        <strong>2. ประมวลผล (Compute):</strong> ทำการคำนวณ 1,024 element ภายในบล็อก โดยใช้ข้อมูลจาก L2 Cache ทั้งหมด
+                    </p>
+                    <p>
+                        <strong>3. ทำซ้ำ:</strong> เมื่อเสร็จบล็อกแรก ก็ย้ายไปทำบล็อกถัดไป
+                    </p>
+
+                    <div class="tile-animation-viz">
+                        <div class="l2-cache-anim">
+                            L2 Cache (256KB)
+                            <div class="tile-in-cache"></div>
+                            <div class="tile-label-cache">Tile (16KB) Loaded</div>
+                        </div>
+                        <div class="matrix-anim">
+                            <div class="processing-tile"></div>
+                        </div>
+                    </div>
+
+                    <div class="kpi-box" style="margin-top: 20px;">
+                        <div class="kpi-title">L2 Blocking Speedup</div>
+                        <div class="kpi-value ok">1.6×</div>
+                        <span class="kpi-spec">Cumulative Speedup: 6.7× (จาก 4.2×)</span>
+                    </div>
+                </div>
+            </div>
+
+        </div>
+    </div>
+
+</body>
+</html>

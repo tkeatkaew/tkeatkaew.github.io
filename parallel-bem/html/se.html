@@ -1,0 +1,1054 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>The 2026 Developer's Compass</title>
+    <style>
+        /* --- Import Font --- */
+        @import url('https://fonts.googleapis.com/css2?family=Kanit:wght@300;400;500;700&display=swap');
+
+        /* --- Global Styles --- */
+        :root {
+            --primary-glow: #00c1ff;
+            --secondary-glow: #e040fb;
+            --bg-dark: #1a1a2e;
+            --bg-medium: #2a2a4e;
+            --bg-light: #3a3a5e;
+            --text-primary: #f0f0f0;
+            --text-secondary: #a0a0c0;
+        }
+
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+        }
+
+        body {
+            font-family: 'Kanit', sans-serif;
+            background-color: var(--bg-dark);
+            color: var(--text-primary);
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            min-height: 100vh;
+            padding: 20px;
+            background-image: radial-gradient(circle at 10% 20%, rgba(0, 193, 255, 0.1), transparent 30%),
+                              radial-gradient(circle at 90% 80%, rgba(224, 64, 251, 0.1), transparent 30%);
+        }
+
+        /* --- Layout --- */
+        .container {
+            width: 100%;
+            max-width: 900px;
+            margin: 20px auto;
+            background: rgba(42, 42, 78, 0.6); /* Glassmorphism */
+            border-radius: 20px;
+            box-shadow: 0 10px 40px rgba(0, 0, 0, 0.5);
+            backdrop-filter: blur(10px);
+            -webkit-backdrop-filter: blur(10px);
+            border: 1px solid rgba(255, 255, 255, 0.1);
+            overflow: hidden;
+        }
+
+        .screen {
+            padding: 40px 50px;
+        }
+
+        .hidden {
+            display: none;
+        }
+
+        /* --- Header / Start Screen --- */
+        header {
+            text-align: center;
+            margin-bottom: 30px;
+        }
+
+        header h1 {
+            font-size: 3.5rem;
+            font-weight: 700;
+            background: linear-gradient(90deg, var(--primary-glow), var(--secondary-glow));
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            margin-bottom: 10px;
+        }
+
+        header p {
+            font-size: 1.2rem;
+            color: var(--text-secondary);
+            font-weight: 300;
+            max-width: 600px;
+            margin: 0 auto 25px;
+        }
+
+        /* --- Buttons --- */
+        .btn {
+            display: block;
+            width: 100%;
+            padding: 15px 20px;
+            text-align: center;
+            font-size: 1.2rem;
+            font-weight: 700;
+            color: var(--text-primary);
+            background: linear-gradient(90deg, var(--primary-glow), var(--secondary-glow));
+            border: none;
+            border-radius: 10px;
+            cursor: pointer;
+            transition: transform 0.3s ease, box-shadow 0.3s ease;
+            text-decoration: none;
+        }
+
+        .btn:hover {
+            transform: scale(1.03);
+            box-shadow: 0 5px 25px rgba(0, 193, 255, 0.4);
+        }
+
+        .btn-restart {
+            background: var(--bg-light);
+            border: 1px solid var(--primary-glow);
+            max-width: 300px;
+            margin: 30px auto 0;
+        }
+
+        .btn-restart:hover {
+            background: var(--primary-glow);
+            color: var(--bg-dark);
+            box-shadow: 0 5px 25px rgba(0, 193, 255, 0.4);
+        }
+
+        /* --- Quiz Screen --- */
+        #quiz-header {
+            margin-bottom: 20px;
+        }
+
+        #question-number {
+            font-size: 1.1rem;
+            font-weight: 500;
+            color: var(--primary-glow);
+            margin-bottom: 10px;
+        }
+
+        #question-text {
+            font-size: 1.6rem;
+            font-weight: 500;
+            color: var(--text-primary);
+            line-height: 1.4;
+            min-height: 60px; /* Prevent layout shift */
+        }
+
+        #progress-bar-container {
+            width: 100%;
+            height: 8px;
+            background-color: rgba(0, 0, 0, 0.3);
+            border-radius: 4px;
+            margin-top: 15px;
+            overflow: hidden;
+        }
+
+        #progress-bar {
+            width: 0%;
+            height: 100%;
+            background: linear-gradient(90deg, var(--primary-glow), var(--secondary-glow));
+            transition: width 0.3s ease-out;
+        }
+
+        #options-container {
+            display: grid;
+            grid-template-columns: 1fr;
+            gap: 15px;
+            margin-top: 30px;
+        }
+
+        .option-btn {
+            display: block;
+            width: 100%;
+            background: var(--bg-medium);
+            padding: 18px 25px;
+            border-radius: 10px;
+            cursor: pointer;
+            transition: background-color 0.3s ease, transform 0.2s ease, border 0.3s ease;
+            border: 2px solid var(--bg-light);
+            text-align: left;
+            font-size: 1.1rem;
+            color: var(--text-primary);
+            font-family: 'Kanit', sans-serif;
+            font-weight: 400;
+        }
+
+        .option-btn:hover {
+            background-color: var(--bg-light);
+            transform: translateY(-2px);
+            border-color: var(--primary-glow);
+        }
+
+        /* --- Results Screen --- */
+        #results-screen h2 {
+            font-size: 2.5rem;
+            color: var(--primary-glow);
+            text-align: center;
+            margin-bottom: 15px;
+        }
+
+        #results-screen p {
+            text-align: center;
+            color: var(--text-secondary);
+            font-size: 1.1rem;
+            margin-bottom: 30px;
+        }
+
+        #results-bars {
+            margin-bottom: 40px;
+        }
+
+        .result-bar-wrapper {
+            margin-bottom: 15px;
+        }
+
+        .result-bar-wrapper label {
+            display: block;
+            font-size: 1.2rem;
+            font-weight: 500;
+            color: var(--text-primary);
+            margin-bottom: 8px;
+        }
+
+        .result-progress {
+            width: 100%;
+            height: 25px;
+            background-color: var(--bg-medium);
+            border-radius: 5px;
+            overflow: hidden;
+            border: 1px solid var(--bg-light);
+        }
+
+        .result-progress-inner {
+            height: 100%;
+            width: 0%; /* Set by JS */
+            background: linear-gradient(90deg, var(--primary-glow), var(--secondary-glow));
+            transition: width 1s ease-out;
+            text-align: right;
+            padding-right: 10px;
+            font-weight: 700;
+            font-size: 0.9rem;
+            line-height: 25px;
+            color: var(--bg-dark);
+        }
+
+        /* Styling for the top result */
+        .result-bar-wrapper.top-match .result-progress-inner {
+            background: linear-gradient(90deg, #fce514, #ff8c00); /* Gold/Orange */
+        }
+        .result-bar-wrapper.top-match label {
+            color: #fce514;
+        }
+
+        #results-analysis {
+            background: var(--bg-medium);
+            padding: 25px;
+            border-radius: 10px;
+            border-left: 5px solid var(--secondary-glow);
+        }
+
+        #results-analysis h3 {
+            font-size: 1.8rem;
+            color: var(--text-primary);
+            margin-bottom: 15px;
+        }
+
+        #results-analysis p {
+            font-size: 1.1rem;
+            color: var(--text-primary);
+            text-align: left;
+            margin-bottom: 20px;
+            line-height: 1.7;
+        }
+
+        #results-analysis strong {
+            color: var(--primary-glow);
+            font-weight: 500;
+        }
+
+        #results-analysis ul {
+            margin-left: 20px;
+        }
+
+        #results-analysis li {
+            font-size: 1rem;
+            color: var(--text-secondary);
+            margin-bottom: 10px;
+        }
+
+    </style>
+</head>
+<body>
+
+    <div class="container">
+
+        <div id="start-screen" class="screen">
+            <header>
+                <h1>🧭</h1>
+                <h1>The 2026 Developer's Compass</h1>
+                <p>โลกของซอฟต์แวร์กำลังเปลี่ยนไป ค้นหา "คลาส" ที่แท้จริงของคุณในภูมิทัศน์ปี 2026 นี้
+                แบบประเมินนี้จะวิเคราะห์ความถนัดและแรงจูงใจของคุณ</p>
+                <p style="font-size: 1rem; color: var(--primary-glow);">ไม่มีคำตอบที่ถูกหรือผิด จงเลือกที่ "ใช่" ที่สุดสำหรับคุณ</p>
+            </header>
+            <button id="start-btn" class="btn">เริ่มต้นการวิเคราะห์ (Start Analysis)</button>
+        </div>
+
+        <div id="quiz-screen" class="screen hidden">
+            <div id="quiz-header">
+                <div id="question-number">คำถาม 1 / 31</div>
+                <div id="progress-bar-container">
+                    <div id="progress-bar"></div>
+                </div>
+                <h2 id="question-text">...</h2>
+            </div>
+            <div id="options-container">
+            </div>
+        </div>
+
+        <div id="results-screen" class="screen hidden">
+            <header>
+                <h1>🧬 CLASS UNLOCKED 🧬</h1>
+                <p>นี่คือผลการวิเคราะห์ความถนัดของคุณ คะแนนสูงหมายถึงความสนใจที่ตรงกัน</p>
+            </header>
+
+            <div id="results-bars">
+            </div>
+
+            <div id="results-analysis">
+                <h3 id="analysis-title">...</h3>
+                <p id="analysis-description">...</p>
+                <p><strong>เทคโนโลยีหลักที่เกี่ยวข้อง:</strong></p>
+                <ul id="analysis-tech">...</ul>
+                <p><strong>ทางเลือก/สายผสม:</strong></p>
+                <ul id="analysis-next">...</ul>
+            </div>
+
+            <button id="restart-btn" class="btn btn-restart">ทำแบบประเมินอีกครั้ง</button>
+        </div>
+
+    </div>
+
+    <script>
+        // ===== 1. DEFINE CAREER ARCHETYPES (THE "CLASSES") =====
+        const careerClasses = {
+            frontend: { name: "🎨 Frontend Developer (นักพัฒนาส่วนหน้า)", score: 0 },
+            backend: { name: "🔩 Backend Developer (นักพัฒนาส่วนหลัง)", score: 0 },
+            platform: { name: "🚀 Platform / SRE (วิศวกรแพลตฟอร์ม/ความเสถียร)", score: 0 },
+            data_ai: { name: "🧠 AI / Data Scientist (วิศวกร AI/ข้อมูล)", score: 0 },
+            security: { name: "🛡️ Cybersecurity Engineer (วิศวกรความปลอดภัย)", score: 0 },
+            niche: { name: "🎮 Niche Specialist (Game/VR/Blockchain)", score: 0 }
+        };
+
+        // ===== 2. DEFINE QUIZ QUESTIONS =====
+        const questions = [
+            {
+                question: "อะไรทำให้คุณหงุดหงิดมากกว่ากัน?",
+                options: [
+                    {
+                        text: "ปุ่มบนเว็บสีเพี้ยนไป 1 เฉด หรือขยับไป 2 pixel",
+                        weights: [{ class: 'frontend', points: 10 }]
+                    },
+                    {
+                        text: "ข้อมูลที่แสดงผลให้ผู้ใช้... โหลดช้าไป 2 วินาที",
+                        weights: [
+                            { class: 'backend', points: 8 },
+                            { class: 'platform', points: 2 }
+                        ]
+                    }
+                ]
+            },
+            {
+                question: "คุณรู้สึก 'ฟิน' ที่สุดเมื่อไหร่?",
+                options: [
+                    {
+                        text: "ตอนที่สร้างฟีเจอร์ใหม่เสร็จ และมันทำงานได้สมบูรณ์แบบ",
+                        weights: [
+                            { class: 'frontend', points: 5 },
+                            { class: 'backend', points: 5 }
+                        ]
+                    },
+                    {
+                        text: "ตอนที่หา 'บั๊ก' ที่ซ่อนลึกที่สุดเจอ หรือ 'แฮ็ก' ระบบของตัวเองได้สำเร็จ",
+                        weights: [
+                            { class: 'platform', points: 7 },
+                            { class: 'security', points: 10 }
+                        ]
+                    }
+                ]
+            },
+            {
+                question: "ถ้าให้เลือกแก้ปัญหา คุณจะเลือก...",
+                options: [
+                    {
+                        text: "ทำยังไงให้คน 'ใช้งานง่าย' และ 'อยากใช้' ที่สุด (เน้นผู้ใช้)",
+                        weights: [{ class: 'frontend', points: 10 }]
+                    },
+                    {
+                        text: "ทำยังไงให้ระบบ 'รับคนได้เป็นล้าน' โดย 'ไม่พัง' (เน้นระบบ)",
+                        weights: [
+                            { class: 'backend', points: 6 },
+                            { class: 'platform', points: 10 }
+                        ]
+                    }
+                ]
+            },
+            {
+                question: "คุณสนุกกับการทำงานกับ...?",
+                options: [
+                    {
+                        text: "สิ่งที่มองเห็น จับต้องได้ เช่น UI, ปุ่ม, Animation",
+                        weights: [{ class: 'frontend', points: 8 }]
+                    },
+                    {
+                        text: "เครื่องมือที่อยู่บนหน้าจอดำๆ (เช่น Terminal, Server Logs, APIs)",
+                        weights: [
+                            { class: 'backend', points: 7 },
+                            { class: 'platform', points: 7 },
+                            { class: 'security', points: 5 }
+                        ]
+                    }
+                ]
+            },
+            {
+                question: "คำว่า 'ข้อมูล' ทำให้คุณนึกถึงอะไรก่อน?",
+                options: [
+                    {
+                        text: "'ฐานข้อมูล' ที่ต้องออกแบบให้ดี เก็บและเรียกใช้ให้ไว",
+                        weights: [{ class: 'backend', points: 10 }]
+                    },
+                    {
+                        text: "'โมเดล' และ 'สถิติ' ที่ใช้วิเคราะห์เพื่อทำนายอนาคต",
+                        weights: [{ class: 'data_ai', points: 10 }]
+                    }
+                ]
+            },
+            {
+                question: "เมื่อคุณต้องทำงานซ้ำๆ เป็นครั้งที่ 3 คุณจะ...",
+                options: [
+                    {
+                        text: "ทนทำต่อไป เพราะมันก็ไม่ได้ยากอะไร",
+                        weights: [{ class: 'frontend', points: 3 }]
+                    },
+                    {
+                        text: "หยุด! แล้วใช้เวลาทั้งวันเพื่อ 'เขียนสคริปต์' ให้มันทำงานอัตโนมัติ",
+                        weights: [
+                            { class: 'platform', points: 10 },
+                            { class: 'backend', points: 3 }
+                        ]
+                    }
+                ]
+            },
+            {
+                question: "คุณตื่นเต้นกับเทคโนโลยีกลุ่มไหนมากกว่ากัน?",
+                options: [
+                    {
+                        text: "HTML, CSS, JavaScript, React, Next.js (Web Stack)",
+                        weights: [
+                            { class: 'frontend', points: 7 },
+                            { class: 'backend', points: 3 }
+                        ]
+                    },
+                    {
+                        text: "Python, TensorFlow, PyTorch (ระบบนิเวศ AI)",
+                        weights: [{ class: 'data_ai', points: 10 }]
+                    }
+                ]
+            },
+            {
+                question: "ปัญหาแบบไหนที่ 'ท้าทาย' กว่ากันในสายตาคุณ?",
+                options: [
+                    {
+                        text: "ปัญหาที่ 'เป็นรูปธรรม' (Concrete): 'เซิร์ฟเวอร์นี้ล่มเพราะอะไร?'",
+                        weights: [
+                            { class: 'platform', points: 10 },
+                            { class: 'security', points: 5 }
+                        ]
+                    },
+                    {
+                        text: "ปัญหาที่ 'เป็นนามธรรม' (Abstract): 'สถาปัตยกรรมแบบไหนดีที่สุดสำหรับอนาคต?'",
+                        weights: [
+                            { class: 'backend', points: 8 },
+                            { class: 'data_ai', points: 6 }
+                        ]
+                    }
+                ]
+            },
+            {
+                question: "เพื่อนส่งโปรแกรมที่เขาเขียนมาให้ลอง คุณจะ...",
+                options: [
+                    {
+                        text: "ลองเล่นตามที่เขาบอกว่ามันทำอะไรได้บ้าง",
+                        weights: [{ class: 'frontend', points: 5 }]
+                    },
+                    {
+                        text: "ลองกรอกข้อมูลแปลกๆ กดปุ่มมั่วๆ เพื่อดูว่ามันจะ 'พัง' ไหม",
+                        weights: [
+                            { class: 'platform', points: 5 },
+                            { class: 'security', points: 10 }
+                        ]
+                    }
+                ]
+            },
+            {
+                question: "เมื่อเห็นหน้า Log in ของเว็บดัง คุณเผลอคิด...",
+                options: [
+                    {
+                        text: "'ดีไซน์สวยจัง ฟอนต์ก็อ่านง่าย'",
+                        weights: [{ class: 'frontend', points: 10 }]
+                    },
+                    {
+                        text: "'ถ้าฉันลองใส่ ' OR '1'='1' ลงไปจะเป็นยังไงนะ?'",
+                        weights: [
+                            { class: 'security', points: 10 },
+                            { class: 'backend', points: 2 }
+                        ]
+                    }
+                ]
+            },
+            {
+                question: "มีข้อมูลลูกค้า 1 ล้าน Record คุณอยากทำอะไรกับมัน?",
+                options: [
+                    {
+                        text: "หาวิธี 'เก็บ' และ 'เรียกใช้' ข้อมูลนี้ให้เร็วที่สุด (การออกแบบฐานข้อมูล)",
+                        weights: [{ class: 'backend', points: 10 }]
+                    },
+                    {
+                        text: "หาวิธี 'วิเคราะห์' ว่าลูกค้าคนต่อไปน่าจะ 'ซื้ออะไร' (การทำนาย)",
+                        weights: [{ class: 'data_ai', points: 10 }]
+                    }
+                ]
+            },
+            {
+                question: "คำว่า 'เซิร์ฟเวอร์ล่ม' ทำให้คุณรู้สึก...",
+                options: [
+                    {
+                        text: "'น่ากลัว' หวังว่าไม่ใช่ความผิดของโค้ดเรา",
+                        weights: [{ class: 'frontend', points: 5 }]
+                    },
+                    {
+                        text: "'ท้าทาย' อยากรู้จังว่าทำไมมันล่ม แล้วจะวางแผนป้องกันยังไง",
+                        weights: [{ class: 'platform', points: 10 }]
+                    }
+                ]
+            },
+            {
+                question: "คุณแคร์ใครมากกว่ากัน?",
+                options: [
+                    {
+                        text: "'ผู้ใช้' ที่อาจจะสับสน งง หรือหาปุ่มไม่เจอ",
+                        weights: [{ class: 'frontend', points: 10 }]
+                    },
+                    {
+                        text: "'เซิร์ฟเวอร์' ที่อาจจะทำงานหนักเกินไปจนรับไม่ไหว",
+                        weights: [
+                            { class: 'platform', points: 8 },
+                            { class: 'backend', points: 5 }
+                        ]
+                    }
+                ]
+            },
+            {
+                question: "คุณตื่นเต้นกว่าเมื่อได้ยินคำว่า...",
+                options: [
+                    {
+                        text: "'Next.js' หรือ 'React' (เฟรมเวิร์กฝั่งเว็บ)",
+                        weights: [
+                            { class: 'frontend', points: 8 },
+                            { class: 'backend', points: 4 }
+                        ]
+                    },
+                    {
+                        text: "'Docker' หรือ 'Kubernetes' (เครื่องมือจัดการเซิร์ฟเวอร์)",
+                        weights: [{ class: 'platform', points: 10 }]
+                    }
+                ]
+            },
+            {
+                question: "งานที่ 'สมบูรณ์แบบ' ในสายตาคุณคือ...",
+                options: [
+                    {
+                        text: "งานที่ 'หน้าตาสวย' ใช้งานลื่นไหล ไม่มีสะดุด",
+                        weights: [{ class: 'frontend', points: 10 }]
+                    },
+                    {
+                        text: "งานที่ 'โค้ดสะอาด' อ่านง่าย และมี 'Test' ครบทุกส่วน",
+                        weights: [
+                            { class: 'backend', points: 8 },
+                            { class: 'platform', points: 5 }
+                        ]
+                    }
+                ]
+            },
+            {
+                question: "คุณชอบ...",
+                options: [
+                    {
+                        text: "สร้าง 'ส่วนติดต่อผู้ใช้' (UI) ที่คนอื่นเอาไปใช้ต่อได้ง่ายๆ",
+                        weights: [{ class: 'frontend', points: 10 }]
+                    },
+                    {
+                        text: "สร้าง 'API' (ส่วนเชื่อมต่อตรรกะ) ที่คนอื่นเอาไปเรียกใช้ได้ง่ายๆ",
+                        weights: [{ class: 'backend', points: 10 }]
+                    }
+                ]
+            },
+            {
+                question: "เมื่อเห็นตัวเลขเยอะๆ คุณอยาก...",
+                options: [
+                    {
+                        text: "ทำ Dashboard / Report ให้คนอื่นเข้าใจง่าย",
+                        weights: [
+                            { class: 'data_ai', points: 4 },
+                            { class: 'frontend', points: 3 }
+                        ]
+                    },
+                    {
+                        text: "จับมันไป 'เทรนโมเดล' (Machine Learning)",
+                        weights: [{ class: 'data_ai', points: 10 }]
+                    }
+                ]
+            },
+            {
+                question: "คุณสนใจการเขียนโปรแกรมที่...",
+                options: [
+                    {
+                        text: "ทำงานบน 'เว็บ' (Web App)",
+                        weights: [
+                            { class: 'frontend', points: 7 },
+                            { class: 'backend', points: 4 }
+                        ]
+                    },
+                    {
+                        text: "ทำงานบน 'มือถือ' (Mobile)",
+                        weights: [
+                            { class: 'frontend', points: 5 },
+                            { class: 'niche', points: 8 }
+                        ]
+                    },
+                    {
+                        text: "ทำงานบน 'Smart Contract' (Blockchain)",
+                        weights: [
+                            { class: 'backend', points: 3 },
+                            { class: 'niche', points: 10 }
+                        ]
+                    }
+                ]
+            },
+            {
+                question: "การ Deploy โค้ดขึ้นระบบจริง ควรสลับซับซ้อนหรือไม่?",
+                options: [
+                    {
+                        text: "ไม่ควร! ควรจะ 'ง่าย' และ 'เร็ว' ที่สุด (เน้นความเร็ว)",
+                        weights: [
+                            { class: 'frontend', points: 3 },
+                            { class: 'backend', points: 5 }
+                        ]
+                    },
+                    {
+                        text: "มัน 'ซับซ้อน' อยู่แล้ว แต่เราสามารถทำให้มัน 'อัตโนมัติ' และ 'ปลอดภัย' ได้ (เน้นกระบวนการ)",
+                        weights: [{ class: 'platform', points: 10 }]
+                    }
+                ]
+            },
+            {
+                question: "คุณถนัดวิชาไหนมากกว่ากัน (หรือชอบมากกว่า)?",
+                options: [
+                    {
+                        text: "ศิลปะ / ออกแบบ / จิตวิทยา",
+                        weights: [{ class: 'frontend', points: 10 }]
+                    },
+                    {
+                        text: "คณิตศาสตร์ / สถิติ / ตรรกศาสตร์",
+                        weights: [
+                            { class: 'backend', points: 5 },
+                            { class: 'data_ai', points: 10 }
+                        ]
+                    }
+                ]
+            },
+            {
+                question: "ถ้ามีเวลาจำกัด คุณจะเลือกทำอะไรก่อน?",
+                options: [
+                    {
+                        text: "เพิ่ม 'ฟีเจอร์ใหม่' ที่ลูกค้าร้องขอ",
+                        weights: [
+                            { class: 'frontend', points: 7 },
+                            { class: 'backend', points: 7 }
+                        ]
+                    },
+                    {
+                        text: "อุด 'ช่องโหว่ความปลอดภัย' ที่เพิ่งค้นพบ",
+                        weights: [
+                            { class: 'security', points: 10 },
+                            { class: 'platform', points: 3 }
+                        ]
+                    }
+                ]
+            },
+            {
+                question: "ระบบที่น่าทึ่งในสายตาคุณคือ...",
+                options: [
+                    {
+                        text: "เกม Open World / ระบบ Simulation ที่ซับซ้อนมาก",
+                        weights: [{ class: 'niche', points: 10 }]
+                    },
+                    {
+                        text: "ระบบ 'ประมวลผลข้อมูล' ที่สรุปยอดขายของปีที่แล้วได้ใน 1 นาที",
+                        weights: [
+                            { class: 'backend', points: 5 },
+                            { class: 'data_ai', points: 8 }
+                        ]
+                    }
+                ]
+            },
+            {
+                question: "AI ทำให้คุณนึกถึง...",
+                options: [
+                    {
+                        text: "'เครื่องมือ' ที่ช่วยให้เราเขียนโค้ด/ออกแบบได้เร็วขึ้น",
+                        weights: [
+                            { class: 'frontend', points: 4 },
+                            { class: 'backend', points: 4 }
+                        ]
+                    },
+                    {
+                        text: "'โมเดล' ที่ต้องใช้คณิตศาสตร์และข้อมูลมหาศาลในการ 'สร้าง' มันขึ้นมา",
+                        weights: [{ class: 'data_ai', points: 10 }]
+                    }
+                ]
+            },
+            {
+                question: "เลือก 'ความจริง' ของอาชีพได้หนึ่งข้อ:",
+                options: [
+                    {
+                        text: "'Crunch' - ทำงานหนักก่อนเกม/โปรดักต์ปล่อย แต่ได้สร้างสิ่งที่รัก",
+                        weights: [{ class: 'niche', points: 10 }]
+                    },
+                    {
+                        text: "'On-Call' - ต้องสแตนด์บายเผื่อระบบล่มตอนตี 2 แต่ได้คุมระบบที่ยิ่งใหญ่",
+                        weights: [{ class: 'platform', points: 10 }]
+                    }
+                ]
+            },
+            {
+                question: "งาน 'ML + Engineering' ในปี 2026 หมายถึง...",
+                options: [
+                    {
+                        text: "คนที่ 'วิจัย' และ 'สร้างโมเดล' ใหม่ๆ (นักวิจัย)",
+                        weights: [{ class: 'data_ai', points: 10 }]
+                    },
+                    {
+                        text: "คนที่ 'นำโมเดล' ที่มีอยู่มา 'ใช้งานจริง' ในโปรดักต์ (วิศวกร)",
+                        weights: [
+                            { class: 'data_ai', points: 7 },
+                            { class: 'backend', points: 7 }
+                        ]
+                    }
+                ]
+            },
+            {
+                question: "เลือกพัฒนาแอปฯ มือถือ:",
+                options: [
+                    {
+                        text: "iOS: โฟกัสคุณภาพ ประสบการณ์ผู้ใช้ และ ecosystem ที่ค่อนข้างปิด",
+                        weights: [
+                            { class: 'frontend', points: 5 },
+                            { class: 'niche', points: 7 }
+                        ]
+                    },
+                    {
+                        text: "Android: มุ่งเน้นตลาด 'ทั่วโลก', ผู้ใช้เยอะ, แต่ต้องรับมือ 'จอหลายขนาด' (Fragmentation)",
+                        weights: [
+                            { class: 'frontend', points: 5 },
+                            { class: 'niche', points: 7 }
+                        ]
+                    }
+                ]
+            },
+            {
+                question: "คุณชอบทำงานที่ต้อง...",
+                options: [
+                    {
+                        text: "สื่อสารกับ 'คน' (เช่น User, Designer, Product Owner) บ่อยๆ",
+                        weights: [{ class: 'frontend', points: 10 }]
+                    },
+                    {
+                        text: "สื่อสารกับ 'เครื่อง' (เช่น Server, Database, APIs) บ่อยๆ",
+                        weights: [
+                            { class: 'backend', points: 7 },
+                            { class: 'platform', points: 7 }
+                        ]
+                    }
+                ]
+            },
+            {
+                question: "คุณมอง AI (เช่น Copilot) เป็น...",
+                options: [
+                    {
+                        text: "'เพื่อนร่วมงานรุ่นน้อง' ที่เก่ง แต่ก็ผิดพลาดได้ ต้องคอย 'ตรวจสอบ' โค้ดของมัน",
+                        weights: [
+                            { class: 'backend', points: 5 },
+                            { class: 'platform', points: 8 },
+                            { class: 'security', points: 5 }
+                        ]
+                    },
+                    {
+                        text: "'เครื่องมือ' ที่ช่วยให้ทำงานเสร็จเร็วขึ้น โดยไม่คิดอะไรมาก",
+                        weights: [{ class: 'frontend', points: 7 }]
+                    }
+                ]
+            },
+            {
+                question: "อาชีพสาย Cybersecurity...",
+                options: [
+                    {
+                        text: "คือสายที่ต้องเข้าใจทั้ง 'ระบบ' และ 'ความเสี่ยงทางธุรกิจ'",
+                        weights: [
+                            { class: 'security', points: 8 },
+                            { class: 'platform', points: 2 }
+                        ]
+                    },
+                    {
+                        text: "คือสายที่เน้น 'การเจาะระบบ' และ 'การป้องกัน' เป็นหลัก",
+                        weights: [{ class: 'security', points: 10 }]
+                    }
+                ]
+            },
+            {
+                question: "คุณให้ความสำคัญกับอะไรมากกว่า?",
+                options: [
+                    {
+                        text: "การสร้าง 'นวัตกรรม' ที่อาจจะยังไม่เสถียร",
+                        weights: [
+                            { class: 'data_ai', points: 8 },
+                            { class: 'niche', points: 5 }
+                        ]
+                    },
+                    {
+                        text: "การสร้าง 'ความเสถียร' ที่ไว้ใจได้ แม้จะใช้เทคโนโลยีเดิม",
+                        weights: [
+                            { class: 'platform', points: 10 },
+                            { class: 'backend', points: 5 }
+                        ]
+                    }
+                ]
+            },
+            {
+                question: "สุดท้าย, คุณอยาก 'สร้าง' อะไรมากที่สุด?",
+                options: [
+                    {
+                        text: "'ประสบการณ์' ที่ลื่นไหลและสวยงาม (Artistic)",
+                        weights: [
+                            { class: 'frontend', points: 10 },
+                            { class: 'niche', points: 3 }
+                        ]
+                    },
+                    {
+                        text: "'ระบบ' ที่มีประสิทธิภาพและขยายได้ (Realistic)",
+                        weights: [
+                            { class: 'backend', points: 8 },
+                            { class: 'platform', points: 10 }
+                        ]
+                    },
+                    {
+                        text: "'ความฉลาด' ที่สามารถทำนายอนาคตได้ (Investigative)",
+                        weights: [{ class: 'data_ai', points: 10 }]
+                    }
+                ]
+            }
+        ];
+
+        // ===== 3. DEFINE RESULTS DATA (Based on Research) =====
+        const resultsData = {
+            frontend: {
+                title: "🎨 คลาส: The UI/UX Architect (สถาปนิกส่วนหน้า)",
+                description: "คุณคือศิลปินแห่งโลกดิจิทัล ความถนัดของคุณ (Artistic) ทำให้คุณไวต่อ 'ประสบการณ์ของผู้ใช้' (User Experience) คุณหงุดหงิดเมื่อเห็นสิ่งต่างๆ ไม่สวยงามหรือใช้งานยาก คุณมีแนวโน้มที่จะเป็นคนที่เน้นการทำงานร่วมกับผู้อื่น เพื่อเปลี่ยนแนวคิดนามธรรมให้กลายเป็นสิ่งที่ผู้ใช้สัมผัสได้จริง",
+                tech: "HTML/CSS/JavaScript, TypeScript, React, Next.js, Figma, Web Design",
+                next: "<b>Full-Stack Developer:</b> หากคุณสนใจ 'ตรรกะ' เบื้องหลังด้วย <br/> <b>Mobile Developer:</b> หากคุณต้องการเน้นประสบการณ์บนมือถือโดยเฉพาะ"
+            },
+            backend: {
+                title: "🔩 คลาส: The System Weaver (ผู้ถักทอระบบ)",
+                description: "คุณคือสถาปนิกผู้อยู่เบื้องหลัง คุณไม่สนใจว่าหน้าตาจะเป็นอย่างไร ตราบใดที่ 'ตรรกะ' (Logic) และ 'ข้อมูล' (Data) ทำงานถูกต้อง คุณชอบแก้ปัญหาเชิงนามธรรม และสนุกกับการออกแบบ API และฐานข้อมูลที่มีประสิทธิภาพ คุณคือคนที่สร้าง 'เครื่องยนต์' ให้รถวิ่ง ไม่ใช่คนที่ 'ออกแบบ' ตัวถังรถ",
+                tech: "Node.js, Python (Django/FastAPI), Java, SQL, NoSQL, System Design, APIs",
+                next: "<b>Full-Stack Developer:</b> โดยการเรียนรู้ React หรือ Next.js เพิ่มเติม <br/> <b>AI/ML Engineer:</b> หากคุณสนใจการนำโมเดล AI มาต่อ API เพื่อใช้งานจริง"
+            },
+            platform: {
+                title: "🚀 คลาส: The Infrastructure Guardian (ผู้พิทักษ์โครงสร้าง)",
+                description: "คุณคือผู้ที่ทำให้ระบบ 'ไม่ล่ม' คุณมีความถนัดแบบ Realistic คือชอบสร้างและดูแล 'ของจริง' ที่จับต้องได้ คุณเกลียดการทำงานซ้ำซากและรักการทำ 'ระบบอัตโนมัติ' คุณคือ SRE หรือ Platform Engineer ที่สร้างเครื่องมือ (Platform) ให้ Developer คนอื่นทำงานได้ง่ายขึ้น คุณคือคนที่ต้องตื่นตอนตี 2 เมื่อระบบล่ม และคุณก็ภูมิใจกับมัน",
+                tech: "Docker, Kubernetes (K8s), AWS/GCP/Azure, Terraform, CI/CD, Prometheus, Grafana",
+                next: "<b>Backend Developer:</b> คุณมีความเข้าใจระบบที่ลึกซึ้งอยู่แล้ว <br/> <b>Cybersecurity:</b> หากคุณสนุกกับการ 'ป้องกัน' มากกว่าการ 'สร้าง'"
+            },
+            data_ai: {
+                title: "🧠 คลาส: The Oracle (นักพยากรณ์ข้อมูล)",
+                description: "คุณคือ 'นักคิด' สาย Investigative คุณมองข้อมูลเป็นเหมือน 'วัตถุดิบ' ในการ 'ทำนายอนาคต' คุณถนัดคณิตศาสตร์และสถิติ และมองเห็น 'รูปแบบ' (Patterns) ที่คนอื่นมองไม่เห็น ในปี 2026 สายงานนี้แบ่งเป็น 2 ทาง: 'Data Scientist' (ผู้วิจัยโมเดล) และ 'AI/ML Engineer' (ผู้นำโมเดลไปใช้งานจริง)",
+                tech: "Python, Pandas, Scikit-learn, TensorFlow, PyTorch, SQL, MLOps",
+                next: "<b>Backend Developer:</b> หากคุณสนใจการ 'นำไปใช้' มากกว่า 'การวิจัย' <br/> <b>Data Analyst:</b> หากคุณชอบการ 'เล่าเรื่อง' จากข้อมูล (Dashboard) มากกว่าการ 'สร้าง' โมเดล"
+            },
+            security: {
+                title: "🛡️ คลาส: The Digital Sentinel (ยามเฝ้าประตูดิจิทัล)",
+                description: "คุณมีสัญชาติญาณในการ 'ทำลาย' เพื่อ 'ปกป้อง' คุณคือคนที่เห็นช่องโหว่ (Vulnerability) ในทุกที่ที่มองไป คุณชอบคิดแบบ 'คนร้าย' เพื่อเอาชนะคนร้าย คุณอาจมีลักษณะ 'ช่างสงสัย' และ 'รอบคอบ' ที่สูง สายงานนี้เติบโตสูงมาก โดยเฉพาะสาย GRC (การกำกับดูแล) และมักเป็นอาชีพที่ต้อง 'ย้ายสาย' เข้ามาหลังจากมีประสบการณ์ IT/Platform มาก่อน",
+                tech: "Network Security, Cloud Security (AWS/Azure), Penetration Testing, GRC Frameworks, SIEM",
+                next: "<b>Platform Engineer:</b> รากฐานของคุณคือระบบที่มั่นคง <br/> <b>Backend Developer:</b> เพื่อสร้างระบบที่ปลอดภัยจากจุดเริ่มต้น (Secured-by-design)"
+            },
+            niche: {
+                title: "🎮 คลาส: The Frontier Specialist (ผู้เชี่ยวชาญเฉพาะทาง)",
+                description: "คุณไม่สนใจกระแสหลัก แต่คุณมี 'Passion' ที่ชัดเจน คุณคือคนที่อยากสร้าง 'โลก' ใบใหม่ ไม่ว่าจะเป็น 'Game Developer' (นักพัฒนาเกม), 'AR/VR Developer' (นักพัฒนาโลกเสมือน), หรือ 'Blockchain Developer' (นักพัฒนาบล็อกเชน) ข้อควรระวัง: สายงานเหล่านี้มักผูกพันกับ 'Passion Tax' (งานหนัก, ความเสี่ยงสูง) แต่ก็ให้ผลตอบแทนทางใจที่สูงที่สุดเช่นกัน",
+                tech: "Game: Unity, Unreal Engine (C++/C#) <br/> AR/VR: Unity, Quest SDK <br/> Blockchain: Solidity, Rust, Web3.js",
+                next: "<b>Frontend Developer:</b> ทักษะการสร้าง UI/UX ของคุณสามารถถ่ายทอดได้โดยตรง <br/> <b>Backend Developer:</b> ตรรกะของ Smart Contracts คล้ายกับการเขียน API ที่ซับซ้อน"
+            }
+        };
+
+        // ===== 4. DOM Elements =====
+        const startScreen = document.getElementById('start-screen');
+        const quizScreen = document.getElementById('quiz-screen');
+        const resultsScreen = document.getElementById('results-screen');
+
+        const startBtn = document.getElementById('start-btn');
+        const restartBtn = document.getElementById('restart-btn');
+
+        const questionNumberEl = document.getElementById('question-number');
+        const progressBarEl = document.getElementById('progress-bar');
+        const questionTextEl = document.getElementById('question-text');
+        const optionsContainerEl = document.getElementById('options-container');
+
+        const resultsBarsEl = document.getElementById('results-bars');
+        const analysisTitleEl = document.getElementById('analysis-title');
+        const analysisDescriptionEl = document.getElementById('analysis-description');
+        const analysisTechEl = document.getElementById('analysis-tech');
+        const analysisNextEl = document.getElementById('analysis-next');
+
+        let currentQuestion = 0;
+
+        // ===== 5. QUIZ LOGIC FUNCTIONS =====
+
+        function startQuiz() {
+            // Reset scores
+            for (const key in careerClasses) {
+                careerClasses[key].score = 0;
+            }
+            currentQuestion = 0;
+            startScreen.classList.add('hidden');
+            resultsScreen.classList.add('hidden');
+            quizScreen.classList.remove('hidden');
+            showQuestion();
+        }
+
+        function showQuestion() {
+            const q = questions[currentQuestion];
+
+            // Update Header
+            questionNumberEl.textContent = `คำถาม ${currentQuestion + 1} / ${questions.length}`;
+            progressBarEl.style.width = `${((currentQuestion + 1) / questions.length) * 100}%`;
+            questionTextEl.textContent = q.question;
+
+            // Clear old options
+            optionsContainerEl.innerHTML = '';
+
+            // Create new option buttons
+            q.options.forEach(option => {
+                const btn = document.createElement('button');
+                btn.className = 'option-btn';
+                btn.innerHTML = option.text;
+                btn.onclick = () => selectAnswer(option.weights);
+                optionsContainerEl.appendChild(btn);
+            });
+        }
+
+        function selectAnswer(weights) {
+            // Add points to the correct career class
+            weights.forEach(weight => {
+                if (careerClasses[weight.class]) {
+                    careerClasses[weight.class].score += weight.points;
+                }
+            });
+
+            // Move to next question or show results
+            currentQuestion++;
+            if (currentQuestion < questions.length) {
+                showQuestion();
+            } else {
+                showResults();
+            }
+        }
+
+        function showResults() {
+            quizScreen.classList.add('hidden');
+            resultsScreen.classList.remove('hidden');
+            resultsBarsEl.innerHTML = '';
+
+            // Calculate total positive score for normalization
+            let totalScore = 0;
+            for (const key in careerClasses) {
+                if (careerClasses[key].score > 0) {
+                    totalScore += careerClasses[key].score;
+                }
+            }
+            if (totalScore === 0) totalScore = 1;
+
+            // Sort classes by score
+            const sortedClasses = Object.entries(careerClasses)
+                .sort(([, a], [, b]) => b.score - a.score);
+
+            // Get top score
+            const topScore = sortedClasses[0][1].score;
+
+            // Display all result bars
+            sortedClasses.forEach(([key, value]) => {
+                let percentage = Math.round((value.score / totalScore) * 100);
+                if (percentage < 0) percentage = 0;
+                if (percentage > 100) percentage = 100;
+
+                const wrapper = document.createElement('div');
+                wrapper.className = 'result-bar-wrapper';
+
+                const label = document.createElement('label');
+                label.textContent = `${value.name}`;
+
+                const progress = document.createElement('div');
+                progress.className = 'result-progress';
+
+                const innerProgress = document.createElement('div');
+                innerProgress.className = 'result-progress-inner';
+
+                if (percentage > 0) {
+                    innerProgress.textContent = `${percentage}%`;
+                }
+
+                // Set width after a short delay for animation
+                setTimeout(() => {
+                    innerProgress.style.width = `${percentage}%`;
+                }, 100);
+
+                if (value.score === topScore && topScore > 0) {
+                    wrapper.classList.add('top-match'); // Highlight the top match
+                }
+
+                progress.appendChild(innerProgress);
+                wrapper.appendChild(label);
+                wrapper.appendChild(progress);
+                resultsBarsEl.appendChild(wrapper);
+            });
+
+            // Display detailed analysis for the top class
+            const topClassKey = sortedClasses[0][0];
+            const topClassData = resultsData[topClassKey];
+
+            analysisTitleEl.textContent = topClassData.title;
+            analysisDescriptionEl.innerHTML = topClassData.description;
+            analysisTechEl.innerHTML = `<li>${topClassData.tech.replace(/<br\/>/g, '</li><li>')}</li>`;
+            analysisNextEl.innerHTML = `<li>${topClassData.next.replace(/<br\s*\/?>/g, '</li><li>')}</li>`;
+        }
+
+        // ===== 6. EVENT LISTENERS =====
+        startBtn.onclick = startQuiz;
+        restartBtn.onclick = () => {
+            resultsScreen.classList.add('hidden');
+            startScreen.classList.remove('hidden');
+        };
+    </script>
+</body>
+</html>

@@ -1,0 +1,758 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Infographic: 4-Level Parallel BEM for Surface Water Path</title>
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Kanit:wght@300;400;600;700&family=Roboto+Mono:wght@400;600&display=swap');
+
+        :root {
+            --bg-color: #1a1a2e;
+            --card-color: #2a2a4e;
+            --border-color: #4a4a7e;
+            --text-color: #f0f0f0;
+            --header-color: #e0e0e0;
+            --accent-color: #61dafb; /* Light Blue */
+            --accent-green: #50fa7b; /* Green */
+            --accent-red: #ff5e57; /* Red */
+            --accent-yellow: #f9a825; /* Yellow */
+            --font-main: 'Kanit', 'Segoe UI', 'Roboto', 'Helvetica', sans-serif;
+            --font-mono: 'Roboto Mono', 'Consolas', 'Courier New', monospace;
+        }
+
+        body {
+            font-family: var(--font-main);
+            background-color: var(--bg-color);
+            color: var(--text-color);
+            margin: 0;
+            padding: 20px;
+            line-height: 1.7;
+        }
+
+        .container {
+            max-width: 1200px;
+            margin: auto;
+            border-radius: 10px;
+            padding: 20px;
+        }
+
+        h1, h2, h3, h4 {
+            font-family: var(--font-main);
+            font-weight: 600;
+            margin-top: 0;
+            margin-bottom: 15px;
+        }
+
+        h1 {
+            font-size: 3em;
+            color: var(--header-color);
+            text-align: center;
+            margin-bottom: 0;
+            text-shadow: 0 3px 6px rgba(0,0,0,0.3);
+            letter-spacing: 1px;
+        }
+        
+        .subtitle {
+            font-size: 1.6em;
+            text-align: center;
+            color: var(--accent-color);
+            margin-top: 10px;
+            margin-bottom: 40px;
+            font-weight: 400;
+        }
+
+        section {
+            background-color: var(--card-color);
+            border-radius: 12px;
+            border: 1px solid var(--border-color);
+            margin-bottom: 35px;
+            padding: 30px;
+            box-shadow: 0 8px 20px rgba(0,0,0,0.4);
+        }
+
+        h2 {
+            font-size: 2.4em;
+            color: var(--accent-color);
+            border-bottom: 2px solid var(--border-color);
+            padding-bottom: 12px;
+            margin-top: 0;
+            text-align: center;
+        }
+
+        h3 {
+            font-size: 1.8em;
+            color: var(--accent-green);
+            margin-top: 25px;
+            margin-bottom: 15px;
+        }
+        
+        h4 {
+            font-size: 1.3em;
+            color: var(--header-color);
+            margin-bottom: 10px;
+        }
+
+        p, li {
+            font-size: 1.1em;
+            line-height: 1.7;
+            margin-bottom: 10px;
+        }
+        
+        ul {
+            padding-left: 25px;
+            margin-top: 10px;
+        }
+        
+        li {
+            margin-bottom: 8px;
+        }
+
+        .flex-container {
+            display: flex;
+            gap: 25px;
+            margin-top: 25px;
+            flex-wrap: wrap; /* Allow wrapping on smaller screens */
+        }
+
+        .flex-item {
+            flex: 1;
+            min-width: 300px; /* Ensure items don't get too small */
+            background: rgba(0,0,0,0.15);
+            border: 1px solid var(--border-color);
+            border-radius: 10px;
+            padding: 25px;
+            box-shadow: 0 2px 8px rgba(0,0,0,0.2);
+            display: flex;
+            flex-direction: column;
+        }
+
+        .flex-item-before {
+            border-left: 6px solid var(--accent-red);
+        }
+
+        .flex-item-after {
+            border-left: 6px solid var(--accent-green);
+        }
+
+        pre, code {
+            font-family: var(--font-mono);
+            font-size: 0.98em;
+            background-color: #121222;
+            border: 1px solid #333;
+            padding: 18px;
+            border-radius: 6px;
+            white-space: pre-wrap; /* Allow long lines to wrap */
+            word-wrap: break-word; /* Break long words */
+            overflow-x: auto;
+            margin-top: 15px;
+            margin-bottom: 15px;
+        }
+        
+        code {
+            padding: 4px 8px;
+            border-radius: 4px;
+            background-color: rgba(255,255,255,0.1);
+        }
+
+        .stat-box {
+            text-align: center;
+            padding: 25px;
+            margin-top: auto; /* Push to bottom of flex-item */
+        }
+
+        .stat-label {
+            font-size: 1.3em;
+            color: #ccc;
+            display: block;
+            margin-bottom: 5px;
+        }
+
+        .stat-value {
+            font-size: 3.5em;
+            font-weight: 700;
+            display: block;
+            margin: 8px 0;
+            line-height: 1.2;
+        }
+
+        .stat-before { color: var(--accent-red); }
+        .stat-after { color: var(--accent-green); }
+        
+        .arrow {
+            font-size: 3.5em;
+            color: var(--accent-yellow);
+            align-self: center;
+            padding: 0 20px;
+            font-weight: 700;
+            flex-shrink: 0; /* Prevent arrow from shrinking */
+        }
+        
+        .highlight {
+            background-color: rgba(249, 168, 37, 0.15);
+            border-left: 5px solid var(--accent-yellow);
+            padding: 12px 18px;
+            font-size: 1.15em;
+            font-weight: 600;
+            border-radius: 5px;
+            margin-top: 20px;
+            margin-bottom: 20px;
+        }
+        
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            margin-top: 20px;
+            margin-bottom: 20px;
+        }
+        th, td {
+            border: 1px solid var(--border-color);
+            padding: 15px;
+            text-align: left;
+            font-size: 1.05em;
+        }
+        th {
+            background-color: #3a3a5e;
+            color: var(--header-color);
+            font-weight: 600;
+        }
+        td {
+            font-family: var(--font-mono);
+            color: var(--text-color);
+        }
+        
+        .timeline-bar {
+            width: 100%;
+            height: 40px;
+            background: #444;
+            border-radius: 8px;
+            display: flex;
+            overflow: hidden;
+            border: 1px solid #555;
+            margin-top: 15px;
+            margin-bottom: 10px;
+        }
+        .bar-segment {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: white;
+            font-weight: 600;
+            font-size: 0.9em;
+            box-sizing: border-box;
+            border-right: 1px solid rgba(0,0,0,0.3);
+        }
+        .bar-assembly { background-color: #3498db; } /* Blue */
+        .bar-solve { background-color: #e67e22; } /* Orange */
+        .bar-other { background-color: #7f8c8d; } /* Gray */
+
+        .image-placeholder {
+            text-align: center;
+            margin: 25px 0;
+            background-color: rgba(0,0,0,0.2);
+            padding: 20px;
+            border-radius: 8px;
+            border: 1px dashed var(--border-color);
+        }
+        .image-placeholder img {
+            max-width: 100%;
+            height: auto;
+            border-radius: 5px;
+            box-shadow: 0 4px 10px rgba(0,0,0,0.3);
+        }
+        .image-placeholder p {
+            font-style: italic;
+            color: #aaa;
+            margin-top: 10px;
+            font-size: 0.95em;
+        }
+        
+        @media (max-width: 768px) {
+            .flex-container {
+                flex-direction: column;
+            }
+            .arrow {
+                transform: rotate(90deg);
+                padding: 20px 0;
+            }
+            h1 { font-size: 2.2em; }
+            .subtitle { font-size: 1.2em; }
+            h2 { font-size: 1.8em; }
+            h3 { font-size: 1.4em; }
+            .stat-value { font-size: 2.8em; }
+        }
+    </style>
+</head>
+<body>
+
+    <div class="container">
+
+        <h1>การหาแนวทางการไหลของน้ำผิวดิน</h1>
+        <p class="subtitle">ด้วยระเบียบวิธี Boundary Element และการประมวลผลแบบขนาน 4 ระดับ</p>
+
+        <section>
+            <h2>Sequence 1: ภาพรวมประสิทธิภาพ - The Big Picture</h2>
+            <p>เพื่อแสดงให้เห็นถึงความจำเป็นและผลลัพธ์อันน่าทึ่งของการประมวลผลแบบขนานสำหรับงาน BEM ที่ต้องการทรัพยากรสูง</p>
+            <div class="flex-container">
+                <div class="flex-item flex-item-before">
+                    <h3>ก่อน: Baseline (Sequential)</h3>
+                    <p>การประมวลผลข้อมูล <strong>Dontako Watershed</strong> ขนาด <strong>30 Zones</strong> แบบอนุกรม (Sequential) บน 1 Core ของ Workstation มาตรฐาน</p>
+                    <div class="image-placeholder">
+                        <img src="placeholder_seq_time.png" alt="การประมวลผลแบบอนุกรม">
+                        <p>ภาพแสดงลำดับการทำงานของแต่ละ Zone แบบอนุกรม (ทีละ Zone)</p>
+                    </div>
+                    <div class="stat-box">
+                        <span class="stat-label">เวลาต่อ 1 Zone (N=10,740 Nodes)</span>
+                        <span class="stat-value stat-before">11.0 ชั่วโมง</span>
+                        <span class="stat-label">รวม 30 Zones</span>
+                        <span class="stat-value stat-before">330 ชั่วโมง</span>
+                        <p class="stat-label">(เทียบเท่ากับการทำงานต่อเนื่อง <strong>~14 วัน!</strong>)</p>
+                    </div>
+                </div>
+                
+                <div class="arrow">→</div>
+
+                <div class="flex-item flex-item-after">
+                    <h3>หลัง: 4-Level Hybrid Parallelization</h3>
+                    <p>การประมวลผลด้วยสถาปัตยกรรม <strong>4-Level Hybrid Parallelization</strong> ที่พัฒนาขึ้น ใช้ทรัพยากรเต็มศักยภาพบน Workstation ขนาด 6-Core</p>
+                    <div class="image-placeholder">
+                        <img src="placeholder_parallel_time.png" alt="การประมวลผลแบบขนาน">
+                        <p>ภาพแสดงการทำงานของหลาย Zones พร้อมกัน</p>
+                    </div>
+                    <div class="stat-box">
+                        <span class="stat-label">เวลาต่อ 1 Zone (N=10,740 Nodes)</span>
+                        <span class="stat-value stat-after">8.6 นาที</span>
+                        <span class="stat-label">รวม 30 Zones</span>
+                        <span class="stat-value stat-after">4.3 ชั่วโมง</span>
+                        <p class="stat-label">(เพิ่มความเร็วรวม <strong>~77 เท่า</strong> จากเดิม)</p>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <section>
+            <h2>Sequence 2: Level 0 - Zone-Level Parallelism (Coarse-Grained)</h2>
+            <p>Watershed ทั้งหมดประกอบด้วย <code>M=30</code> zones ที่เป็นอิสระต่อกันโดยสมบูรณ์ในเชิงการคำนวณ (Computationally Independent) ไม่มี Data Dependencies ระหว่างกัน ทำให้เป็นโอกาสแรกในการประมวลผลแบบขนานในระดับที่ใหญ่ที่สุด (Coarse-grained Parallelism)</p>
+
+            <h3>โครงสร้าง Watershed (Computational View)</h3>
+            <div class="image-placeholder">
+                <img src="placeholder_watershed_zones.png" alt="ภาพแบ่ง Zones ของ Watershed">
+                <p>กราฟิกแสดง Watershed ที่แบ่งเป็น 30 Zones แต่ละ Zone เป็นอิสระกัน</p>
+            </div>
+            <pre>
+┌───────────┬───────────┬───────────┬─────┬───────────┐
+│  Zone 1   │  Zone 2   │  Zone 3   │ ... │  Zone 30  │
+├───────────┼───────────┼───────────┼─────┼───────────┤
+│ N = 8,420 │ N = 9,850 │ N = 10,740│ ... │ N = 9,200 │  (จำนวน Boundary Nodes)
+│ 2.13 GB   │ 2.91 GB   │ 3.46 GB   │ ... │ 2.54 GB   │  (ขนาด Matrix H, G ใน RAM)
+└───────────┴───────────┴───────────┴─────┴───────────┘
+</pre>
+            <p class="highlight">💡 คุณสมบัติสำคัญ: ทุก Zone สามารถคำนวณแยกกันได้โดยสมบูรณ์ เนื่องจากข้อมูลที่เกี่ยวข้องกับแต่ละ Zone (เช่น Matrix H และ G) ถูกสร้างและประมวลผลภายในขอบเขตของ Zone นั้นๆ</p>
+
+            <div class="flex-container">
+                <div class="flex-item flex-item-before">
+                    <h3>ปัญหา: ข้อจำกัดด้านหน่วยความจำ (RAM Bottleneck)</h3>
+                    <p>ถึงแม้ Zones จะเป็นอิสระต่อกัน แต่การประมวลผลหลาย Zones พร้อมกันในเครื่องเดียวต้องใช้ RAM มหาศาล</p>
+                    <ul>
+                        <li>ขนาด RAM สำหรับ 1 Zone (N=10,740): ประมาณ <strong>2.76 GB</strong> (Matrix H, G เก็บค่า Double-precision)</li>
+                        <li>หากต้องการประมวลผล 30 Zones พร้อมกัน: 30 x 2.76 GB = <strong>82.8 GB</strong></li>
+                        <li>RAM ของเครื่องทดสอบ: เพียง <strong>32 GB</strong></li>
+                    </ul>
+                    <div class="image-placeholder">
+                        <img src="placeholder_ram_bottleneck.png" alt="กราฟิกแสดง RAM ไม่เพียงพอ">
+                        <p>ภาพแสดง RAM ที่มีไม่เพียงพอต่อการประมวลผลหลาย Zones พร้อมกัน</p>
+                    </div>
+                    <p><strong>ผลลัพธ์:</strong> ไม่สามารถประมวลผลหลาย Zones พร้อมกันได้บนเครื่องเดียวในปัจจุบัน จึงต้องประมวลผลทีละ Zone (Sequentially)</p>
+                    <pre>
+Time →
+[Zone 1: 8.6 min] → [Zone 2: 8.6 min] → [Zone 3: 8.6 min] ... → [Zone 30: 8.6 min]
+Total Time = 30 Zones * 8.6 min/Zone = 4.3 ชั่วโมง
+</pre>
+                </div>
+
+                <div class="flex-item flex-item-after">
+                    <h3>ศักยภาพ: Parallel Level 0 (Future/MPI)</h3>
+                    <p>หากข้อจำกัดด้าน RAM หมดไป (เช่น มี RAM มากขึ้น หรือใช้ระบบ Distributed Computing ด้วย MPI)</p>
+                    <ul>
+                        <li>RAM ที่ต้องใช้: <strong>82.8 GB</strong></li>
+                        <li>RAM เครื่อง/Node: <strong>128 GB+</strong></li>
+                    </ul>
+                    <div class="image-placeholder">
+                        <img src="placeholder_mpi_parallelism.png" alt="ภาพแสดงการประมวลผลแบบขนานด้วย MPI">
+                        <p>ภาพแสดงหลายเครื่อง/Node ช่วยกันประมวลผล Zones</p>
+                    </div>
+                    <p><strong>ผลลัพธ์:</strong> สามารถประมวลผลทั้ง 30 Zones พร้อมกันได้เกือบจะในเวลาของ Zone เดียว</p>
+                    <pre>
+Time →
+[Zone 1]   [Zone 2]   [Zone 3]   ...   [Zone 30]  (ทั้งหมดพร้อมกัน)
+Total Time ≈ 8.6 นาที (หากใช้ 30 Cores/Nodes)
+</pre>
+                    <p class="highlight">🚀 ศักยภาพ: Level 0 สามารถเพิ่มความเร็วโดยรวมได้อีก <strong>~30 เท่า</strong> (จาก 4.3 ชั่วโมง เป็น 8.6 นาที) ซึ่งจะทำให้ Speedup รวมสูงถึง <strong>408 เท่า</strong></p>
+                </div>
+            </div>
+        </section>
+        
+        <section>
+            <h2>Sequence 3: Level 1 - Row-Level OpenMP Parallelism (Fine-Grained)</h2>
+            <p>ภายใน 1 Zone งานหลักของการคำนวณ BEM คือการสร้าง Matrix H และ G ขนาด <code>N x N</code> (สำหรับ N=10,740 จะมี Element ที่ต้องคำนวณมากถึง <code>N² ≈ 115 ล้าน</code> จุด)</p>
+            <p class="highlight">💡 คุณสมบัติสำคัญ: การคำนวณค่าในแต่ละ Row (แถว) ของ Matrix H และ G เป็นอิสระจากกันอย่างสมบูรณ์ ทำให้สามารถใช้ OpenMP เพื่อกระจายงานให้หลาย Threads ช่วยกันทำได้ทันที</p>
+            
+            <div class="flex-container">
+                <div class="flex-item flex-item-before">
+                    <h3>ก่อน: การประมวลผลแบบอนุกรม (Assembly Phase)</h3>
+                    <p>ใช้ 1 Thread วิ่งคำนวณทีละ Row ของ Matrix H และ G จนครบทั้ง 10,740 Rows</p>
+                    <div class="image-placeholder">
+                        <img src="placeholder_seq_matrix.png" alt="การสร้าง Matrix แบบอนุกรม">
+                        <p>เส้นสีวิ่งทีละแถวเพื่อสร้าง Matrix</p>
+                    </div>
+                    <pre>
+CPU Utilization (6 Cores):
+Core 0: ██████████████████ 100%
+Core 1: ░░░░░░░░░░░░░░░░░░   0% (Idle!)
+Core 2: ░░░░░░░░░░░░░░░░░░   0% (Idle!)
+Core 3: ░░░░░░░░░░░░░░░░░░   0% (Idle!)
+Core 4: ░░░░░░░░░░░░░░░░░░   0% (Idle!)
+Core 5: ░░░░░░░░░░░░░░░░░░   0% (Idle!)
+
+เวลาในส่วน Assembly (1 Zone): 3,673 วินาที (1.02 ชั่วโมง)
+</pre>
+                </div>
+                <div class="flex-item flex-item-after">
+                    <h3>หลัง: OpenMP Parallelization (Assembly Phase)</h3>
+                    <p>เพิ่ม <code>#pragma omp parallel for</code> เพื่อสั่งให้ 6 Threads (สำหรับ 6 Cores) ช่วยกันคำนวณ Rows ของ Matrix H และ G</p>
+                    <div class="image-placeholder">
+                        <img src="placeholder_parallel_matrix.png" alt="การสร้าง Matrix แบบขนานด้วย OpenMP">
+                        <p>หลายเส้นสีวิ่งพร้อมกันในแต่ละแถวเพื่อสร้าง Matrix</p>
+                    </div>
+                    <pre>
+CPU Utilization (6 Cores):
+Core 0: ██████████████████ 100% (Rows 0-1789)
+Core 1: ██████████████████ 100% (Rows 1790-3579)
+Core 2: ██████████████████ 100% (Rows 3580-5369)
+Core 3: ██████████████████ 100% (Rows 5370-7159)
+Core 4: ██████████████████ 100% (Rows 7160-8949)
+Core 5: ██████████████████ 100% (Rows 8950-10739)
+
+เวลาในส่วน Assembly (1 Zone): 874 วินาที (14.6 นาที)
+Speedup จาก Level 1: <strong>4.2 เท่า</strong> (ประสิทธิภาพ 70%)
+</pre>
+                </div>
+            </div>
+
+            <h3>ปัญหาที่พบ: รูปแบบการเข้าถึงหน่วยความจำ (Cache Misses)</h3>
+            <p>แม้จะเร็วขึ้น 4.2x แต่เรายังไม่ถึงศักยภาพสูงสุด เพราะรูปแบบการจัดเก็บ Matrix เป็น Column-Major Storage (เพื่อใช้กับ LAPACK ได้อย่างมีประสิทธิภาพในภายหลัง) แต่การประมวลผลแบบ Row-wise กลับส่งผลให้เกิด Cache Miss มหาศาล</p>
+            <div class="image-placeholder">
+                <img src="placeholder_cache_miss.png" alt="ภาพแสดงปัญหา Cache Miss">
+                <p>กราฟิกแสดง CPU ที่ต้องวิ่งไป RAM ไกลๆ บ่อยครั้งเนื่องจาก Cache Miss</p>
+            </div>
+            <pre>
+การเข้าถึง H[i][j] ใน Column-Major Storage: Address = (j * N + i) * sizeof(double)
+เมื่อ Thread คำนวณ Row i (ไล่จาก j=0 ถึง N-1):
+H[i][0] → Address: (0*N + i)
+H[i][1] → Address: (1*N + i)  ← Stride = N*8 bytes = 10,740 * 8 = 85,920 bytes!
+H[i][2] → Address: (2*N + i)  ← Stride = 85,920 bytes!
+
+Cache Line Size: โดยทั่วไป 64 bytes
+Stride (85,920 bytes) มีขนาดใหญ่กว่า Cache Line (64 bytes) อย่างมาก
+
+ผลลัพธ์: การเข้าถึงข้อมูลแต่ละ Element ใน Row มักจะเกิด <strong>CACHE MISS</strong> ซึ่งต้องไปดึงข้อมูลจาก Main Memory ที่ช้ากว่ามาก
+L1 Cache Miss Rate: <strong>42%</strong>
+L2 Cache Miss Rate: <strong>18%</strong>
+</pre>
+            <p class="highlight">🚨 ปัญหานี้ทำให้ส่วน Assembly กลายเป็น <strong>Memory-Bound</strong> แทนที่จะเป็น Compute-Bound ซึ่งเป็นคอขวดใหม่ที่ต้องแก้ไขด้วย Level 2!</p>
+        </section>
+
+        <section>
+            <h2>Sequence 4: Level 2 - Cache-Aware Blocking (Tiling)</h2>
+            <p>เพื่อแก้ไขปัญหา Cache Miss จาก Level 1 เราจึงเปลี่ยนวิธีประมวลผล จาก "ทีละแถว" เป็น "ทีละบล็อก" หรือ "Tiling" โดยพยายามให้ข้อมูลที่กำลังประมวลผลอยู่ใน Cache ตลอดเวลา</p>
+            <h3>ลำดับชั้นหน่วยความจำ (Cache Hierarchy)</h3>
+            <div class="image-placeholder">
+                <img src="placeholder_cache_hierarchy.png" alt="แผนภาพลำดับชั้นหน่วยความจำ">
+                <p>แสดงความสัมพันธ์และความเร็วในการเข้าถึงข้อมูลระหว่าง Registers, Caches และ Main Memory</p>
+            </div>
+            <pre>
+CPU REGISTERS   : <1 cycle
+L1 CACHE (32 KB): ~4 cycles (Data on-chip)
+L2 CACHE (512 KB): ~12 cycles (Shared L2 on-chip)  <-- 🎯 เป้าหมาย!
+L3 CACHE (16 MB): ~40 cycles (Shared L3 on-chip)
+MAIN MEMORY (32 GB): ~200+ cycles (Off-chip, RAM) <-- 🐢 ช้าที่สุด!
+</pre>
+            <p><strong>เป้าหมาย:</strong> ลดการวิ่งไปอ่านข้อมูลจาก MAIN MEMORY (RAM) โดยการออกแบบให้ข้อมูลที่ใช้บ่อยที่สุดอยู่ใน L2 Cache ให้ได้มากที่สุด</p>
+            <p><strong>วิธีแก้:</strong> เลือกขนาด Block <code>B=32</code> สำหรับ Tiling</p>
+            <ul>
+                <li>ขนาดข้อมูล 1 Tile ของ Matrix H (32x32 double): 32 * 32 * 8 bytes = 8,192 bytes = <strong>8 KB</strong></li>
+                <li>ขนาดข้อมูล 1 Tile ของ Matrix G (32x32 double): 32 * 32 * 8 bytes = 8,192 bytes = <strong>8 KB</strong></li>
+                <li><strong>Total Working Set สำหรับ 1 Block: 16 KB</strong></li>
+                <li>เมื่อเทียบกับขนาด L2 Cache (512 KB): 16 KB มีขนาดเล็กกว่า L2 Cache มาก ทำให้ข้อมูลสามารถอยู่ใน L2 Cache ได้นานขึ้น</li>
+            </ul>
+
+            <h3>เปรียบเทียบรูปแบบการเข้าถึงหน่วยความจำ</h3>
+            <div class="flex-container">
+                <div class="flex-item flex-item-before">
+                    <h4>Naive Access (ก่อน Level 2)</h4>
+                    <p>การวิ่งคำนวณทีละแถว (Row-wise) โดยมีการข้าม Stride ขนาดใหญ่ (85,920 bytes) ในหน่วยความจำ</p>
+                    <pre>
+Matrix (N=10,740):
+┌─────────────────────────────────┐
+│ > > > > > > > > > > > > > > > > │ Row i (Cache Miss บ่อยมาก)
+└─────────────────────────────────┘
+</pre>
+                    <table>
+                        <tr><th>L1 Miss Rate</th><td><strong>42%</strong></td></tr>
+                        <tr><th>L2 Miss Rate</th><td><strong>18%</strong></td></tr>
+                        <tr><th>Memory Bandwidth</th><td>73% (ติดคอขวดที่ Memory)</td></tr>
+                    </table>
+                </div>
+                <div class="flex-item flex-item-after">
+                    <h4>Blocked Access (หลัง Level 2)</h4>
+                    <p>การวิ่งคำนวณทีละ Tile (32x32 Elements) โดยข้อมูลของ Tile ปัจจุบันถูกโหลดเข้า L2 Cache และนำมาใช้ซ้ำจนหมดก่อน</p>
+                    <div class="image-placeholder">
+                        <img src="placeholder_blocked_access.png" alt="ภาพแสดงการเข้าถึงหน่วยความจำแบบบล็อก">
+                        <p>Matrix ที่ถูกแบ่งเป็นบล็อกเล็กๆ โดยมีสี่เหลี่ยมจัตุรัสเล็กๆ วิ่งประมวลผลทีละบล็อก</p>
+                    </div>
+                    <pre>
+Matrix (divided into 32x32 tiles):
+┌───────────┬───────────┬───────────┬───
+│ T₀₀       │ T₀₁       │ T₀₂       │ ...
+├───────────┼───────────┼───────────┼───  <-- [██] กำลังประมวลผล T₀₀ (ข้อมูลอยู่ใน L2 Cache)
+│ T₁₀       │ T₁₁       │ T₁₂       │ ...
+└───────────┴───────────┴───────────┴───
+</pre>
+                    <table>
+                        <tr><th>L1 Miss Rate</th><td><strong>8%</strong> (ลดลงอย่างมาก)</td></tr>
+                        <tr><th>L2 Miss Rate</th><td><strong>3%</strong> (ลดลงอย่างมาก)</td></tr>
+                        <tr><th>Memory Bandwidth</th><td>41% (ลดลง, ไม่ใช่คอขวดหลักแล้ว)</td></tr>
+                    </table>
+                </div>
+            </div>
+            <p class="highlight">🚀 ผลลัพธ์: การทำ Cache-Aware Blocking ช่วยให้ Cache Hit Rate ดีขึ้นอย่างมาก ส่งผลให้ได้ Speedup เพิ่มเติมอีก <strong>1.6 เท่า</strong> (Speedup สะสมรวม 6.7 เท่า)</p>
+        </section>
+        
+        <section>
+            <h2>Sequence 5: Level 3 - SIMD Vectorization (AVX2)</h2>
+            <p>ภายในการคำนวณแต่ละ Element ของ Matrix H และ G จะมีการประเมิน Gaussian Quadrature 16 จุด ซึ่งในแต่ละจุดมีการคำนวณทางคณิตศาสตร์ซ้ำซ้อนกันหลายขั้นตอน งานเหล่านี้สามารถทำพร้อมกันได้ด้วยคำสั่ง SIMD (Single Instruction, Multiple Data)</p>
+
+            <h3>Scalar Processing vs. Vector Processing</h3>
+            <div class="flex-container">
+                <div class="flex-item flex-item-before">
+                    <h4>Scalar Processing (ก่อน Level 3)</h4>
+                    <p>ประมวลผล 1 ค่า ต่อ 1 คำสั่ง CPU (ทำซ้ำ 16 ครั้งสำหรับแต่ละจุด Quadrature)</p>
+                    <pre>
+CPU Register (64-bit): [dx₀]
+</pre>
+                    <code>
+// คำนวณทีละค่า (Double)
+double r = sqrt(dx*dx + dy*dy);
+sum += weight[k] * kernel(r); // Loop 16 ครั้ง
+</code>
+                </div>
+                <div class="flex-item flex-item-after">
+                    <h4>Vector Processing (หลัง Level 3)</h4>
+                    <p>ใช้ชุดคำสั่ง <strong>AVX2</strong> (Advanced Vector Extensions 2) ประมวลผล 4 ค่า (double-precision floating point) พร้อมกันใน 1 คำสั่ง โดยใช้ Register ขนาด 256 บิต</p>
+                    <div class="image-placeholder">
+                        <img src="placeholder_simd_vector.png" alt="ภาพเปรียบเทียบ Scalar และ Vector Processing">
+                        <p>แสดง CPU Register ที่ประมวลผลข้อมูล 1 ค่า และ 4 ค่าพร้อมกัน</p>
+                    </div>
+                    <pre>
+AVX2 Register (__m256d): [dx₀ | dx₁ | dx₂ | dx₃] (256 bits)
+</pre>
+                    <code>
+// คำนวณ 4 ค่าพร้อมกัน (Double)
+__m256d r2_vec = _mm256_add_pd(_mm256_mul_pd(dx_vec, dx_vec),
+                               _mm256_mul_pd(dy_vec, dy_vec));
+__m256d r_vec = _mm256_sqrt_pd(r2_vec);
+// ...
+</code>
+                </div>
+            </div>
+
+            <h3>ปัญหาที่พบ: ข้อจำกัดของฟังก์ชันทางคณิตศาสตร์ (Non-Vectorizable ln())</h3>
+            <p>ในทางทฤษฎี การใช้ AVX2 ควรให้ความเร็วเพิ่มขึ้นถึง 4 เท่า (สำหรับ double) แต่เราเจอปัญหาหลักคือ Green's function kernel ของ BEM มีส่วนที่ใช้ฟังก์ชัน Natural Logarithm: <code>G(r) = -ln(r) / (2π)</code></p>
+            <ul>
+                <li>✓ คำสั่งที่ Vectorizable ด้วย AVX2: การบวก, ลบ, คูณ, หาร, และรากที่สอง (<code>sqrt()</code>)</li>
+                <li>✗ คำสั่งที่ <strong>ไม่</strong> Vectorizable โดยตรงด้วย AVX2: ฟังก์ชันเชิงซ้อนอย่าง <code>ln()</code>, <code>log()</code>, <code>exp()</code>, <code>sin()</code>, <code>cos()</code></li>
+            </ul>
+            <div class="image-placeholder">
+                <img src="placeholder_ln_limitation.png" alt="ภาพแสดงข้อจำกัดของฟังก์ชัน ln()">
+                <p>กราฟิกแสดง Core ที่ใช้ AVX2 ได้ดีในส่วนอื่นๆ แต่ต้องสลับไปทำ ln() แบบ Scalar</p>
+            </div>
+            <p><strong>ทางแก้:</strong> ใช้แนวทาง Hybrid โดย Vectorize ส่วนที่สามารถทำได้ (เช่น การคำนวณระยะทาง <code>r</code> และการคำนวณอื่นๆ) และให้ส่วนของ <code>ln()</code> เป็น Scalar Fallback หรือใช้ไลบรารีพิเศษที่มี `ln()` แบบ Vectorized (แต่ในงานนี้เลือก Scalar Fallback เพื่อควบคุมความแม่นยำ)</p>
+            <p class="highlight">🚀 ผลลัพธ์: แม้มีข้อจำกัด แต่ SIMD Vectorization ด้วย AVX2 ยังคงให้ Speedup เพิ่มเติมอีก <strong>1.6 เท่า</strong> (Speedup สะสมรวม 10.9 เท่า) โดยยังคงความแม่นยำ (Accuracy) ของผลลัพธ์ไว้เท่าเดิม</p>
+        </section>
+
+        <section>
+            <h2>Sequence 6: "Level 4" - LAPACK Solver Integration (High-Performance Linear Algebra)</h2>
+            <p>หลังจากปรับปรุง Phase 1 (Assembly) จนเร็วขึ้น 10.9 เท่าแล้ว เราพบว่า Phase 2 (Solver) ซึ่งเกี่ยวข้องกับการแก้ระบบสมการเชิงเส้น <code>[H]{q} = [G]{u}</code> กลายเป็นคอขวดใหญ่กว่า โดยกินเวลาถึง 90.5% ของเวลาทั้งหมดในการประมวลผลแบบอนุกรม</p>
+
+            <h3>สถาปัตยกรรมการประมวลผลแบบ Hybrid (Two-Phase System)</h3>
+            <div class="image-placeholder">
+                <img src="placeholder_two_phase.png" alt="แผนภาพการทำงาน 2 Phase">
+                <p>Flowchart แสดงขั้นตอน Assembly และ Solver พร้อมการส่งข้อมูล</p>
+            </div>
+            <pre>
+┏━━━━━━━━━━━━━━━━━━━━━━━━━━━━━┓  ┏━━━━━━━━━━━━━━━━━━━━━━━━━━━━━┓
+┃ PHASE 1: Custom Assembly    ┃  ┃ PHASE 2: LAPACK Solver      ┃
+┃   (Levels 1-3 Optimization) ┃  ┃   (Level 4 Optimization)    ┃
+┣━━━━━━━━━━━━━━━━━━━━━━━━━━━━━┫  ┣━━━━━━━━━━━━━━━━━━━━━━━━━━━━━┫
+┃ - สร้าง Matrix H และ G       ┃  ┃ - แก้ระบบสมการเชิงเส้น      ┃
+┃   (N² = 115 ล้าน Elements)  ┃  ┃   [H]{q} = [G]{u}           ┃
+┃ - งานเป็นแบบ Memory-Bound   ┃  ┃ - งานเป็นแบบ Compute-Bound  ┃
+┃   (8 FLOPs/byte)            ┃  ┃   (N³ ≈ 1.24 Trillion FLOPS)┃
+┃ - ใช้ OpenMP, Cache Blocking,┃  ┃ - ใช้ Multi-threaded LAPACK ┃
+┃   SIMD (AVX2)               ┃  ┃   (ผ่าน OpenBLAS) เช่น DGETRF ┃
+┃ - เวลา: 3,673s → 338s       ┃  ┃ - เวลา: 35,858s → 119s      ┃
+┃   (Speedup 10.9x)           ┃  ┃   (Speedup 301x)            ┃
+┗━━━━━━━━━━━━━━━━━━━━━━━━━━━━━┛  ┗━━━━━━━━━━━━━━━━━━━━━━━━━━━━━┛
+      ↓ (Matrix H, G)                                ↓ (Solution {u})
+</pre>
+            <p><strong>รายละเอียดของ Solver:</strong> เราใช้ฟังก์ชัน <code>DGETRF</code> (LU factorization) และ <code>DGETRS</code> (Solve with LU factor) จากไลบรารี LAPACK ที่ถูกคอมไพล์ด้วย OpenBLAS ซึ่งเป็นไลบรารี Linear Algebra ที่ใช้การประมวลผลแบบ Multi-threaded ได้อย่างมีประสิทธิภาพ</p>
+
+            <h3>การจัดการ Thread ที่ซับซ้อน: ป้องกัน Oversubscription</h3>
+            <p class="highlight">💡 เทคนิคสำคัญ: การควบคุมจำนวน Thread เพื่อป้องกัน "Oversubscription" ซึ่งเป็นสถานการณ์ที่จำนวน Thread มากเกินกว่าจำนวน Cores จริง ทำให้เกิด Overhead จากการสลับ Context และลดประสิทธิภาพลง</p>
+            <p>ใน Workstation 6-Core ของเรา หาก OpenMP (ใน Phase 1) และ OpenBLAS (ใน Phase 2) ต่างก็สร้าง 6 Threads ของตัวเองพร้อมกัน จะทำให้มี Threads รวมกัน 12 ตัว ซึ่งเกินกว่า Cores ที่มีอยู่ ทำให้เกิดการแย่งทรัพยากร</p>
+            <div class="image-placeholder">
+                <img src="placeholder_thread_control.png" alt="ภาพแสดงการควบคุม Thread">
+                <p>กราฟิกแสดง Cores และ Threads ที่สลับกันทำงานอย่างเหมาะสม</p>
+            </div>
+            <p><strong>ทางแก้:</strong> เราใช้การควบคุม Thread แบบ Explicit โดยให้แต่ละ Phase เปิดใช้งาน Threads ทีละส่วน (Mutual Exclusion)</p>
+
+            <div class="flex-container">
+                <div class="flex-item">
+                    <h4>PHASE 1 (Assembly: OpenMP)</h4>
+                    <p>เมื่ออยู่ในส่วน Assembly ให้ OpenMP ใช้ Threads เต็มจำนวน Cores และจำกัดให้ LAPACK ใช้เพียง 1 Thread</p>
+                    <pre>
+// 1. กำหนดให้ LAPACK (OpenBLAS) ใช้เพียง 1 thread
+setenv("OPENBLAS_NUM_THREADS", "1", 1);
+setenv("OMP_NUM_THREADS", "6", 1); // กำหนดให้ OpenMP ใช้ 6 threads (เพื่อความชัวร์)
+
+// 2. สั่ง OpenMP ให้สร้าง 6 threads เพื่อทำ Assembly
+#pragma omp parallel num_threads(6)
+{
+    // ... การคำนวณใน Levels 1-3 ...
+}
+</pre>
+                    <p class="highlight">สถานะ: <strong>OpenMP: 6 Threads, LAPACK: 1 Thread</strong></p>
+                </div>
+                <div class="flex-item">
+                    <h4>PHASE 2 (Solver: LAPACK/OpenBLAS)</h4>
+                    <p>เมื่อเข้าสู่ส่วน Solver ให้ LAPACK (OpenBLAS) ใช้ Threads เต็มจำนวน Cores และ OpenMP (ส่วน Assembly) จะ idle ไปเอง</p>
+                    <pre>
+// 1. กำหนดให้ LAPACK (OpenBLAS) ใช้ 6 threads
+setenv("OPENBLAS_NUM_THREADS", "6", 1);
+setenv("OMP_NUM_THREADS", "1", 1); // OpenMP ใช้ 1 thread หรือปล่อยเป็นค่า default ที่เหลือ
+
+// 2. เรียกใช้ฟังก์ชัน LAPACK (OpenBLAS จะจัดการ Thread ภายใน)
+LAPACKE_dgetrf(LAPACK_COL_MAJOR, N, N, H_matrix, N, ipiv); // LU Factorization
+LAPACKE_dgetrs(LAPACK_COL_MAJOR, 'N', N, N_RHS, H_matrix, N, ipiv, G_matrix, N); // Solve
+</pre>
+                    <p class="highlight">สถานะ: <strong>OpenMP: Idle, LAPACK: 6 Threads</strong></p>
+                </div>
+            </div>
+            <p>การควบคุม Thread นี้ทำให้มั่นใจได้ว่าทรัพยากร CPU ถูกใช้งานอย่างเต็มประสิทธิภาพ โดยไม่มีการแย่งชิงหรือ Overhead ที่ไม่จำเป็น</p>
+        </section>
+
+        <section>
+            <h2>Sequence 7: สรุประบบทั้งหมด - Total Performance Improvement</h2>
+            <p>การรวมเอาเทคนิค Parallelization ทั้ง 4 ระดับเข้าด้วยกัน ไม่ว่าจะเป็น OpenMP (L1), Cache Blocking (L2), SIMD (L3) และ LAPACK Integration (L4) ส่งผลให้เกิดการเพิ่มประสิทธิภาพอย่างมหาศาล</p>
+            
+            <h3>เปรียบเทียบไทม์ไลน์: 11 ชั่วโมง เหลือเพียง 8.6 นาที!</h3>
+            <p>กราฟด้านล่างแสดงให้เห็นการเปลี่ยนแปลงสัดส่วนเวลาที่ใช้ในแต่ละ Phase (Assembly และ Solver) ก่อนและหลังการทำ Parallelization</p>
+            
+            <h4>BEFORE (Sequential Execution): <strong>39,586 วินาที (~11.0 ชั่วโมง)</strong></h4>
+            <div class="timeline-bar">
+                <div class="bar-segment bar-assembly" style="width: 9.3%;" title="Assembly: 3,673s (9.3%)">9.3%</div>
+                <div class="bar-segment bar-solve" style="width: 90.5%;" title="Solver: 35,858s (90.5%)">90.5%</div>
+                <div class="bar-segment bar-other" style="width: 0.2%;" title="Other: 55s (0.2%)">0.2%</div>
+            </div>
+            <p class="bar-details">Assembly: 3,673s (9.3%) | <strong>Solver: 35,858s (90.5%)</strong> | Other: 55s (0.2%)</p>
+
+            <h4>AFTER (4-Level Hybrid Parallel): <strong>514 วินาที (~8.6 นาที)</strong></h4>
+            <div class="timeline-bar">
+                <div class="bar-segment bar-assembly" style="width: 65.8%;" title="Assembly: 338s (65.8%)">65.8%</div>
+                <div class="bar-segment bar-solve" style="width: 23.2%;" title="Solver: 119s (23.2%)">23.2%</div>
+                <div class="bar-segment bar-other" style="width: 11.0%;" title="Other: 57s (11.0%)">11.0%</div>
+            </div>
+            <p class="bar-details"><strong>Assembly: 338s (65.8%)</strong> | Solver: 119s (23.2%) | Other: 57s (11.0%)</p>
+            <div class="image-placeholder">
+                <img src="placeholder_timeline_comparison.png" alt="กราฟเปรียบเทียบเวลาทำงาน">
+                <p>กราฟแสดงความแตกต่างของเวลาทำงานและสัดส่วนแต่ละ Phase ก่อน-หลัง</p>
+            </div>
+            <p class="highlight">การทำ Hybrid Optimization เป็นการ <strong>validation ของ Amdahl's Law</strong> อย่างชัดเจน: เมื่อเราเร่งส่วน Solver (90.5% → 23.2%) ส่วน Assembly ที่เคยใช้เวลาน้อยกว่า (9.3% → 65.8%) ก็กลายเป็นคอขวดใหม่! การปรับปรุงทั้งสองส่วนจึงจำเป็นอย่างยิ่งเพื่อให้ได้ Speedup สูงสุด</p>
+
+            <h3>การใช้ทรัพยากร (CPU & Memory Utilization)</h3>
+            <div class="flex-container">
+                <div class="flex-item flex-item-before">
+                    <h4>ก่อน: Sequential Execution (1 Core)</h4>
+                    <p>มีการใช้ทรัพยากรอย่างไม่เต็มที่</p>
+                    <ul>
+                        <li>CPU Utilization: <strong>16.7%</strong> (ใช้เพียง 1 จาก 6 Cores)</li>
+                        <li>Memory Usage: <strong>~2.76 GB</strong> (ประมาณ 25% ของ RAM 32 GB)</li>
+                        <li>Total Time: <strong>11.0 ชั่วโมง</strong></li>
+                    </ul>
+                </div>
+                <div class="flex-item flex-item-after">
+                    <h4>หลัง: Parallel Execution (6 Cores)</h4>
+                    <p>มีการใช้ทรัพยากรอย่างเต็มประสิทธิภาพ</p>
+                    <ul>
+                        <li>CPU Utilization: <strong>100%</strong> (ใช้เต็มทั้ง 6 Cores ตลอดการทำงาน)</li>
+                        <li>Memory Usage: <strong>~2.76 GB</strong> (ยังคงเท่าเดิม เพราะประมวลผลทีละ Zone)</li>
+                        <li>Total Time: <strong>8.6 นาที</strong></li>
+                    </ul>
+                </div>
+            </div>
+            <div class="image-placeholder">
+                <img src="placeholder_resource_utilization.png" alt="กราฟเปรียบเทียบการใช้ทรัพยากร">
+                <p>กราฟแสดงการใช้ CPU และ Memory ก่อนและหลังการทำ Parallelization</p>
+            </div>
+        </section>
+        
+        <section>
+            <h2>สรุป: ลำดับชั้นการประมวลผลแบบขนาน 4 ระดับ</h2>
+            <p>นี่คือภาพรวมของกลยุทธ์การประมวลผลแบบขนานที่ใช้ ซึ่งถูกจัดแบ่งออกเป็นลำดับชั้น (Hierarchy) เพื่อจัดการกับคอขวดในแต่ละระดับของปัญหา</p>
+            <pre>
+┌─────────────────────────────────────────────────────────────┐
+│ <strong>LEVEL 0: Zone-Level Parallelism (Coarse-Grained)</strong>          │
+│   - การประมวลผลแต่ละ Zone ของ Watershed (M=30 Zones)      │
+│   - ปัจจุบัน: ทำงานแบบอนุกรม เนื่องจากข้อจำกัด RAM (32 GB)  │
+│   - ศักยภาพอนาคต: หากมี RAM เพียงพอ (128 GB+) หรือใช้ MPI  │
+│     สามารถเพิ่ม Speedup ได้อีก <strong>~30x</strong> (รวมเป็น 408x)        │
+│                                                             │
+│  ┌─────────────────────────────────────────────────────┐   │
+│  │ <strong>LEVEL 1: Row-Level OpenMP Parallelism</strong>                │   │
+│  │   - การสร้าง Matrix H และ G โดย OpenMP (กระจาย Rows)  │   │
+│  │   - เพิ่ม Speedup <strong>4.2 เท่า</strong> (สำหรับส่วน Assembly)      │   │
+│  │   - ปัญหา: Cache Miss สูงเนื่องจาก Stride ใน Column-Major│
+│  │                                                       │   │
+│  │  ┌─────────────────────────────────────────────┐    │   │
+│  │  │ <strong>LEVEL 2: Cache-Aware Blocking (Tiling)</strong>      │    │   │
+│  │  │   - แก้ปัญหา Cache Miss โดยการประมวลผลเป็น Block (32x32)│
+│  │  │   - เพิ่ม Speedup อีก <strong>1.6 เท่า</strong> (รวมสะสม 6.7x Assembly)│
+│  │  │                                             │    │   │
+│  │  │  ┌─────────────────────────────────────┐   │    │   │
+│  │  │  │ <strong>LEVEL 3: SIMD Vectorization (AVX2)</strong>  │   │    │   │
+│  │  │  │   - ใช้คำสั่ง AVX2 ประมวลผล 4 ค่าพร้อมกันใน Kernel│   │
+│  │  │  │   - เพิ่ม Speedup อีก <strong>1.6 เท่า</strong> (รวมสะสม 10.9x Assembly)│   │
+│  │  │  └─────────────────────────────────────┘   │    │   │
+│  │  └─────────────────────────────────────────────┘    │   │
+│  └─────────────────────────────────────────────────────┘   │
+│                                                             │
+│  <strong>+ "LEVEL 4": LAPACK Solver Integration (Multi-threaded)</strong>    │
+│    - ใช้ไลบรารี LAPACK (ผ่าน OpenBLAS) สำหรับแก้ระบบสมการ  │
+│    - เพิ่ม Speedup <strong>301 เท่า</strong> (สำหรับส่วน Solver)            │
+│    - มีการควบคุม Thread เพื่อป้องกัน Oversubscription       │
+└─────────────────────────────────────────────────────────────┘
+</pre>
+            <hr>
+            <h3>ผลลัพธ์สุดท้าย (Overall Performance)</h3>
+            <ul>
+                <li><strong>Assembly Phase Speedup (L1-L3):</strong> จาก 3,673 วินาที เหลือ 338 วินาที (<strong>เพิ่มความเร็ว 10.9 เท่า</strong>)</li>
+                <li><strong>Solver Phase Speedup (L4):</strong> จาก 35,858 วินาที เหลือ 119 วินาที (<strong>เพิ่มความเร็ว 301 เท่า</strong>)</li>
+                <li><strong>Total System Speedup:</strong> จาก 39,586 วินาที เหลือ 514 วินาที (<strong>เพิ่มความเร็วรวม 77.0 เท่า</strong>)</li>
+                <li><strong>ความสอดคล้องกับ Amdahl's Law:</strong> ค่า Speedup ที่วัดได้ 77.0x ใกล้เคียงกับค่าที่คำนวณตาม Amdahl's Law (77.5x) โดยมีความคลาดเคลื่อนเพียง <strong>0.6%</strong> ซึ่งยืนยันความถูกต้องของแนวทางการปรับปรุงประสิทธิภาพนี้</li>
+            </ul>
+        </section>
+
+    </div>
+
+</body>
+</html>

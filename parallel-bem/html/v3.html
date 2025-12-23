@@ -1,0 +1,438 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Four‑Level Parallelization (BEM SWP) — Interactive Infographic</title>
+<style>
+  :root{
+    --bg:#070b18;
+    --ink:#eaf0ff;
+    --muted:#9db0ff;
+    --card:#0e1630;
+    --line:#1b2550;
+    --accent:#78e7ff;
+    --accent2:#a5ff8a;
+    --hot:#ff8aa8;
+    --warn:#ffd27a;
+    --ok:#7bf7a0;
+    --bad:#ff8a8a;
+  }
+  *{box-sizing:border-box}
+  html,body{height:100%}
+  body{
+    margin:0;
+    color:var(--ink);
+    background:radial-gradient(1200px 600px at 10% -10%, #101a3a 0%, transparent 50%),
+               radial-gradient(1600px 800px at 110% -20%, #0d1531 0%, transparent 55%),
+               linear-gradient(180deg,#0a1026 0%, #070b18 60%, #060913 100%);
+    font:16px/1.5 Inter, ui-sans-serif, system-ui, -apple-system, Segoe UI, Roboto, "Helvetica Neue", Arial, "Noto Sans";
+    -webkit-font-smoothing:antialiased;
+    padding:28px;
+  }
+  header{
+    display:grid;
+    grid-template-columns:1fr auto;
+    gap:12px;
+    align-items:end;
+    margin-bottom:18px;
+  }
+  h1{margin:0;font-size:clamp(22px,3.6vw,42px);letter-spacing:.2px}
+  .sub{color:var(--muted);font-size:clamp(12px,1.6vw,14px)}
+  .pill{display:inline-flex;gap:10px;align-items:center;padding:8px 12px;border:1px solid var(--line);
+        background:#0c1430;border-radius:999px;color:#cfe0ff;font-size:12px}
+  .grid{display:grid;gap:16px}
+  @media(min-width:980px){
+    .cols-2{grid-template-columns:1fr 1fr}
+    .cols-3{grid-template-columns:repeat(3,1fr)}
+  }
+  .card{
+    position:relative;
+    background:linear-gradient(180deg,rgba(255,255,255,.04),rgba(255,255,255,.01));
+    border:1px solid var(--line);
+    border-radius:16px;
+    padding:16px 16px 18px;
+    overflow:hidden;
+    box-shadow:0 10px 28px rgba(8,12,30,.35);
+  }
+  .kicker{ text-transform:uppercase; letter-spacing:.12em; font-weight:700; font-size:12px; color:var(--muted)}
+  h2{margin:.35rem 0 .6rem; font-size:clamp(18px,2.3vw,24px)}
+  .row{display:flex;gap:10px;align-items:center}
+  .tag{padding:4px 8px;border-radius:8px;background:#0f1a38;border:1px solid #203162;color:#d1ddff;font-size:12px}
+  .note{color:#b9c8ff;font-size:13px;opacity:.95}
+  .mono{font-family: ui-monospace,SFMono-Regular,Menlo,Monaco,"Liberation Mono","Courier New",monospace}
+  svg{max-width:100%;height:auto;display:block}
+  .divider{height:1px;background:linear-gradient(90deg,transparent,#1a2550,transparent);margin:10px 0}
+  .btn{
+    display:inline-flex;gap:8px;align-items:center;
+    padding:8px 12px;border-radius:10px;border:1px solid var(--line);background:#0f1735;color:#e3ecff;
+    cursor:pointer;font-weight:600;font-size:13px;text-decoration:none;
+  }
+  .btn:hover{filter:brightness(1.1)}
+  .toolbar{display:flex;gap:8px;flex-wrap:wrap}
+  /* Tabs */
+  .tabs{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:10px}
+  .tab{padding:8px 10px;border-radius:10px;border:1px solid var(--line);cursor:pointer;background:#0f1735;color:#cfe0ff;font-weight:600;font-size:13px}
+  .tab[aria-selected="true"]{background:#122050; box-shadow:inset 0 0 0 1px #2a3a78}
+  .tabpanel{display:none}
+  .tabpanel[aria-hidden="false"]{display:block;animation:fade .25s ease}
+  @keyframes fade{from{opacity:0;transform:translateY(4px)} to{opacity:1;transform:none}}
+  /* Inputs */
+  .form{display:grid;grid-template-columns:repeat(4, minmax(140px,1fr));gap:10px}
+  .field{display:grid;gap:6px}
+  .field label{font-size:12px;color:#bcd0ff}
+  .field input,.field select{
+    background:#0e1533;border:1px solid #223064;border-radius:10px;color:#eaf0ff;padding:10px 12px;font-weight:600
+  }
+  .metric{display:grid;grid-template-columns:auto 1fr auto;align-items:center;gap:10px;margin:.25rem 0}
+  .metric .label{color:#c7d4ff;font-size:13px}
+  .bar{height:14px;border-radius:9px;background:#16224a;position:relative;overflow:hidden}
+  .bar>span{position:absolute;inset:0 auto 0 0;width:0;background:linear-gradient(90deg,var(--accent),#5ff3cf)}
+  .bar.red>span{background:linear-gradient(90deg,#ff7a90,#ffd08e)}
+  .bar.green>span{background:linear-gradient(90deg,#a5ff8a,#86f7a1)}
+  .warn{color:var(--warn)}
+  .good{color:var(--ok)}
+  .bad{color:var(--bad)}
+  details{background:#0c1533;border:1px solid #203162;border-radius:12px;padding:10px 12px}
+  details summary{cursor:pointer;font-weight:700;color:#d8e6ff}
+  .code{background:#0f1632;border:1px solid #24315c;border-radius:12px;padding:10px 12px;font-size:13px;white-space:pre;overflow:auto}
+  .legend{display:flex;gap:8px;flex-wrap:wrap}
+  .legend .key{display:inline-flex;gap:8px;align-items:center}
+  .swatch{width:14px;height:14px;border-radius:4px}
+  footer{opacity:.85;color:#a9c0ff;margin-top:22px;font-size:12px}
+  .right{margin-left:auto}
+  .chip{display:inline-flex;gap:6px;align-items:center;padding:4px 8px;border-radius:999px;border:1px solid #203162;background:#0f1735;color:#cfe0ff;font-size:12px}
+</style>
+</head>
+<body>
+<header>
+  <div>
+    <h1>Four‑Level Hierarchical Parallelization — Interactive Guide</h1>
+    <div class="sub">For Boundary Element Method (BEM) Surface Water Path (SWP) delineation — zones, OpenMP, blocking, SIMD, memory, and total‑time planning.</div>
+  </div>
+  <div class="pill">Updated: 7 Nov 2025 • Single‑file (HTML/CSS/JS)</div>
+</header>
+
+<div class="grid cols-3">
+  <section class="card">
+    <div class="kicker">Concept</div>
+    <h2>What is a <span style="color:var(--accent)">Zone</span>?</h2>
+    <p><strong>Zone = layer between two adjacent contour lines</strong> (C<sub>i</sub> and C<sub>i+1</sub>). Each zone Ω<sub>i</sub> is an independent BEM domain with Dirichlet boundaries on both contours.</p>
+    <div class="legend">
+      <span class="key"><span class="swatch" style="background:var(--accent)"></span>Upper contour C<sub>i</sub></span>
+      <span class="key"><span class="swatch" style="background:var(--accent2)"></span>Lower contour C<sub>i+1</sub></span>
+      <span class="key"><span class="swatch" style="background:#7de2ff"></span>BEM domain Ω<sub>i</sub></span>
+    </div>
+    <svg viewBox="0 0 640 180" aria-label="Zone diagram">
+      <defs>
+        <linearGradient id="g1" x1="0" x2="1"><stop offset="0" stop-color="#16234a"/><stop offset="1" stop-color="#0e1733"/></linearGradient>
+      </defs>
+      <rect x="0" y="0" width="640" height="180" fill="url(#g1)" rx="12"/>
+      <path d="M30,50 Q160,20 300,50 T610,48" fill="none" stroke="#6ae3ff" stroke-width="2.5"/>
+      <path d="M30,130 Q160,100 300,130 T610,128" fill="none" stroke="#a5ff8a" stroke-width="2.5"/>
+      <path d="M30,50 Q160,20 300,50 T610,48 L610,128 Q460,100 300,130 T30,130 Z" fill="#1a2a50aa"/>
+      <text x="34" y="40" fill="#6ae3ff" font-size="12">Cᵢ (upper)</text>
+      <text x="34" y="145" fill="#a5ff8a" font-size="12">Cᵢ₊₁ (lower)</text>
+      <text x="420" y="95" fill="#cbe1ff" font-size="13">Ωᵢ: BEM domain (Zone)</text>
+    </svg>
+    <p class="note">If the watershed has N contours, it has M = N − 1 zones.</p>
+  </section>
+
+  <section class="card">
+    <div class="kicker">Map</div>
+    <h2>Four Levels at a Glance</h2>
+    <div class="tabs" role="tablist" aria-label="Four levels">
+      <button class="tab" role="tab" aria-selected="true" aria-controls="p0" id="t0">Level 0</button>
+      <button class="tab" role="tab" aria-selected="false" aria-controls="p1" id="t1">Level 1</button>
+      <button class="tab" role="tab" aria-selected="false" aria-controls="p2" id="t2">Level 2</button>
+      <button class="tab" role="tab" aria-selected="false" aria-controls="p3" id="t3">Level 3</button>
+    </div>
+    <div id="p0" class="tabpanel" aria-hidden="false" role="tabpanel" aria-labelledby="t0">
+      <p><strong>Contour‑Layer Parallelism.</strong> Process zones independently. Limited by RAM per layer.</p>
+      <ul>
+        <li>No inter‑zone dependencies</li>
+        <li>Run K zones concurrently if RAM ≥ K × mem<sub>layer</sub></li>
+        <li>Best used as outer parallel loop when memory allows</li>
+      </ul>
+    </div>
+    <div id="p1" class="tabpanel" aria-hidden="true" role="tabpanel" aria-labelledby="t1">
+      <p><strong>Row‑Level OpenMP.</strong> Each row of H/G is independent.</p>
+      <div class="code mono">#pragma omp parallel for schedule(static)
+for (int i = 0; i &lt; N; ++i) compute_matrix_row(i, H, G, boundary);</div>
+      <p class="note">Typical efficiency ~65–75% at 6–16 threads (memory bandwidth and balance).</p>
+    </div>
+    <div id="p2" class="tabpanel" aria-hidden="true" role="tabpanel" aria-labelledby="t2">
+      <p><strong>Cache‑Aware Blocking.</strong> Compute in B×B tiles (e.g., B = 32) to reuse data in L2/L3, cutting DRAM traffic.</p>
+      <p class="note">Combine with OpenMP for rows or tiles; prefer contiguous memory access.</p>
+    </div>
+    <div id="p3" class="tabpanel" aria-hidden="true" role="tabpanel" aria-labelledby="t3">
+      <p><strong>SIMD Vectorization.</strong> Use AVX2/AVX‑512 for Gauss points and kernel parts; keep transcendentals scalar for accuracy.</p>
+      <div class="code mono">__m256d xi=_mm256_load_pd(&gp[k]);
+__m256d x =_mm256_fmadd_pd(xi,dx,x1); // 4 points/iter (AVX2)
+/* ... accumulate kernel contributions ... */</div>
+    </div>
+  </section>
+
+  <section class="card">
+    <div class="kicker">Quick Metrics</div>
+    <h2>Before vs After (per layer)</h2>
+    <div class="metric"><div class="label">Sequential</div><div class="bar red"><span id="bar_seq"></span></div><div class="mono" id="val_seq">11.0 h</div></div>
+    <div class="metric"><div class="label">Four‑Level Parallel</div><div class="bar"><span id="bar_par"></span></div><div class="mono" id="val_par">8.6 min</div></div>
+    <div class="divider"></div>
+    <svg viewBox="0 0 620 120" aria-label="Totals for all layers">
+      <text x="10" y="22" fill="#cfe0ff" font-size="14">Totals for all layers</text>
+      <rect x="10" y="34" width="580" height="16" rx="6" fill="#18224a"/><rect id="tot_seq_rect" x="10" y="34" width="560" height="16" rx="6" fill="#ff7a90"/>
+      <text id="tot_seq_txt" x="582" y="48" text-anchor="end" fill="#ffe3ea" class="mono">330 h</text>
+      <rect x="10" y="74" width="580" height="16" rx="6" fill="#18224a"/><rect id="tot_par_rect" x="10" y="74" width="35" height="16" rx="6" fill="#6ae3ff"/>
+      <text id="tot_par_txt" x="56" y="88" fill="#dff9ff" class="mono">4.3 h</text>
+    </svg>
+    <p class="note">Numbers are editable below to match your dataset/hardware.</p>
+  </section>
+</div>
+
+<div class="grid cols-2" style="margin-top:16px">
+  <section class="card">
+    <div class="kicker">Interactive Planner</div>
+    <h2>Model your run</h2>
+    <div class="form">
+      <div class="field"><label># of contours (N)</label><input type="number" id="inpN" value="31" min="2"></div>
+      <div class="field"><label>Per‑layer sequential time (hours)</label><input type="number" id="inpTseq" value="11.0" step="0.1" min="0.1"></div>
+      <div class="field"><label>Per‑layer parallel time (minutes)</label><input type="number" id="inpTparMin" value="8.6" step="0.1" min="0.1"></div>
+      <div class="field"><label>RAM available (GB)</label><input type="number" id="inpRAM" value="64" step="1" min="1"></div>
+
+      <div class="field"><label>Memory per layer (GB)</label><input type="number" id="inpMemLayer" value="2.76" step="0.01" min="0.1"></div>
+      <div class="field"><label>OpenMP threads (assembly)</label><input type="number" id="inpOMP" value="6" min="1"></div>
+      <div class="field"><label>BLAS threads (solve)</label><input type="number" id="inpBLAS" value="6" min="1"></div>
+      <div class="field"><label>CPU cores</label><input type="number" id="inpCores" value="12" min="1"></div>
+
+      <div class="field"><label>Tile size B (Level 2)</label><input type="number" id="inpTile" value="32" min="4" step="1"></div>
+      <div class="field"><label>SIMD width (points/iter)</label>
+        <select id="inpSIMD">
+          <option value="1">Scalar (1)</option>
+          <option value="4" selected>AVX2 (4)</option>
+          <option value="8">AVX‑512 (8)</option>
+        </select>
+      </div>
+      <div class="field"><label>Scheduling</label>
+        <select id="inpSched">
+          <option>static</option>
+          <option>dynamic</option>
+          <option>guided</option>
+        </select>
+      </div>
+      <div class="field"><label>BLAS library</label>
+        <select id="inpBLASlib">
+          <option>OpenBLAS</option>
+          <option>MKL</option>
+          <option>BLIS</option>
+        </select>
+      </div>
+    </div>
+    <div class="toolbar" style="margin-top:10px">
+      <button class="btn" id="btnApply">Apply</button>
+      <button class="btn" id="btnReset">Reset to defaults</button>
+      <button class="btn right" id="btnConfig">Download config JSON</button>
+    </div>
+    <div id="plannerOut" style="margin-top:10px"></div>
+  </section>
+
+  <section class="card">
+    <div class="kicker">Guidance</div>
+    <h2>Thread & Memory Strategy</h2>
+    <ul>
+      <li><span class="chip">Phase 1</span> Assembly: <span class="mono">OPENBLAS_NUM_THREADS=1</span>, <span class="mono">OMP_NUM_THREADS=P</span></li>
+      <li><span class="chip">Phase 2</span> Solve: <span class="mono">OPENBLAS_NUM_THREADS=P</span>, <span class="mono">OMP parallel regions inactive</span></li>
+      <li>Pick scheduling: <span class="mono">static</span> for uniform rows; <span class="mono">dynamic/guided</span> if imbalance.</li>
+      <li>Tile <span class="mono">B=32</span> (try 16–64). Keep tiles contiguous; prefetch neighbors.</li>
+    </ul>
+    <details style="margin-top:8px">
+      <summary>Pseudocode (tiled + SIMD)</summary>
+      <div class="code mono">#pragma omp parallel for schedule(static)
+for (int I = 0; I &lt; N; I += B) {
+  for (int J = 0; J &lt; N; J += B) {
+    for (int i = I; i &lt; min(I+B,N); ++i) {
+      // vectorize across Gauss points (k..k+SIMD-1)
+      for (int j = J; j &lt; min(J+B,N); ++j) {
+        // load boundary geometry for (i,j) tile
+        // compute kernel contributions; accumulate into H[i,j], G[i,j]
+      }
+    }
+  }
+}</div>
+    </details>
+    <details style="margin-top:8px">
+      <summary>Environment template</summary>
+      <div class="code mono">export OMP_NUM_THREADS=6
+export OMP_PROC_BIND=spread
+export OMP_PLACES=cores
+export OPENBLAS_NUM_THREADS=1   # phase 1
+./bem_app ...                   # assembly
+export OPENBLAS_NUM_THREADS=6   # phase 2
+./bem_app_solve ...             # solve</div>
+    </details>
+  </section>
+</div>
+
+<div class="grid cols-2" style="margin-top:16px">
+  <section class="card">
+    <div class="kicker">Diagnostics</div>
+    <h2>Sanity checks</h2>
+    <ul>
+      <li>Row‑sum(H) near theoretical value for Laplace kernels (numerical tolerance).</li>
+      <li>Symmetry: H ≈ Hᵀ where expected; same for G.</li>
+      <li>Conditioning: monitor LU pivots; warn on small pivots.</li>
+      <li>Time logs: report matrix assembly vs solve vs I/O separately.</li>
+    </ul>
+    <details style="margin-top:8px">
+      <summary>Robust CSV footer (example)</summary>
+      <div class="code mono">Multiply_Time_sec, 12.834
+Assembly_Time_sec, 547.12
+Solve_Time_sec, 36.77
+Peak_RSS_GB, 2.81</div>
+    </details>
+  </section>
+
+  <section class="card">
+    <div class="kicker">Glossary</div>
+    <h2>Terms</h2>
+    <ul>
+      <li><strong>Zone:</strong> BEM domain between two contours.</li>
+      <li><strong>Level 0–3:</strong> Layer → Row → Cache → SIMD hierarchy.</li>
+      <li><strong>B:</strong> Tile size for cache blocking (e.g., 32).</li>
+      <li><strong>SIMD width:</strong> Points processed per vector op (4 for AVX2, 8 for AVX‑512).</li>
+      <li><strong>Oversubscription:</strong> More runnable threads than cores → contention.</li>
+    </ul>
+  </section>
+</div>
+
+<footer>
+  Built for the Parallel BEM project • Print to PDF for a one‑pager. Tip: add your real benchmarks to the planner and export JSON for reproducibility.
+</footer>
+
+<script>
+// Tab behavior
+document.querySelectorAll('.tab').forEach((tab, idx) => {
+  tab.addEventListener('click', () => {
+    document.querySelectorAll('.tab').forEach(t => t.setAttribute('aria-selected','false'));
+    document.querySelectorAll('.tabpanel').forEach(p => p.setAttribute('aria-hidden','true'));
+    tab.setAttribute('aria-selected','true');
+    document.getElementById('p'+idx).setAttribute('aria-hidden','false');
+  });
+});
+
+// Planner logic
+const $ = sel => document.querySelector(sel);
+const fmtH = h => h.toFixed(1) + ' h';
+const fmtM = m => m.toFixed(1) + ' min';
+const clamp = (x,a,b)=>Math.max(a,Math.min(b,x));
+
+function compute(){
+  const N = +$('#inpN').value;
+  const M = Math.max(1, N-1);
+  const Tseq_h = +$('#inpTseq').value;
+  const Tpar_min = +$('#inpTparMin').value;
+  const RAM = +$('#inpRAM').value;
+  const memLayer = +$('#inpMemLayer').value;
+  const OMP = +$('#inpOMP').value;
+  const BLAS = +$('#inpBLAS').value;
+  const CORES = +$('#inpCores').value;
+  const B = +$('#inpTile').value;
+  const SIMD = +$('#inpSIMD').value;
+
+  // Concurrency by Level 0 (memory bound)
+  const K = Math.max(1, Math.floor(RAM / memLayer));
+  const Keff = Math.min(K, M);
+
+  // Totals
+  const tot_seq_h = M * Tseq_h;
+  const layer_par_h = Tpar_min / 60.0;
+  const batches = Math.ceil(M / Keff);
+  const tot_par_h = batches * layer_par_h;
+
+  // Bars (per layer)
+  const max_per_layer_h = Math.max(Tseq_h, layer_par_h);
+  const w_seq = clamp(100 * (Tseq_h / max_per_layer_h), 0.1, 100);
+  const w_par = clamp(100 * (layer_par_h / max_per_layer_h), 0.1, 100);
+  $('#bar_seq').style.width = w_seq + '%';
+  $('#bar_par').style.width = w_par + '%';
+  $('#val_seq').textContent = fmtH(Tseq_h);
+  $('#val_par').textContent = fmtM(Tpar_min);
+
+  // Tot bars
+  const max_tot_h = Math.max(tot_seq_h, tot_par_h, 0.1);
+  const w_tot_seq = clamp(580 * (tot_seq_h / max_tot_h), 4, 580);
+  const w_tot_par = clamp(580 * (tot_par_h / max_tot_h), 4, 580);
+  $('#tot_seq_rect').setAttribute('width', w_tot_seq.toFixed(1));
+  $('#tot_par_rect').setAttribute('width', w_tot_par.toFixed(1));
+  $('#tot_seq_txt').textContent = fmtH(tot_seq_h);
+  $('#tot_par_txt').textContent = fmtH(tot_par_h);
+
+  // Messages
+  const oversub1 = (OMP > CORES);
+  const oversub2 = (BLAS > CORES);
+  const simdMsg = (SIMD>1)?`SIMD active (×${SIMD}) — ensure aligned loads & contiguous access.`:`No SIMD — consider enabling AVX2/AVX‑512.`;
+  const tileHint = (B>=16 && B<=64)?`Tile B=${B} looks reasonable for L2 reuse.`:`B=${B} is unusual; try 16–64.`;
+
+  const msg = [
+    `<div class="row"><span class="tag">Layers</span> <span class="mono">N=${N}</span> contours → <span class="mono">M=${M}</span> zones</div>`,
+    `<div class="row"><span class="tag">Level‑0 Concurrency</span> <span class="mono">K=${Keff}</span> (RAM ${RAM} GB / ${memLayer} GB per layer)</div>`,
+    `<div class="row"><span class="tag">Totals</span> <span class="mono">Sequential ${fmtH(tot_seq_h)}</span> → <span class="mono">Parallel ${fmtH(tot_par_h)}</span></div>`,
+    `<div class="row"><span class="tag">Threads</span> OMP=${OMP}, BLAS=${BLAS}, CORES=${CORES} ` +
+      `${oversub1||oversub2?'<span class="warn mono">• Check oversubscription</span>':'<span class="good mono">• OK</span>'}</div>`,
+    `<div class="row"><span class="tag">Cache</span> ${tileHint}</div>`,
+    `<div class="row"><span class="tag">SIMD</span> ${simdMsg}</div>`
+  ].join('<br/>');
+
+  $('#plannerOut').innerHTML = msg;
+}
+
+function defaults(){
+  $('#inpN').value = 31;
+  $('#inpTseq').value = 11.0;
+  $('#inpTparMin').value = 8.6;
+  $('#inpRAM').value = 64;
+  $('#inpMemLayer').value = 2.76;
+  $('#inpOMP').value = 6;
+  $('#inpBLAS').value = 6;
+  $('#inpCores').value = 12;
+  $('#inpTile').value = 32;
+  $('#inpSIMD').value = 4;
+  $('#inpSched').value = 'static';
+  $('#inpBLASlib').value = 'OpenBLAS';
+  compute();
+}
+
+$('#btnApply').addEventListener('click', compute);
+$('#btnReset').addEventListener('click', defaults);
+
+$('#btnConfig').addEventListener('click', () => {
+  const cfg = {
+    contours:+$('#inpN').value,
+    sequential_hours:+$('#inpTseq').value,
+    parallel_minutes:+$('#inpTparMin').value,
+    ram_gb:+$('#inpRAM').value,
+    mem_per_layer_gb:+$('#inpMemLayer').value,
+    omp_threads:+$('#inpOMP').value,
+    blas_threads:+$('#inpBLAS').value,
+    cpu_cores:+$('#inpCores').value,
+    tile_size:+$('#inpTile').value,
+    simd_width:+$('#inpSIMD').value,
+    schedule:$('#inpSched').value,
+    blas_lib:$('#inpBLASlib').value,
+    generated_at:new Date().toISOString()
+  };
+  const blob = new Blob([JSON.stringify(cfg,null,2)], {type: 'application/json'});
+  const url = URL.createObjectURL(blob);
+  const a = document.createElement('a');
+  a.href = url;
+  a.download = 'parallel-bem-config.json';
+  document.body.appendChild(a);
+  a.click();
+  a.remove();
+  URL.revokeObjectURL(url);
+});
+
+defaults();
+</script>
+</body>
+</html>

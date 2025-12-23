@@ -1,0 +1,735 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Section C: Level 1 — Thread-Level Parallelism (OpenMP)</title>
+    
+    <!-- MathJax for LaTeX rendering -->
+    <script src="https://polyfill.io/v3/polyfill.min.js?features=es6"></script>
+    <script id="MathJax-script" async src="https://cdn.jsdelivr.net/npm/mathjax@3/es5/tex-mml-chtml.js"></script>
+    
+    <style>
+        body {
+            font-family: 'Sarabun', 'Segoe UI', Arial, sans-serif;
+            max-width: 900px;
+            margin: 0 auto;
+            padding: 40px 20px;
+            line-height: 1.8;
+            color: #333;
+            background: #fafafa;
+        }
+        h1 {
+            color: #1a365d;
+            border-bottom: 3px solid #3182ce;
+            padding-bottom: 15px;
+            font-size: 28px;
+        }
+        h2 {
+            color: #2c5282;
+            margin-top: 40px;
+            border-left: 4px solid #3182ce;
+            padding-left: 15px;
+            font-size: 22px;
+        }
+        h3 {
+            color: #2d3748;
+            margin-top: 30px;
+            font-size: 18px;
+        }
+        .part-header {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            padding: 20px 25px;
+            border-radius: 10px;
+            margin: 40px 0 25px 0;
+            font-size: 20px;
+            font-weight: bold;
+        }
+        table {
+            border-collapse: collapse;
+            width: 100%;
+            margin: 20px 0;
+            background: white;
+            box-shadow: 0 2px 8px rgba(0,0,0,0.1);
+        }
+        th, td {
+            border: 1px solid #e2e8f0;
+            padding: 12px 15px;
+            text-align: left;
+        }
+        th {
+            background: #edf2f7;
+            font-weight: 600;
+            color: #2d3748;
+        }
+        tr:nth-child(even) {
+            background: #f7fafc;
+        }
+        code {
+            background: #edf2f7;
+            padding: 3px 8px;
+            border-radius: 4px;
+            font-family: 'Consolas', 'Monaco', monospace;
+            font-size: 14px;
+            color: #c53030;
+        }
+        pre {
+            background: #1a202c;
+            color: #e2e8f0;
+            padding: 20px;
+            border-radius: 8px;
+            overflow-x: auto;
+            font-size: 13px;
+            line-height: 1.5;
+        }
+        pre code {
+            background: none;
+            color: #e2e8f0;
+            padding: 0;
+        }
+        .equation-box {
+            background: #ebf8ff;
+            border: 2px solid #90cdf4;
+            border-radius: 8px;
+            padding: 20px;
+            margin: 20px 0;
+            text-align: center;
+        }
+        .important-box {
+            background: #fef3c7;
+            border-left: 4px solid #f59e0b;
+            padding: 15px 20px;
+            margin: 20px 0;
+            border-radius: 0 8px 8px 0;
+        }
+        .diagram {
+            background: #f0fff4;
+            border: 2px solid #68d391;
+            border-radius: 8px;
+            padding: 20px;
+            margin: 20px 0;
+            font-family: 'Consolas', monospace;
+            font-size: 13px;
+            white-space: pre;
+            overflow-x: auto;
+        }
+        .summary-table {
+            background: #fff5f5;
+        }
+        .summary-table th {
+            background: #feb2b2;
+        }
+        ul, ol {
+            margin: 15px 0;
+            padding-left: 25px;
+        }
+        li {
+            margin: 8px 0;
+        }
+        .highlight {
+            background: #fefcbf;
+            padding: 2px 6px;
+            border-radius: 3px;
+        }
+    </style>
+</head>
+<body>
+
+<h1>🔍 หัวข้อ C: Level 1 — Thread-Level Parallelism (OpenMP)</h1>
+<p><strong>คำอธิบายเชิงลึก พร้อมเชื่อมโยง Section II และ Source Code</strong></p>
+
+<hr>
+
+<!-- ============================================================ -->
+<div class="part-header">📚 Part 1: ที่มาของ Influence Coefficients H<sub>ij</sub> และ G<sub>ij</sub></div>
+<!-- ============================================================ -->
+
+<h2>1.1 จาก Laplace Equation สู่ Boundary Integral</h2>
+
+<p><strong>จุดเริ่มต้น (Section II, Eq. 2):</strong></p>
+
+<div class="equation-box">
+    \[ \nabla^2 \phi = 0 \]
+</div>
+
+<p>น้ำไหลตามทิศทาง gradient ของ potential \(\phi\) (ความสูง) — BEM แปลงสมการนี้จาก <strong>domain problem</strong> เป็น <strong>boundary-only problem</strong> ผ่าน Green's Second Identity:</p>
+
+<p><strong>Boundary Integral Equation (Section II, Eq. 3):</strong></p>
+
+<div class="equation-box">
+    \[ c(\boldsymbol{\xi}) \phi(\boldsymbol{\xi}) = \int_{\Gamma} \left[ G(\boldsymbol{\xi}, \mathbf{x}) q(\mathbf{x}) - \phi(\mathbf{x}) \frac{\partial G(\boldsymbol{\xi}, \mathbf{x})}{\partial n} \right] d\Gamma(\mathbf{x}) \]
+</div>
+
+<p><strong>ความหมายของแต่ละ term:</strong></p>
+
+<table>
+    <tr>
+        <th>Symbol</th>
+        <th>ความหมาย</th>
+        <th>ใน Hydrology</th>
+    </tr>
+    <tr>
+        <td>\(\phi(\boldsymbol{\xi})\)</td>
+        <td>Potential ที่จุด \(\boldsymbol{\xi}\)</td>
+        <td>ความสูง (elevation)</td>
+    </tr>
+    <tr>
+        <td>\(q(\mathbf{x}) = \frac{\partial \phi}{\partial n}\)</td>
+        <td>Normal flux</td>
+        <td>อัตราการไหลผ่านขอบ</td>
+    </tr>
+    <tr>
+        <td>\(G(\boldsymbol{\xi}, \mathbf{x})\)</td>
+        <td>Green's function</td>
+        <td>"อิทธิพล" จากจุด \(\mathbf{x}\) ไปยัง \(\boldsymbol{\xi}\)</td>
+    </tr>
+    <tr>
+        <td>\(c(\boldsymbol{\xi})\)</td>
+        <td>Geometry factor</td>
+        <td>= 0.5 สำหรับ smooth boundary</td>
+    </tr>
+</table>
+
+<h2>1.2 Green's Function สำหรับ 2D Laplace</h2>
+
+<p><strong>Section II, Eq. 4:</strong></p>
+
+<div class="equation-box">
+    \[ G(\boldsymbol{\xi}, \mathbf{x}) = -\frac{1}{2\pi} \ln(r) \]
+</div>
+
+<p>โดย \( r = ||\boldsymbol{\xi} - \mathbf{x}|| = \sqrt{(\xi_x - x)^2 + (\xi_y - y)^2} \)</p>
+
+<div class="important-box">
+    <strong>💡 ความหมายทางฟิสิกส์:</strong><br>
+    Green's function บอกว่า "ถ้ามี source ที่จุด \(\mathbf{x}\), potential ที่จุด \(\boldsymbol{\xi}\) จะเป็นเท่าไหร่"<br>
+    รูปแบบ \(\ln(r)\) มาจากการแก้ Laplace equation ใน 2D
+</div>
+
+<p><strong>Derivative ของ Green's function:</strong></p>
+
+<div class="equation-box">
+    \[ \frac{\partial G}{\partial n} = -\frac{1}{2\pi} \frac{(\boldsymbol{\xi} - \mathbf{x}) \cdot \mathbf{n}}{r^2} \]
+</div>
+
+<h2>1.3 Discretization: จาก Integral สู่ Matrix</h2>
+
+<p>เมื่อแบ่ง boundary \(\Gamma\) เป็น \(N\) elements และ apply collocation:</p>
+
+<p><strong>Section II, Eq. 5:</strong></p>
+
+<div class="equation-box">
+    \[ c_i \phi_i = \sum_{j=1}^{N} \left[ G_{ij} q_j - H_{ij} \phi_j \right] \]
+</div>
+
+<p><strong>นี่คือที่มาของ Influence Coefficients:</strong></p>
+
+<table>
+    <tr>
+        <th>Coefficient</th>
+        <th>สูตร (Section II, Eq. 6-7)</th>
+        <th>ความหมาย</th>
+    </tr>
+    <tr>
+        <td>\(G_{ij}\)</td>
+        <td>\(\displaystyle\int_{\Gamma_j} G(\boldsymbol{\xi}_i, \mathbf{x}) \, d\Gamma(\mathbf{x})\)</td>
+        <td>อิทธิพลของ <strong>flux</strong> ที่ element j ต่อ potential ที่ collocation point i</td>
+    </tr>
+    <tr>
+        <td>\(H_{ij}\)</td>
+        <td>\(\displaystyle\int_{\Gamma_j} \frac{\partial G(\boldsymbol{\xi}_i, \mathbf{x})}{\partial n} \, d\Gamma(\mathbf{x})\)</td>
+        <td>อิทธิพลของ <strong>potential</strong> ที่ element j ต่อ potential ที่ collocation point i</td>
+    </tr>
+</table>
+
+<h2>1.4 Visualization: Physical Meaning</h2>
+
+<div class="diagram">        Collocation Point ξᵢ (จุดที่เราต้องการคำนวณ)
+                  ●
+                 /|\
+                / | \
+     Gᵢ₁       /  |  \        Gᵢₙ
+    ←─────────/   |   \─────────→
+             /    |    \
+            /     |     \
+    ───●───●───●──●──●───●───●───  Boundary Γ
+       1   2   3  j  ...  N-1  N
+       
+       Element j: ∫ G(ξᵢ,x) dΓ = Gᵢⱼ
+                  ∫ ∂G/∂n dΓ = Hᵢⱼ</div>
+
+<div class="important-box">
+    <strong>⚠️ สำหรับ N = 10,000:</strong>
+    <ul>
+        <li>ต้องคำนวณ \(G_{ij}\) ทั้งหมด \(10,000 \times 10,000 = 10^8\) ค่า</li>
+        <li>แต่ละค่าต้อง integrate บน element j (มักใช้ Gaussian Quadrature)</li>
+        <li>นี่คือ <strong>computational bottleneck</strong> ที่ต้อง parallelize!</li>
+    </ul>
+</div>
+
+<!-- ============================================================ -->
+<div class="part-header">📚 Part 2: การ Implement ใน Source Code</div>
+<!-- ============================================================ -->
+
+<h2>2.1 โครงสร้าง Matrix ใน Code</h2>
+
+<p>ใน source code, matrices \(\mathbf{H}\) และ \(\mathbf{G}\) ถูกเรียกว่า:</p>
+
+<table>
+    <tr>
+        <th>Paper Notation</th>
+        <th>Code Notation</th>
+        <th>File</th>
+        <th>Function</th>
+    </tr>
+    <tr>
+        <td>\(\mathbf{H}\) (Voltage/Potential)</td>
+        <td><code>vgm</code> (Voltage Geometry Matrix)</td>
+        <td><code>linear_sys.c</code></td>
+        <td><code>make_voltage_geometry_matrix()</code></td>
+    </tr>
+    <tr>
+        <td>\(\mathbf{G}\) (Current/Flux)</td>
+        <td><code>cgm</code> (Current Geometry Matrix)</td>
+        <td><code>linear_sys.c</code></td>
+        <td><code>make_current_geometry_matrix()</code></td>
+    </tr>
+</table>
+
+<h2>2.2 การคำนวณ Influence Coefficients ใน linear_sys.c</h2>
+
+<p><strong>จาก <code>linear_sys.c</code> (line 25-48):</strong></p>
+
+<pre><code>/*  make voltage geometry matrix */
+void make_voltage_geometry_matrix(b,vgm)
+     boundary *b;
+     matrix *vgm;
+{
+  int i,j,paths;
+  path *path_i, *path_j;
+  int offset_i, offset_j;
+
+  paths = b->components;
+
+  offset_j=0;  
+  for(j=0;j&lt;paths;j++)              // ← Loop over all source elements j
+    { 
+      path_j=b->loop[j];
+      offset_i=0;
+      for(i=0;i&lt;paths;i++)          // ← Loop over all collocation points i
+      { 
+        path_i=b->loop[i];
+        fill_voltage_geometry_matrix(offset_i,offset_j,path_i,path_j,vgm);
+        offset_i=offset_i+b->loop[i]->points;
+      }
+      offset_j=offset_j+b->loop[j]->points;
+    }
+}</code></pre>
+
+<h3>เปรียบเทียบกับ Theory:</h3>
+
+<table>
+    <tr>
+        <th>Theory</th>
+        <th>Code</th>
+    </tr>
+    <tr>
+        <td>\(H_{ij} = \int_{\Gamma_j} \frac{\partial G}{\partial n} \, d\Gamma\)</td>
+        <td><code>vgm[i][j] = Vterm_PoffS(x,y1,y2)</code> หรือ <code>Vterm_PonS(x,y1,y2)</code></td>
+    </tr>
+    <tr>
+        <td>\(G_{ij} = \int_{\Gamma_j} G \, d\Gamma\)</td>
+        <td><code>cgm[i][j] = Jterm_PoffS(x,y1,y2)</code> หรือ <code>Jterm_PonS(x,y1,y2)</code></td>
+    </tr>
+</table>
+
+<h2>2.3 Key Functions</h2>
+
+<table>
+    <tr>
+        <th>Function</th>
+        <th>ความหมาย</th>
+        <th>เกี่ยวข้องกับ</th>
+    </tr>
+    <tr>
+        <td><code>Vterm_PoffS(x,y1,y2)</code></td>
+        <td>Analytical integral ของ \(\partial G/\partial n\) เมื่อ point อยู่ <strong>นอก</strong> segment</td>
+        <td>\(H_{ij}\)</td>
+    </tr>
+    <tr>
+        <td><code>Vterm_PonS(x,y1,y2)</code></td>
+        <td>Analytical integral เมื่อ point อยู่ <strong>บน</strong> segment (singular)</td>
+        <td>\(H_{ij}\) (diagonal)</td>
+    </tr>
+    <tr>
+        <td><code>Jterm_PoffS(x,y1,y2)</code></td>
+        <td>Analytical integral ของ \(G\) เมื่อ point อยู่ <strong>นอก</strong> segment</td>
+        <td>\(G_{ij}\)</td>
+    </tr>
+    <tr>
+        <td><code>Jterm_PonS(x,y1,y2)</code></td>
+        <td>Analytical integral เมื่อ point อยู่ <strong>บน</strong> segment</td>
+        <td>\(G_{ij}\) (diagonal)</td>
+    </tr>
+</table>
+
+<!-- ============================================================ -->
+<div class="part-header">📚 Part 3: OpenMP Parallelization — ทำตรงไหนใน Code?</div>
+<!-- ============================================================ -->
+
+<h2>3.1 ตำแหน่ง OpenMP ใน Source Code</h2>
+
+<p>จากการ analyze source code, OpenMP ถูกใช้ใน <strong>2 จุดหลัก</strong>:</p>
+
+<table>
+    <tr>
+        <th>ตำแหน่ง</th>
+        <th>File</th>
+        <th>Line</th>
+        <th>Function</th>
+        <th>เกี่ยวข้องกับ</th>
+    </tr>
+    <tr>
+        <td><strong>1</strong></td>
+        <td><code>matrix.c</code></td>
+        <td>1074, 1098</td>
+        <td><code>multiply_matrix()</code></td>
+        <td>Matrix multiplication \(\mathbf{A} \times \mathbf{B}\)</td>
+    </tr>
+    <tr>
+        <td><strong>2</strong></td>
+        <td><code>matrix_multiply_hybrid.c</code></td>
+        <td>177, 195, 237, 269, 325</td>
+        <td>Various methods</td>
+        <td>Optimized matrix multiply</td>
+    </tr>
+</table>
+
+<h2>3.2 OpenMP ใน matrix.c — Matrix Multiplication</h2>
+
+<p><strong>จาก <code>matrix.c</code> (line 1074):</strong></p>
+
+<pre><code>#pragma omp parallel for schedule(dynamic, 50) collapse(2) private(row_a, column_b, i, value_new, value_new2)
+
+for (int row_a = 0; row_a &lt; a_row_num; row_a++)
+{
+    for (int column_b = 0; column_b &lt; b_col_num; column_b++)
+    {
+        value_new = 0.0;
+        value_new2 = 0.0;
+
+        for (int i = 0; i &lt; a_col_num; i += 2)
+        {
+            value_new = value_new + (a->value[i * a->rows + row_a] * 
+                                     b->value[column_b * b_row_num + i]);
+            value_new2 = value_new2 + (a->value[(i + 1) * a->rows + row_a] * 
+                                       b->value[column_b * b_row_num + (i + 1)]);
+        }
+
+        x->value[column_b * x->rows + row_a] = value_new;
+        x->value[column_b * x->rows + (row_a + 1)] = value_new2;
+    }
+}</code></pre>
+
+<h3>วิเคราะห์ OpenMP Directives:</h3>
+
+<table>
+    <tr>
+        <th>Directive</th>
+        <th>ความหมาย</th>
+        <th>เหตุผล</th>
+    </tr>
+    <tr>
+        <td><code>parallel for</code></td>
+        <td>สร้าง thread pool และกระจาย iterations</td>
+        <td>Parallelize outer loops</td>
+    </tr>
+    <tr>
+        <td><code>schedule(dynamic, 50)</code></td>
+        <td>กระจายงาน 50 iterations ต่อ chunk, dynamic allocation</td>
+        <td>Handle varying workload</td>
+    </tr>
+    <tr>
+        <td><code>collapse(2)</code></td>
+        <td>รวม 2 loops เป็น iteration space เดียว</td>
+        <td>เพิ่ม parallelism (row × col iterations)</td>
+    </tr>
+    <tr>
+        <td><code>private(...)</code></td>
+        <td>แต่ละ thread มี copy ของตัวเอง</td>
+        <td>ป้องกัน race conditions</td>
+    </tr>
+</table>
+
+<h2>3.3 OpenMP ใน matrix_multiply_hybrid.c — 4 Methods</h2>
+
+<table>
+    <tr>
+        <th>Method</th>
+        <th>OpenMP Directive</th>
+        <th>คำอธิบาย</th>
+    </tr>
+    <tr>
+        <td><strong>Method 0</strong></td>
+        <td>None (Sequential)</td>
+        <td>Pure sequential for baseline comparison</td>
+    </tr>
+    <tr>
+        <td><strong>Method 1</strong></td>
+        <td><code>#pragma omp parallel for schedule(static)</code></td>
+        <td>OpenMP Only — Row-wise parallelization</td>
+    </tr>
+    <tr>
+        <td><strong>Method 2</strong></td>
+        <td><code>#pragma omp parallel for schedule(static) collapse(2)</code></td>
+        <td>OpenMP + Cache Blocking</td>
+    </tr>
+    <tr>
+        <td><strong>Method 3</strong></td>
+        <td><code>#pragma omp parallel for schedule(static)</code> + AVX2</td>
+        <td>OpenMP + Cache + SIMD (AVX2 intrinsics)</td>
+    </tr>
+</table>
+
+<!-- ============================================================ -->
+<div class="part-header">📚 Part 4: การเชื่อมโยง Theory → Code → Paper</div>
+<!-- ============================================================ -->
+
+<h2>4.1 Mapping: Paper Section C ↔ Source Code</h2>
+
+<table>
+    <tr>
+        <th>Paper (Section III.C)</th>
+        <th>Source Code</th>
+        <th>File</th>
+    </tr>
+    <tr>
+        <td><strong>Eq. 11-12:</strong> \(H_{ij}, G_{ij}\) integrals</td>
+        <td><code>Vterm_PoffS()</code>, <code>Jterm_PoffS()</code></td>
+        <td><code>linear_sys.c</code></td>
+    </tr>
+    <tr>
+        <td><strong>Algorithm 2:</strong> OpenMP Parallel Assembly</td>
+        <td><code>#pragma omp parallel for</code></td>
+        <td><code>matrix.c:1074</code></td>
+    </tr>
+    <tr>
+        <td><strong>Eq. 13:</strong> \(T_{\text{parallel}}(P)\)</td>
+        <td>Timing code</td>
+        <td><code>bsolve.c:407-412</code></td>
+    </tr>
+    <tr>
+        <td><strong>Algorithm 3:</strong> Thread Policy Management</td>
+        <td><code>set_inversion_method()</code></td>
+        <td><code>matrix.c:44-55</code></td>
+    </tr>
+</table>
+
+<h2>4.2 Data Flow: จาก BEM Theory ถึง OpenMP</h2>
+
+<div class="diagram">┌─────────────────────────────────────────────────────────────────────────┐
+│                        BEM COMPUTATIONAL FLOW                           │
+├─────────────────────────────────────────────────────────────────────────┤
+│                                                                         │
+│  SECTION II (Theory)              SECTION III.C (OpenMP)                │
+│  ─────────────────────           ─────────────────────────              │
+│                                                                         │
+│  1. Laplace: ∇²φ = 0                                                    │
+│         │                                                               │
+│         ▼                                                               │
+│  2. Boundary Integral             3. Discretization                     │
+│     c(ξ)φ(ξ) = ∫[G·q - φ·∂G/∂n]dΓ     N elements                        │
+│         │                              │                                │
+│         ▼                              ▼                                │
+│  ┌──────────────────────────────────────────────────────────┐           │
+│  │     MATRIX ASSEMBLY (O(N²) operations)                   │           │
+│  │     ─────────────────────────────────────                │           │
+│  │                                                          │           │
+│  │     for i = 1 to N:        ← OpenMP parallel for         │           │
+│  │       for j = 1 to N:                                    │           │
+│  │         H[i,j] = ∫ ∂G/∂n dΓ  ← Vterm_PoffS()             │           │
+│  │         G[i,j] = ∫ G dΓ      ← Jterm_PoffS()             │           │
+│  │                                                          │           │
+│  │     Source: linear_sys.c + matrix.c                      │           │
+│  └──────────────────────────────────────────────────────────┘           │
+│         │                                                               │
+│         ▼                                                               │
+│  ┌──────────────────────────────────────────────────────────┐           │
+│  │     MATRIX OPERATIONS (O(N²) - O(N³))                    │           │
+│  │     ─────────────────────────────────────                │           │
+│  │                                                          │           │
+│  │     BTB = Bᵀ × B           ← OpenMP + SIMD               │           │
+│  │     BTB⁻¹                  ← LAPACK (multi-threaded)     │           │
+│  │     J = BTB⁻¹ × (Bᵀ × DAV) ← OpenMP + SIMD               │           │
+│  │                                                          │           │
+│  │     Source: matrix_multiply_hybrid.c, matrix_inv.c       │           │
+│  └──────────────────────────────────────────────────────────┘           │
+│         │                                                               │
+│         ▼                                                               │
+│     OUTPUT: q (flux) → Water flow paths                                 │
+│                                                                         │
+└─────────────────────────────────────────────────────────────────────────┘</div>
+
+<h2>4.3 ทำไม OpenMP ถึงเหมาะกับ BEM?</h2>
+
+<div class="important-box">
+    <strong>เหตุผลทางทฤษฎี:</strong>
+    <ol>
+        <li><strong>Independence of \(H_{ij}\) and \(G_{ij}\):</strong><br>
+            การคำนวณ \(H_{i1}, H_{i2}, ..., H_{iN}\) ไม่ขึ้นกับกัน<br>
+            แต่ละ row i สามารถคำนวณแยกกันได้ → <strong>Row-wise parallelism</strong></li>
+        <li><strong>No Data Dependency:</strong><br>
+            ไม่มี thread ไหนต้องรอผลจาก thread อื่น!</li>
+        <li><strong>Uniform Workload:</strong><br>
+            ทุก row มีงานเท่ากัน (คำนวณ N integrals)<br>
+            <code>schedule(static)</code> เหมาะสม → ไม่มี load imbalance</li>
+    </ol>
+</div>
+
+<div class="diagram">   H[0,*] ─────────────────→ Thread 0
+   H[1,*] ─────────────────→ Thread 1
+   H[2,*] ─────────────────→ Thread 2
+   ...
+   H[N-1,*] ───────────────→ Thread P-1</div>
+
+<!-- ============================================================ -->
+<div class="part-header">📚 Part 5: Performance Model</div>
+<!-- ============================================================ -->
+
+<h2>5.1 สูตรหลัก</h2>
+
+<div class="equation-box">
+    \[ T_{\text{parallel}}(P) = \frac{T_{\text{comp}}}{P \cdot \eta} + T_{\text{serial}} \]
+</div>
+
+<h3>ความหมายของแต่ละ Term:</h3>
+
+<table>
+    <tr>
+        <th>Term</th>
+        <th>สัญลักษณ์</th>
+        <th>ความหมาย</th>
+        <th>ตัวอย่างใน BEM</th>
+    </tr>
+    <tr>
+        <td><strong>Parallel Time</strong></td>
+        <td>\(T_{\text{parallel}}(P)\)</td>
+        <td>เวลาทั้งหมดเมื่อใช้ P cores</td>
+        <td>ผลลัพธ์ที่ต้องการ</td>
+    </tr>
+    <tr>
+        <td><strong>Compute Time</strong></td>
+        <td>\(T_{\text{comp}}\)</td>
+        <td>เวลา sequential ของส่วนที่ parallel ได้</td>
+        <td>Matrix assembly, DGEMM</td>
+    </tr>
+    <tr>
+        <td><strong>Serial Time</strong></td>
+        <td>\(T_{\text{serial}}\)</td>
+        <td>เวลาที่ parallel ไม่ได้</td>
+        <td>Memory alloc, I/O, setup</td>
+    </tr>
+    <tr>
+        <td><strong>Core Count</strong></td>
+        <td>\(P\)</td>
+        <td>จำนวน physical cores</td>
+        <td>6, 12, 24, 48</td>
+    </tr>
+    <tr>
+        <td><strong>Efficiency</strong></td>
+        <td>\(\eta\)</td>
+        <td>ประสิทธิภาพจริง vs ideal</td>
+        <td>0.85-0.95 สำหรับ BEM</td>
+    </tr>
+</table>
+
+<h2>5.2 ตัวอย่างการคำนวณ</h2>
+
+<p><strong>Given:</strong></p>
+<ul>
+    <li>\(T_{\text{comp}} = 180\) seconds</li>
+    <li>\(T_{\text{serial}} = 2\) seconds</li>
+    <li>\(P = 6\) cores</li>
+    <li>\(\eta = 0.88\)</li>
+</ul>
+
+<p><strong>Calculate:</strong></p>
+
+<div class="equation-box">
+    \[ T_{\text{parallel}}(6) = \frac{180}{6 \times 0.88} + 2 = \frac{180}{5.28} + 2 = 34.09 + 2 = \boxed{36.09 \text{ seconds}} \]
+</div>
+
+<p><strong>Speedup:</strong></p>
+
+<div class="equation-box">
+    \[ S = \frac{T_{\text{seq}}}{T_{\text{parallel}}} = \frac{180 + 2}{36.09} = \frac{182}{36.09} = \boxed{5.04\times} \]
+</div>
+
+<h2>5.3 สูตรที่เกี่ยวข้อง</h2>
+
+<h3>Speedup:</h3>
+<div class="equation-box">
+    \[ S(P) = \frac{T_{\text{seq}}}{T_{\text{parallel}}(P)} = \frac{T_{\text{comp}} + T_{\text{serial}}}{\frac{T_{\text{comp}}}{P \cdot \eta} + T_{\text{serial}}} \]
+</div>
+
+<h3>Efficiency:</h3>
+<div class="equation-box">
+    \[ E(P) = \frac{S(P)}{P} = \frac{T_{\text{seq}}}{P \cdot T_{\text{parallel}}(P)} \]
+</div>
+
+<h3>Maximum Theoretical Speedup (Amdahl's Limit):</h3>
+<div class="equation-box">
+    \[ S_{\max} = \lim_{P \to \infty} S(P) = \frac{T_{\text{comp}} + T_{\text{serial}}}{T_{\text{serial}}} = 1 + \frac{T_{\text{comp}}}{T_{\text{serial}}} \]
+</div>
+
+<div class="important-box">
+    <strong>💡 ตัวอย่าง:</strong> ถ้า \(T_{\text{comp}} = 700\) sec, \(T_{\text{serial}} = 5\) sec:<br><br>
+    \[ S_{\max} = 1 + \frac{700}{5} = 141\times \]<br>
+    แม้มี cores ไม่จำกัด, speedup สูงสุดคือ 141× เท่านั้น!
+</div>
+
+<!-- ============================================================ -->
+<div class="part-header">📝 สรุป</div>
+<!-- ============================================================ -->
+
+<table class="summary-table">
+    <tr>
+        <th>หัวข้อ</th>
+        <th>สถานะ</th>
+        <th>หมายเหตุ</th>
+    </tr>
+    <tr>
+        <td>ที่มาของ \(H_{ij}, G_{ij}\) (ทฤษฎี)</td>
+        <td>✅</td>
+        <td>จาก Green's function + Discretization</td>
+    </tr>
+    <tr>
+        <td>การ Implement ใน Code</td>
+        <td>✅</td>
+        <td><code>linear_sys.c</code>: <code>Vterm_PoffS</code>, <code>Jterm_PoffS</code></td>
+    </tr>
+    <tr>
+        <td>ตำแหน่ง OpenMP ใน Code</td>
+        <td>✅</td>
+        <td><code>matrix.c:1074</code>, <code>matrix_multiply_hybrid.c</code></td>
+    </tr>
+    <tr>
+        <td>เชื่อมโยง Section II ↔ Section III.C</td>
+        <td>✅</td>
+        <td>Data flow diagram</td>
+    </tr>
+    <tr>
+        <td>Performance Model</td>
+        <td>✅</td>
+        <td>\(T(P) = T_{\text{comp}}/(P \cdot \eta) + T_{\text{serial}}\)</td>
+    </tr>
+</table>
+
+<hr>
+<p style="text-align: center; color: #718096; margin-top: 40px;">
+    <em>สร้างโดย Claude AI — สำหรับงานวิจัย BEM Parallel Computing</em>
+</p>
+
+</body>
+</html>

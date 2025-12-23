@@ -1,0 +1,1801 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Developer's Compass 2026 – RMUTL SE</title>
+
+  <style>
+    /* ===== FONT & THEME ===== */
+    @import url("https://fonts.googleapis.com/css2?family=Kanit:wght@300;400;500;600;700&display=swap");
+
+    :root {
+      --primary-glow: #00c1ff;
+      --secondary-glow: #e040fb;
+      --accent-gold: #ffd54f;
+      --bg-dark: #0b1020;
+      --bg-panel: #181c36;
+      --bg-soft: #222748;
+      --text-primary: #f5f5ff;
+      --text-secondary: #a2a7d5;
+      --danger: #ff6b81;
+      --success: #4cd964;
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    body {
+      font-family: "Kanit", sans-serif;
+      background-color: var(--bg-dark);
+      color: var(--text-primary);
+      min-height: 100vh;
+      display: flex;
+      justify-content: center;
+      align-items: stretch;
+      padding: 16px;
+      background-image:
+        radial-gradient(circle at 10% 20%, rgba(0, 193, 255, 0.18), transparent 55%),
+        radial-gradient(circle at 90% 80%, rgba(224, 64, 251, 0.16), transparent 55%);
+    }
+
+    .container {
+      width: 100%;
+      max-width: 1080px;
+      margin: auto;
+      background: rgba(15, 18, 40, 0.92);
+      border-radius: 24px;
+      box-shadow: 0 20px 60px rgba(0, 0, 0, 0.65);
+      border: 1px solid rgba(255, 255, 255, 0.06);
+      backdrop-filter: blur(18px);
+      overflow: hidden;
+    }
+
+    .screen {
+      padding: 28px 22px 32px;
+    }
+
+    @media (min-width: 768px) {
+      .screen {
+        padding: 36px 40px 40px;
+      }
+    }
+
+    .hidden {
+      display: none;
+    }
+
+    /* ===== HEADER / HERO ===== */
+    header {
+      text-align: center;
+      margin-bottom: 24px;
+    }
+
+    header .hero-icon {
+      font-size: 3rem;
+      margin-bottom: 4px;
+    }
+
+    header h1 {
+      font-size: 2rem;
+      font-weight: 700;
+      background: linear-gradient(90deg, var(--primary-glow), var(--secondary-glow));
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+      margin-bottom: 8px;
+    }
+
+    @media (min-width: 768px) {
+      header h1 {
+        font-size: 2.6rem;
+      }
+    }
+
+    header h2 {
+      font-size: 1.15rem;
+      font-weight: 400;
+      color: var(--text-secondary);
+      margin-bottom: 6px;
+    }
+
+    header p {
+      font-size: 0.95rem;
+      color: var(--text-secondary);
+      max-width: 640px;
+      margin: 0 auto;
+    }
+
+    .tagline-strong {
+      color: var(--primary-glow);
+      font-size: 0.95rem;
+      margin-top: 8px;
+    }
+
+    /* ===== ROLE BADGES (START SCREEN INFOGRAPHIC) ===== */
+    .role-grid {
+      margin-top: 24px;
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(140px, 1fr));
+      gap: 14px;
+    }
+
+    .role-card {
+      background: linear-gradient(145deg, rgba(34, 39, 72, 0.9), rgba(20, 24, 52, 0.9));
+      border-radius: 16px;
+      padding: 12px 12px 13px;
+      border: 1px solid rgba(255, 255, 255, 0.08);
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+      position: relative;
+      overflow: hidden;
+    }
+
+    .role-card::before {
+      content: "";
+      position: absolute;
+      inset: 0;
+      background: radial-gradient(circle at 10% 0%, rgba(0, 193, 255, 0.22), transparent 55%);
+      opacity: 0;
+      transition: opacity 0.3s ease;
+    }
+
+    .role-card:hover::before {
+      opacity: 1;
+    }
+
+    .role-icon {
+      font-size: 1.3rem;
+    }
+
+    .role-title {
+      font-weight: 600;
+      font-size: 0.95rem;
+    }
+
+    .role-sub {
+      font-size: 0.8rem;
+      color: var(--text-secondary);
+      line-height: 1.3;
+    }
+
+    /* ===== BUTTONS ===== */
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      padding: 12px 20px;
+      border-radius: 999px;
+      border: none;
+      outline: none;
+      cursor: pointer;
+      font-size: 1rem;
+      font-weight: 600;
+      color: var(--text-primary);
+      background-image: linear-gradient(90deg, var(--primary-glow), var(--secondary-glow));
+      box-shadow: 0 10px 35px rgba(0, 193, 255, 0.4);
+      transition: transform 0.18s ease, box-shadow 0.18s ease, filter 0.18s ease;
+      text-decoration: none;
+      margin-top: 22px;
+      width: 100%;
+      max-width: 360px;
+    }
+
+    .btn:hover {
+      transform: translateY(-1px) scale(1.02);
+      box-shadow: 0 16px 45px rgba(0, 193, 255, 0.55);
+      filter: brightness(1.05);
+    }
+
+    .btn:active {
+      transform: translateY(0px) scale(0.99);
+      box-shadow: 0 6px 20px rgba(0, 0, 0, 0.7);
+    }
+
+    .btn-secondary {
+      background-image: none;
+      background: var(--bg-soft);
+      border: 1px solid var(--primary-glow);
+      box-shadow: none;
+    }
+
+    .btn-secondary:hover {
+      background: #1e2844;
+      box-shadow: 0 10px 30px rgba(0, 193, 255, 0.35);
+    }
+
+    .btn-icon {
+      font-size: 1.2rem;
+    }
+
+    .center-row {
+      display: flex;
+      justify-content: center;
+    }
+
+    /* ===== QUIZ ===== */
+    #quiz-header {
+      margin-bottom: 18px;
+    }
+
+    #quiz-top-row {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 10px 18px;
+      margin-bottom: 10px;
+    }
+
+    #question-number {
+      font-size: 0.95rem;
+      font-weight: 500;
+      color: var(--primary-glow);
+      padding: 4px 10px;
+      border-radius: 999px;
+      background: rgba(0, 193, 255, 0.12);
+      border: 1px solid rgba(0, 193, 255, 0.45);
+    }
+
+    #question-tag {
+      font-size: 0.8rem;
+      color: var(--text-secondary);
+    }
+
+    #progress-bar-container {
+      width: 100%;
+      height: 8px;
+      background: rgba(10, 12, 30, 0.9);
+      border-radius: 999px;
+      overflow: hidden;
+      margin: 8px 0 10px;
+      border: 1px solid rgba(255, 255, 255, 0.06);
+    }
+
+    #progress-bar {
+      height: 100%;
+      width: 0%;
+      background: linear-gradient(90deg, var(--primary-glow), var(--secondary-glow));
+      transition: width 0.3s ease-out;
+    }
+
+    #question-text {
+      font-size: 1.2rem;
+      font-weight: 500;
+      line-height: 1.4;
+      margin-top: 8px;
+      min-height: 60px;
+    }
+
+    #options-container {
+      margin-top: 22px;
+      display: grid;
+      grid-template-columns: 1fr;
+      gap: 12px;
+    }
+
+    @media (min-width: 720px) {
+      #options-container {
+        gap: 14px;
+      }
+    }
+
+    .option-btn {
+      border-radius: 14px;
+      border: 1px solid rgba(255, 255, 255, 0.06);
+      background: linear-gradient(135deg, rgba(26, 32, 68, 0.96), rgba(18, 23, 54, 0.96));
+      padding: 12px 14px;
+      text-align: left;
+      font-size: 0.98rem;
+      color: var(--text-primary);
+      cursor: pointer;
+      display: flex;
+      gap: 10px;
+      align-items: flex-start;
+      position: relative;
+      overflow: hidden;
+      transition: transform 0.16s ease, box-shadow 0.16s ease, border-color 0.16s ease, background 0.16s ease;
+    }
+
+    .option-bullet {
+      width: 22px;
+      height: 22px;
+      border-radius: 999px;
+      border: 1px solid rgba(255, 255, 255, 0.25);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 0.8rem;
+      flex-shrink: 0;
+      margin-top: 2px;
+      background: rgba(7, 10, 28, 0.9);
+    }
+
+    .option-content {
+      flex: 1;
+    }
+
+    .option-main {
+      font-weight: 500;
+      margin-bottom: 3px;
+    }
+
+    .option-sub {
+      font-size: 0.85rem;
+      color: var(--text-secondary);
+    }
+
+    .option-btn:hover {
+      transform: translateY(-1px);
+      border-color: var(--primary-glow);
+      box-shadow: 0 12px 32px rgba(0, 193, 255, 0.45);
+      background: radial-gradient(circle at 0% 0%, rgba(0, 193, 255, 0.32), rgba(18, 23, 54, 0.96));
+    }
+
+    .option-btn:active {
+      transform: translateY(0px) scale(0.99);
+      box-shadow: 0 8px 24px rgba(0, 0, 0, 0.8);
+    }
+
+    /* ===== RESULTS ===== */
+    #results-screen header h1 {
+      font-size: 2.2rem;
+    }
+
+    #results-screen header p {
+      font-size: 0.95rem;
+      margin-top: 4px;
+    }
+
+    .result-layout {
+      display: grid;
+      grid-template-columns: 1.1fr;
+      gap: 26px;
+      margin-top: 22px;
+    }
+
+    @media (min-width: 900px) {
+      .result-layout {
+        grid-template-columns: minmax(0, 1.1fr) minmax(0, 1.15fr);
+        align-items: flex-start;
+      }
+    }
+
+    #results-bars {
+      background: var(--bg-panel);
+      border-radius: 18px;
+      padding: 16px 16px 18px;
+      border: 1px solid rgba(255, 255, 255, 0.08);
+    }
+
+    .results-bars-title {
+      font-weight: 600;
+      margin-bottom: 6px;
+      font-size: 1.02rem;
+    }
+
+    .results-bars-sub {
+      font-size: 0.8rem;
+      color: var(--text-secondary);
+      margin-bottom: 14px;
+    }
+
+    .result-bar-wrapper {
+      margin-bottom: 10px;
+    }
+
+    .result-bar-label-row {
+      display: flex;
+      justify-content: space-between;
+      align-items: baseline;
+      gap: 8px;
+      margin-bottom: 3px;
+    }
+
+    .result-bar-label {
+      font-size: 0.9rem;
+      font-weight: 500;
+    }
+
+    .result-bar-score {
+      font-size: 0.8rem;
+      color: var(--text-secondary);
+    }
+
+    .result-progress {
+      width: 100%;
+      height: 22px;
+      border-radius: 999px;
+      overflow: hidden;
+      background: rgba(12, 16, 40, 0.95);
+      border: 1px solid rgba(255, 255, 255, 0.06);
+    }
+
+    .result-progress-inner {
+      height: 100%;
+      width: 0%;
+      border-radius: inherit;
+      background: linear-gradient(90deg, var(--primary-glow), var(--secondary-glow));
+      transition: width 0.8s ease-out;
+      font-size: 0.78rem;
+      font-weight: 600;
+      line-height: 22px;
+      padding-right: 7px;
+      text-align: right;
+      color: #050814;
+      text-shadow: 0 0 4px rgba(0, 0, 0, 0.6);
+      white-space: nowrap;
+    }
+
+    .top-track .result-progress-inner {
+      background: linear-gradient(90deg, #ffeb3b, #ff9800);
+      color: #161209;
+    }
+
+    .top-track .result-bar-label {
+      color: var(--accent-gold);
+    }
+
+    .top-track .result-bar-score {
+      color: var(--accent-gold);
+    }
+
+    /* ===== TRACK CARDS ===== */
+    .track-cards {
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+    }
+
+    .track-card {
+      background: var(--bg-panel);
+      border-radius: 18px;
+      padding: 14px 16px 16px;
+      border: 1px solid rgba(255, 255, 255, 0.1);
+      position: relative;
+      overflow: hidden;
+    }
+
+    .track-card.primary {
+      border-color: var(--accent-gold);
+      box-shadow: 0 14px 40px rgba(255, 235, 59, 0.16);
+    }
+
+    .track-card-tag {
+      position: absolute;
+      top: 10px;
+      right: 12px;
+      font-size: 0.76rem;
+      padding: 3px 9px;
+      border-radius: 999px;
+      border: 1px solid rgba(255, 255, 255, 0.15);
+      background: rgba(5, 8, 26, 0.85);
+      color: var(--text-secondary);
+    }
+
+    .track-card.primary .track-card-tag {
+      border-color: var(--accent-gold);
+      color: var(--accent-gold);
+    }
+
+    .track-card-title {
+      font-size: 1.02rem;
+      font-weight: 600;
+      margin-bottom: 4px;
+    }
+
+    .track-card-subtitle {
+      font-size: 0.86rem;
+      color: var(--text-secondary);
+      margin-bottom: 8px;
+    }
+
+    .track-card-section-title {
+      font-size: 0.85rem;
+      font-weight: 600;
+      color: var(--primary-glow);
+      margin-top: 6px;
+      margin-bottom: 4px;
+    }
+
+    .track-card ul {
+      list-style: disc;
+      padding-left: 18px;
+      margin-bottom: 4px;
+    }
+
+    .track-card li {
+      font-size: 0.8rem;
+      color: var(--text-secondary);
+      margin-bottom: 2px;
+    }
+
+    .restart-row {
+      margin-top: 20px;
+      display: flex;
+      justify-content: center;
+    }
+
+    .footnote {
+      font-size: 0.8rem;
+      color: var(--text-secondary);
+      margin-top: 6px;
+      text-align: center;
+    }
+  </style>
+</head>
+
+<body>
+  <div class="container">
+    <!-- ===== START SCREEN ===== -->
+    <div id="start-screen" class="screen">
+      <header>
+        <div class="hero-icon">🧭</div>
+        <h1>Developer's Compass 2026</h1>
+        <h2>RMUTL – Software Engineering (B.Eng. 2566 Curriculum)</h2>
+        <p>
+          แบบประเมินนี้ออกแบบมาเพื่อให้นักศึกษาสายวิศวกรรมซอฟต์แวร์
+          ลอง “สำรวจตัวเอง” ว่าถนัด แนวคิด และแรงจูงใจใกล้กับสายงานไหน
+          ในอุตสาหกรรมซอฟต์แวร์ยุคใหม่
+        </p>
+        <p class="tagline-strong">
+          ไม่มีคำตอบถูกหรือผิด เลือกสิ่งที่ “เป็นตัวคุณจริงๆ” ให้มากที่สุด
+        </p>
+      </header>
+
+      <div class="role-grid">
+        <div class="role-card">
+          <div class="role-icon">🎨</div>
+          <div class="role-title">Frontend / UI-UX</div>
+          <div class="role-sub">โฟกัสหน้าจอ ประสบการณ์ผู้ใช้ ดีไซน์ + โค้ด</div>
+        </div>
+        <div class="role-card">
+          <div class="role-icon">🧩</div>
+          <div class="role-title">Backend / API</div>
+          <div class="role-sub">ออกแบบตรรกะ ระบบฐานข้อมูล และสถาปัตยกรรม</div>
+        </div>
+        <div class="role-card">
+          <div class="role-icon">🚀</div>
+          <div class="role-title">DevOps / Platform</div>
+          <div class="role-sub">โครงสร้างพื้นฐาน Cloud, CI/CD, Reliability</div>
+        </div>
+        <div class="role-card">
+          <div class="role-icon">🧠</div>
+          <div class="role-title">AI / Data</div>
+          <div class="role-sub">คิดเชิงข้อมูล ใช้สถิติและ Machine Learning</div>
+        </div>
+        <div class="role-card">
+          <div class="role-icon">🛡️</div>
+          <div class="role-title">Cybersecurity</div>
+          <div class="role-sub">คิดแบบผู้โจมตี เพื่อป้องกันระบบและข้อมูล</div>
+        </div>
+        <div class="role-card">
+          <div class="role-icon">🧪</div>
+          <div class="role-title">QA / Testing</div>
+          <div class="role-sub">ตามหาบั๊ก วางแผน Test ให้ระบบน่าเชื่อถือ</div>
+        </div>
+        <div class="role-card">
+          <div class="role-icon">📊</div>
+          <div class="role-title">System / IT Analyst</div>
+          <div class="role-sub">คุยกับธุรกิจ แปลงเป็น Requirement และ Solution</div>
+        </div>
+        <div class="role-card">
+          <div class="role-icon">🚀</div>
+          <div class="role-title">Software Startup</div>
+          <div class="role-sub">สายผู้ประกอบการ เทคโนโลยี + โมเดลธุรกิจ</div>
+        </div>
+      </div>
+
+      <div class="center-row">
+        <button id="start-btn" class="btn">
+          <span class="btn-icon">▶️</span>
+          <span>เริ่มทำแบบประเมิน (40 ข้อ)</span>
+        </button>
+      </div>
+      <p class="footnote">
+        ใช้เวลาประมาณ 10–15 นาที ผลลัพธ์ไม่ได้ “ล็อกอนาคต” แต่ช่วยให้เห็นแนวถนัดของตัวเองชัดขึ้น
+      </p>
+    </div>
+
+    <!-- ===== QUIZ SCREEN ===== -->
+    <div id="quiz-screen" class="screen hidden">
+      <div id="quiz-header">
+        <div id="quiz-top-row">
+          <div id="question-number">คำถาม 1 / 40</div>
+          <div id="question-tag">ตอบให้จบ แล้วระบบจะสรุปสายงาน + รายวิชาแนะนำให้อัตโนมัติ</div>
+        </div>
+        <div id="progress-bar-container">
+          <div id="progress-bar"></div>
+        </div>
+        <h2 id="question-text">...</h2>
+      </div>
+
+      <div id="options-container">
+        <!-- dynamically injected -->
+      </div>
+    </div>
+
+    <!-- ===== RESULTS SCREEN ===== -->
+    <div id="results-screen" class="screen hidden">
+      <header>
+        <div class="hero-icon">🧬</div>
+        <h1>CLASS UNLOCKED</h1>
+        <p>
+          นี่คือภาพรวม “สไตล์การทำงานในสายซอฟต์แวร์” ของคุณ
+          พร้อมคำแนะนำรายวิชาในหลักสูตร วศ.บ.วิศวกรรมซอฟต์แวร์ ที่ควรโฟกัสเป็นพิเศษ
+        </p>
+      </header>
+
+      <div class="result-layout">
+        <div id="results-bars">
+          <div class="results-bars-title">แผนที่พลังแต่ละสายงาน</div>
+          <div class="results-bars-sub">
+            แถบยิ่งยาวยิ่งแปลว่า “ความเข้ากัน” สูงกับสายงานนั้น ๆ (เมื่อเทียบกับคำตอบทั้งหมดของคุณ)
+          </div>
+          <!-- result bars injected here -->
+        </div>
+
+        <div class="track-cards">
+          <div id="primary-track-card" class="track-card primary">
+            <!-- main track info -->
+          </div>
+          <div id="secondary-track-card" class="track-card">
+            <!-- secondary track info -->
+          </div>
+        </div>
+      </div>
+
+      <div class="restart-row">
+        <button id="restart-btn" class="btn btn-secondary">
+          <span class="btn-icon">🔁</span>
+          <span>ทำแบบประเมินอีกครั้ง</span>
+        </button>
+      </div>
+      <p class="footnote">
+        หมายเหตุ: ผลลัพธ์นี้เป็นเพียงตัวช่วยสะท้อนความสนใจ/สไตล์การทำงาน ณ ตอนนี้
+        คุณยังสามารถทดลองสายอื่น ๆ ผ่านวิชาเลือกและสหกิจได้เสมอ
+      </p>
+    </div>
+  </div>
+
+  <!-- ===== JAVASCRIPT LOGIC ===== -->
+  <script>
+    // ===== 1. TRACK DEFINITIONS =====
+    const careerTracks = {
+      frontend: { key: "frontend", icon: "🎨", name: "Frontend / UI-UX Developer", score: 0 },
+      backend: { key: "backend", icon: "🧩", name: "Backend / API Developer", score: 0 },
+      platform: { key: "platform", icon: "🚀", name: "DevOps / Platform Engineer", score: 0 },
+      data_ai: { key: "data_ai", icon: "🧠", name: "AI / Data Engineer-Scientist", score: 0 },
+      security: { key: "security", icon: "🛡️", name: "Cybersecurity Engineer", score: 0 },
+      qa: { key: "qa", icon: "🧪", name: "Software QA / Test Engineer", score: 0 },
+      analyst: { key: "analyst", icon: "📊", name: "System / IT Analyst", score: 0 },
+      entrepreneur: { key: "entrepreneur", icon: "🚀", name: "Software Startup / Product", score: 0 }
+    };
+
+    // ===== 2. TRACK DETAILS + COURSE RECOMMENDATIONS =====
+    const trackDetails = {
+      frontend: {
+        title: "🎨 สาย Frontend / UI-UX Developer",
+        subtitle:
+          "โฟกัสประสบการณ์ผู้ใช้ (User Experience) และหน้าจอ (Interface) ให้ทั้งสวยและใช้งานง่าย – ใกล้เคียงบทบาท Developer / Software Engineer ที่เน้นฝั่งผู้ใช้",
+        description:
+          "คุณน่าจะเป็นคนที่สังเกตดีเทลเล็ก ๆ บนหน้าจอ ชอบคิดแทนผู้ใช้ว่าควรเห็นอะไร กดตรงไหน รู้สึกอย่างไร "+
+          "มักคิดจากภาพรวม -> หน้าจอ -> ฟีเจอร์ตามการใช้งานจริงมากกว่าจากโค้ดอย่างเดียว",
+        careers: [
+          "Frontend / Web / Mobile Developer",
+          "Product Engineer ที่ดูทั้ง UX + UI + ฟังก์ชันฝั่ง Client",
+          "บางคนต่อยอดไปเป็น UX Engineer / UI Engineer"
+        ],
+        courses: [
+          "ENGCC304 การเขียนโปรแกรมคอมพิวเตอร์ – พื้นฐานการเขียนโค้ดที่ทุกสายต้องแข็งแรง",
+          "ENGSE200 วิศวกรรมซอฟต์แวร์เบื้องต้น – เข้าใจกระบวนการพัฒนาซอฟต์แวร์ครบวงจร",
+          "รายวิชา “การกำหนดความต้องการและการออกแบบทางซอฟต์แวร์” – ใช้ออกแบบหน้าจอและประสบการณ์ผู้ใช้ให้ตรงโจทย์",
+          "รายวิชา “กระบวนการซอฟต์แวร์และการประกันคุณภาพ” – เรียนรู้การทำงานเป็นทีมและมาตรฐานคุณภาพ",
+          "รายวิชาโครงงานพัฒนาซอฟต์แวร์ 1–2 – เลือกทำโปรเจกต์ที่มี UX/UI ชัด ๆ เช่น Web / Mobile App",
+          "วิชาเลือกด้าน Web / Mobile / UX (ถ้ามีเปิดในปีนั้น) – เช่น Web Application, Mobile App Development, UX/UI Design"
+        ]
+      },
+      backend: {
+        title: "🧩 สาย Backend / API Developer",
+        subtitle:
+          "ออกแบบตรรกะ ระบบฐานข้อมูล และ API หลังบ้าน – เชื่อมทุกอย่างให้ระบบทำงานได้จริงและขยายต่อได้",
+        description:
+          "คุณชอบคิดเชิงโครงสร้างข้อมูล (Data), กฎธุรกิจ (Business Logic) และการออกแบบระบบให้อยู่ได้นาน "+
+          "ไม่ค่อยกลัวงานที่ต้องอ่านโค้ดยาว ๆ หรือดีบักปัญหาซับซ้อน ถือเป็นแกนหลักของบทบาท Software Engineer / Software Architect ในอนาคตได้ดี",
+        careers: [
+          "Backend Developer / API Developer",
+          "Full-stack Developer ที่ถนัดฝั่งหลังบ้านมากเป็นพิเศษ",
+          "Software Engineer / Software Architect ในระบบขนาดกลาง–ใหญ่"
+        ],
+        courses: [
+          "ENGSE100 / ENGSE101 / ENGSE102 – ความน่าจะเป็น, ดิสครีต, พีชคณิตเชิงเส้น: ฐานคณิตศาสตร์/ตรรกะสำหรับคิดเชิงระบบ",
+          "ฐานข้อมูลสำหรับวิศวกรรมซอฟต์แวร์ – การออกแบบ Schema, Query, และการจัดการข้อมูลจำนวนมาก",
+          "การวิเคราะห์ประสิทธิภาพของซอฟต์แวร์ – เข้าใจ Performance และการ Optimize ระบบ",
+          "การวิเคราะห์และแก้ไขปัญหาระบบซอฟต์แวร์ – ฝึก Debug และแก้ปัญหาระบบจริง",
+          "ปัญญาประดิษฐ์ / Machine Learning และ “ภาษาสคริปต์เพื่อการประมวลผลเชิงข้อมูล” – ถ้าสนใจต่อยอดไปสู่ AI / Data API",
+          "โครงงานพัฒนาซอฟต์แวร์ 1–2 – เลือกทำระบบที่มี Business Logic และฐานข้อมูลซับซ้อน"
+        ]
+      },
+      platform: {
+        title: "🚀 สาย DevOps / Platform / SRE",
+        subtitle:
+          "โฟกัสทำให้ระบบ “เสถียร, ปลอดภัย, ขยายได้” ในสเกลใหญ่ – เป็นเบื้องหลังของทุกบริการซอฟต์แวร์",
+        description:
+          "คุณน่าจะชอบคำว่า Infrastructure, Cloud, CI/CD, Monitoring, Scaling "+
+          "ไม่กลัวคำว่าเซิร์ฟเวอร์ล่ม แต่อาจรู้สึกว่าเป็น “ปัญหาน่าแก้” มากกว่า "+
+          "สายนี้ใกล้กับบทบาท Platform Engineer / Site Reliability Engineer / System Engineer ในบริษัทเทคโนโลยี",
+        careers: [
+          "DevOps / Platform Engineer",
+          "Site Reliability Engineer (SRE)",
+          "Infrastructure Engineer / Cloud Engineer"
+        ],
+        courses: [
+          "ENGSE202 ระบบปฏิบัติการและการจัดโครงแบบเครื่องแม่ข่าย – พื้นฐาน OS + Server ที่ต้องเข้าใจลึก",
+          "เครือข่ายคอมพิวเตอร์เพื่อวิศวกรรมซอฟต์แวร์ – รู้จัก Network, Protocol, การเชื่อมต่อระบบ",
+          "การวิเคราะห์ประสิทธิภาพของซอฟต์แวร์ – ใช้ในการ Tuning และ Capacity Planning",
+          "การวิเคราะห์และแก้ไขปัญหาระบบซอฟต์แวร์ – การคิดแบบ Incident / Root-cause วิเคราะห์",
+          "วิศวกรรมระบบฝังตัว – เข้าใจ Systems-Level Thinking และข้อจำกัดของ Hardware",
+          "รายวิชา Introduction to Cyber Security – ช่วยให้เห็นภาพรวมเรื่อง Security ของระบบที่ต้องดูแล",
+          "โครงงานพัฒนาซอฟต์แวร์ – เลือกโปรเจกต์ที่มีการ Deploy จริง และลองใช้ CI/CD, Container, Cloud"
+        ]
+      },
+      data_ai: {
+        title: "🧠 สาย AI / Data (Engineer-Scientist)",
+        subtitle:
+          "ใช้ข้อมูล สถิติ และ Machine Learning เพื่อสร้าง “ความฉลาด” ให้กับระบบซอฟต์แวร์",
+        description:
+          "คุณมักสนใจตัวเลข กราฟ และ Pattern ในข้อมูล คิดคำถามประมาณว่า “เราจะใช้ข้อมูลนี้ทำนายอะไรได้บ้าง?” "+
+          "สายนี้สามารถโตไปเป็น Data Engineer, Data Scientist หรือ Machine Learning Engineer ได้ในอนาคต",
+        careers: [
+          "Data Analyst / BI Developer",
+          "Data Engineer / Machine Learning Engineer",
+          "AI Engineer / AI-augmented Software Engineer"
+        ],
+        courses: [
+          "ENGSE100 ความน่าจะเป็นและสถิติในงานวิศวกรรม – ฐานสถิติที่จำเป็นมากสำหรับงาน Data/AI",
+          "ENGSE101 คณิตศาสตร์ดิสครีต และ ENGSE102 พีชคณิตเชิงเส้น – พื้นฐานสมการ, เมทริกซ์, Vector, Graph ฯลฯ",
+          "ฐานข้อมูลสำหรับวิศวกรรมซอฟต์แวร์ – การออกแบบ/จัดเก็บข้อมูลให้เหมาะกับการวิเคราะห์",
+          "ปัญญาประดิษฐ์ / Machine Learning – เนื้อหาด้าน supervised / unsupervised / deep learning",
+          "ภาษาสคริปต์เพื่อการประมวลผลเชิงข้อมูล – เช่น Python สำหรับ Data Pipeline, Data Cleaning",
+          "โครงงานพัฒนาซอฟต์แวร์ – เลือกทำโปรเจกต์ที่มี Model, การวิเคราะห์ข้อมูล หรือ Dashboard จริง"
+        ]
+      },
+      security: {
+        title: "🛡️ สาย Cybersecurity Engineer",
+        subtitle:
+          "คิดแบบผู้โจมตี เพื่อป้องกันระบบจริง – ตั้งแต่ระดับโค้ด จนถึงระดับองค์กรและ Cloud",
+        description:
+          "คุณสนใจคำว่า “โจมตี, ช่องโหว่, การป้องกัน, Policy, Compliance” "+
+          "มักอยากรู้ว่าอะไรจะเกิดขึ้นถ้าใส่ค่าประหลาด ๆ ลงไปในฟอร์มหรือระบบ "+
+          "สายนี้สำคัญมากในองค์กรดิจิทัล และมักเติบโตจากประสบการณ์ด้าน System / Network / Software มาก่อน",
+        careers: [
+          "Cybersecurity Engineer / Cloud Security Engineer",
+          "Penetration Tester / Red Team",
+          "Security Analyst / GRC (Governance, Risk, Compliance)"
+        ],
+        courses: [
+          "รายวิชา Introduction to Cyber Security – ฐานเนื้อหาด้านหลักการความมั่นคงปลอดภัย",
+          "ENGSE201 กฎหมายและจริยธรรมด้านเทคโนโลยีสารสนเทศ – เข้าใจข้อกฎหมาย/จริยธรรมของงานสายนี้",
+          "จริยธรรมและจรรยาบรรณทางวิชาชีพวิศวกรซอฟต์แวร์ – มุมมองจริยธรรมของวิศวกรซอฟต์แวร์",
+          "เครือข่ายคอมพิวเตอร์เพื่อวิศวกรรมซอฟต์แวร์ – จำเป็นมากสำหรับ Network Security",
+          "การตรวจสอบความสมเหตุสมผลและการทวนสอบซอฟต์แวร์ + กระบวนการซอฟต์แวร์และการประกันคุณภาพ – ใช้สร้างระบบที่ Secure ตั้งแต่ต้นแบบ",
+          "โครงงานพัฒนาซอฟต์แวร์ – เลือกโปรเจกต์ที่มี Requirement ด้าน Security ชัดเจน เช่น ระบบ Login, Payment, ระบบในองค์กร"
+        ]
+      },
+      qa: {
+        title: "🧪 สาย Software QA / Test Engineer",
+        subtitle:
+          "มองโลกในมุม “จะทำให้มันพังอย่างไรได้บ้าง?” เพื่อให้ระบบที่ปล่อยออกไป “มั่นใจได้จริง”",
+        description:
+          "คุณน่าจะเป็นคนละเอียด รอบคอบ ชอบตามหาขอบเคส (edge case) "+
+          "สายนี้ไม่ได้มีหน้าที่แค่ “หาบั๊ก” แต่รวมถึงการออกแบบ Test Strategy, Test Automation และการทำงานร่วมกับทีมพัฒนาเพื่อยกระดับคุณภาพทั้งทีม",
+        careers: [
+          "Software QA Engineer / Test Engineer",
+          "Automation Test Engineer",
+          "Quality-focused Software Engineer"
+        ],
+        courses: [
+          "ENGSE200 วิศวกรรมซอฟต์แวร์เบื้องต้น – รู้จักวงจรชีวิตซอฟต์แวร์และบทบาท QA",
+          "การตรวจสอบความสมเหตุสมผลและการทวนสอบซอฟต์แวร์ – แกนหลักของงาน Testing",
+          "กระบวนการซอฟต์แวร์และการประกันคุณภาพ – เข้าใจมาตรฐานคุณภาพและการวัดคุณภาพ",
+          "การวิเคราะห์และแก้ไขปัญหาระบบซอฟต์แวร์ – คิดเชิง Test + Debug + Root Cause",
+          "โครงงานพัฒนาซอฟต์แวร์ – รับบท QA Lead ของทีม ลองวาง Test Plan / Test Case / Automation",
+          "วิชาเลือกด้าน Test Automation / DevOps (ถ้ามี) – เพื่อเชื่อมต่อกับ CI/CD Pipeline"
+        ]
+      },
+      analyst: {
+        title: "📊 สาย System / IT Analyst",
+        subtitle:
+          "เชื่อมโลกของ “Business” กับ “Technology” – ฟังโจทย์ธุรกิจแล้วแปลงเป็น Requirement และ Solution",
+        description:
+          "คุณมักสนุกกับการคุยกับคน วาดภาพระบบ, Flow, Diagram และอธิบายให้หลายฝ่ายเข้าใจตรงกัน "+
+          "สายนี้เหมาะกับคนที่คิดเป็นภาพรวม (big picture) ชอบวางแผน มากกว่าลุยลงไปเขียนโค้ดเพียงอย่างเดียว",
+        careers: [
+          "IT Analyst ในงานอุตสาหกรรม",
+          "System Analyst and Designer",
+          "Product Owner / Business Analyst (เมื่อผสมกับสายผู้ประกอบการ)"
+        ],
+        courses: [
+          "ENGSE200 วิศวกรรมซอฟต์แวร์เบื้องต้น – รู้จักบทบาทของ System / IT Analyst ในทีม",
+          "การกำหนดความต้องการและการออกแบบทางซอฟต์แวร์ – แกนหลักของ Requirement Engineering",
+          "ฐานข้อมูลสำหรับวิศวกรรมซอฟต์แวร์ – เข้าใจโครงสร้างข้อมูลเพื่อนำไปออกแบบระบบที่ใช้งานได้จริง",
+          "วิชาในหมวดศึกษาทั่วไปด้านธุรกิจ / การจัดการ – เสริมมุมมองด้านธุรกิจและการวิเคราะห์องค์กร",
+          "รายวิชา Software Startup Business – เรียนรู้การคิด Product / Market / Business Model",
+          "โครงงานพัฒนาซอฟต์แวร์ – รับบท System Analyst / Product Owner ของทีม คุยกับ “ลูกค้า” จำลองและออกแบบเอกสาร"
+        ]
+      },
+      entrepreneur: {
+        title: "🚀 สาย Software Startup / Product Builder",
+        subtitle:
+          "ผสมทักษะวิศวกรรมซอฟต์แวร์ + ธุรกิจ + การสื่อสาร – สร้างผลิตภัณฑ์หรือบริษัทของตัวเอง",
+        description:
+          "คุณน่าจะสนใจทั้งด้านเทคนิคและโมเดลธุรกิจ มองหาโอกาสใหม่ ๆ "+
+          "คิดคำถามประมาณว่า “ทำอะไรที่คนยอมจ่าย/ยอมใช้?” สายนี้ตรงกับบทบาท Software Entrepreneurship และเหมาะกับการใช้โอกาสสหกิจ/บริษัทจำลองของหลักสูตรอย่างเต็มที่",
+        careers: [
+          "ผู้ประกอบการด้านซอฟต์แวร์ (Software Entrepreneurship)",
+          "Technical Founder / Co-founder",
+          "Product Manager / Tech Lead ที่เข้าใจทั้งเทคนิคและธุรกิจ"
+        ],
+        courses: [
+          "ENGSE200 วิศวกรรมซอฟต์แวร์เบื้องต้น – รากฐานการสร้างซอฟต์แวร์ที่ขายได้จริง",
+          "รายวิชา Software Startup Business – ศึกษาการเริ่มต้นธุรกิจซอฟต์แวร์ โมเดลธุรกิจ และกรณีศึกษาจริง",
+          "รายวิชากลุ่มผู้ประกอบการ/นวัตกรรม (Entrepreneurship) ที่หลักสูตรระบุในหมวดวิชาเลือก",
+          "โครงงานพัฒนาซอฟต์แวร์ 1–2 – ใช้เป็นสนามทดลองสร้าง MVP / Prototype ที่ต่อยอดได้จริง",
+          "รายวิชาที่เกี่ยวข้องกับ Big Data / AI / Cloud – เพื่อสร้างผลิตภัณฑ์ที่ทันสมัยและแข่งขันได้",
+          "การฝึกงาน/สหกิจในบริษัทซอฟต์แวร์หรือ Startup – เพื่อเข้าใจโลกจริงของธุรกิจซอฟต์แวร์"
+        ]
+      }
+    };
+
+    // ===== 3. QUESTION SET (40 QUESTIONS) =====
+    const questions = [
+      {
+        text: "เวลาใช้แอปหรือเว็บแล้วรู้สึกหงุดหงิดที่สุดเพราะอะไร?",
+        options: [
+          {
+            text: "หน้าตาไม่สวย ปุ่มวางแปลก ฟอนต์อ่านยาก ใช้แล้วรู้สึก “ไม่ลื่น”",
+            sub: "ใส่ใจเรื่องประสบการณ์ผู้ใช้ (UX/UI)",
+            weights: { frontend: 3, analyst: 1 }
+          },
+          {
+            text: "กดแล้วหมุน ๆ นาน โหลดช้า หรือเด้ง Error 500 บ่อยมาก",
+            sub: "สนใจความเสถียร และประสิทธิภาพของระบบหลังบ้าน",
+            weights: { backend: 3, platform: 2 }
+          }
+        ]
+      },
+      {
+        text: "ถ้าเริ่มทำโปรเจกต์ใหม่ คุณอยากเริ่มจากอะไรที่สุด?",
+        options: [
+          {
+            text: "วาด Wireframe / Prototype หน้าจอ คุยกับเพื่อนว่าผู้ใช้จะกดอะไรตรงไหน",
+            sub: "เริ่มจากภาพประสบการณ์ผู้ใช้ก่อน",
+            weights: { frontend: 3, analyst: 2 }
+          },
+          {
+            text: "ออกแบบ Database, API และโครงสร้างข้อมูลให้ชัด ๆ ก่อนลงมือโค้ด",
+            sub: "คิดจากโครงสร้างข้อมูลและตรรกะระบบ",
+            weights: { backend: 3, data_ai: 1 }
+          },
+          {
+            text: "วาง Diagram ระบบ, การ Deploy, CI/CD, Monitoring ให้ทีมใช้งานได้ยาว ๆ",
+            sub: "มองระบบภาพใหญ่ เน้นโครงสร้างพื้นฐาน",
+            weights: { platform: 3, security: 1 }
+          },
+          {
+            text: "คุยกับ Stakeholder ว่าโปรเจกต์นี้แก้ปัญหาอะไร ทำเงินอย่างไร ใครคือกลุ่มเป้าหมาย",
+            sub: "โฟกัสภาพธุรกิจและคุณค่าที่จะส่งมอบ",
+            weights: { analyst: 2, entrepreneur: 3 }
+          }
+        ]
+      },
+      {
+        text: "เวลาว่างคุณมักดูคอนเทนต์แบบไหนมากที่สุด?",
+        options: [
+          {
+            text: "คลิปสอนทำเว็บ, React, Tailwind, Design, UX/UI",
+            sub: "สนใจฝั่งหน้าบ้านและประสบการณ์ผู้ใช้",
+            weights: { frontend: 3, backend: 1 }
+          },
+          {
+            text: "เรื่อง Cloud, Docker, Kubernetes, CI/CD, การ Scale ระบบ",
+            sub: "โฟกัสโครงสร้างระบบและการ Deploy",
+            weights: { platform: 3, backend: 1 }
+          },
+          {
+            text: "AI, Machine Learning, Data, Visualization",
+            sub: "สนใจเอาข้อมูลมาใช้งานจริง",
+            weights: { data_ai: 3 }
+          },
+          {
+            text: "Startup, Business Model, Product Story, กรณีศึกษาบริษัทดัง ๆ",
+            sub: "มองภาพธุรกิจและ Product",
+            weights: { entrepreneur: 3, analyst: 1 }
+          }
+        ]
+      },
+      {
+        text: "โจทย์ไหน “ดูสนุกกว่า” ในสายตาคุณ?",
+        options: [
+          {
+            text: "ทำหน้า Dashboard ให้ผู้บริหารใช้ง่าย ๆ เห็นตัวเลขสำคัญชัดเจน",
+            sub: "เน้นการนำเสนอข้อมูลให้คนใช้เข้าใจ",
+            weights: { frontend: 3, analyst: 2, data_ai: 1 }
+          },
+          {
+            text: "ทำให้ Query ข้อมูลล้าน Record ตอบกลับในไม่กี่วินาที",
+            sub: "โฟกัสประสิทธิภาพของระบบ",
+            weights: { backend: 3, platform: 1, data_ai: 1 }
+          },
+          {
+            text: "พยายามเจาะระบบตัวเองให้ได้ ดูว่ามีช่องโหว่ตรงไหนบ้าง",
+            sub: "คิดแบบผู้โจมตีเพื่อป้องกัน",
+            weights: { security: 3, qa: 1 }
+          },
+          {
+            text: "ออกแบบ Test Case และ Scenario แปลก ๆ ให้ครอบคลุมทุกความเป็นไปได้",
+            sub: "สนุกกับการหาขอบเคสของระบบ",
+            weights: { qa: 3 }
+          }
+        ]
+      },
+      {
+        text: "เมื่อเห็น Requirement ยาว ๆ หลายหน้า คุณมักทำอะไรเป็นอย่างแรก?",
+        options: [
+          {
+            text: "ไฮไลต์ส่วนที่เกี่ยวกับผู้ใช้ ทำ User Story / Journey ให้เห็นภาพการใช้งาน",
+            sub: "เชื่อม Requirement เข้ากับประสบการณ์ผู้ใช้",
+            weights: { analyst: 3, frontend: 2 }
+          },
+          {
+            text: "แยกออกมาเป็น Entity / Table / Service แล้วร่างโครงสร้างระบบ",
+            sub: "แปลง Requirement เป็นสถาปัตยกรรมระบบ",
+            weights: { backend: 3, platform: 1 }
+          },
+          {
+            text: "มองหาจุดเสี่ยงด้าน Security และส่วนที่ต้อง Testing หนัก ๆ เป็นพิเศษ",
+            sub: "โฟกัสความเสี่ยงและคุณภาพระบบ",
+            weights: { security: 2, qa: 2 }
+          }
+        ]
+      },
+      {
+        text: "อะไรอธิบายสไตล์การคิดของคุณได้ใกล้ที่สุด?",
+        options: [
+          {
+            text: "คิดเป็นภาพ และ Flow ของผู้ใช้ ว่าจะรู้สึกยังไงที่แต่ละจุด",
+            sub: "User-centric / Visual thinking",
+            weights: { frontend: 3, analyst: 1 }
+          },
+          {
+            text: "คิดเป็น Step-by-step Logic, ถ้า A แล้ว B, ถ้าไม่ใช่ A ให้ไป C",
+            sub: "Logic-centric / Algorithmic thinking",
+            weights: { backend: 3, data_ai: 1 }
+          },
+          {
+            text: "คิดเป็นระบบใหญ่ ๆ หลายส่วนเชื่อมกัน ต้องมี Monitoring, Backup, Recovery",
+            sub: "System-centric / Reliability thinking",
+            weights: { platform: 3, security: 1 }
+          },
+          {
+            text: "คิดเป็น Business Case, Value, KPI และความคุ้มค่าของการลงทุน",
+            sub: "Value-centric / Business thinking",
+            weights: { entrepreneur: 3, analyst: 1 }
+          }
+        ]
+      },
+      {
+        text: "ถ้าต้องทำงานซ้ำ ๆ งานเดิมเป็นครั้งที่ 3 คุณมักจะ...",
+        options: [
+          {
+            text: "ทนทำต่อไป เพราะรู้สึกว่าก็ไม่ยากอะไร แค่ใช้เวลา",
+            sub: "โฟกัสส่งงานให้เสร็จตามเป้า",
+            weights: { qa: 1, frontend: 1 }
+          },
+          {
+            text: "เริ่มคิดแล้วว่าเขียน Script / Tool อะไรให้มันอัตโนมัติได้บ้าง",
+            sub: "คิดแบบ Automation / DevOps Mindset",
+            weights: { platform: 3, backend: 2, data_ai: 1 }
+          },
+          {
+            text: "มองว่านี่คือโอกาสดีที่จะ “จัดระบบใหม่” ให้คนอื่นใช้ตาม",
+            sub: "คิดเชิง Process และ Standard",
+            weights: { analyst: 2, qa: 2 }
+          }
+        ]
+      },
+      {
+        text: "คำว่า “ข้อมูล (Data)” ทำให้คุณนึกถึงอะไรเป็นอย่างแรก?",
+        options: [
+          {
+            text: "ตาราง, ฟิลด์, Index, Query – โครงสร้างฐานข้อมูล",
+            sub: "คิดถึงการจัดเก็บและเรียกใช้ข้อมูล",
+            weights: { backend: 3, data_ai: 1 }
+          },
+          {
+            text: "กราฟ, Trend, การทำนายอนาคต, Model",
+            sub: "คิดถึงการวิเคราะห์และ Machine Learning",
+            weights: { data_ai: 3 }
+          },
+          {
+            text: "ความเสี่ยง, การเข้ารหัส, การปกป้องข้อมูลลูกค้า",
+            sub: "คิดถึง Data Security / Privacy",
+            weights: { security: 3 }
+          }
+        ]
+      },
+      {
+        text: "เวลาเห็นหน้า Log-in ของเว็บไซต์ดัง ๆ คุณแอบคิดอะไรในใจ?",
+        options: [
+          {
+            text: "ฟอนต์ดีไซน์ดี ปุ่มสวย มีความ Balance สบายตา",
+            sub: "โฟกัสเรื่องหน้าตาและความรู้สึกผู้ใช้",
+            weights: { frontend: 3 }
+          },
+          {
+            text: "อยากรู้ว่าข้างหลังใช้ Auth แบบไหน จัดการ Session หรือ Token ยังไง",
+            sub: "อยากรู้โครงสร้างระบบหลังบ้าน",
+            weights: { backend: 3, platform: 1 }
+          },
+          {
+            text: "ลองคิดทันทีว่าถ้าใส่ค่าประหลาด ๆ หรือยิง Request แปลก ๆ จะเกิดอะไรขึ้น",
+            sub: "มองในมุม Security / PenTest",
+            weights: { security: 3, qa: 1 }
+          }
+        ]
+      },
+      {
+        text: "ถ้าเพื่อนส่งโปรแกรมมาให้ลองเล่น คุณจะ...",
+        options: [
+          {
+            text: "ลองเล่นตาม Feature ที่เขาโฆษณา ว่าสามารถทำอะไรได้บ้าง",
+            sub: "มองจากมุมผู้ใช้เป็นหลัก",
+            weights: { frontend: 2, analyst: 1 }
+          },
+          {
+            text: "เปิดดูโค้ด (ถ้าได้) หรือพยายามเข้าใจ Logic ว่าทำงานยังไง",
+            sub: "สนใจโครงสร้างและตรรกะภายใน",
+            weights: { backend: 2, data_ai: 1 }
+          },
+          {
+            text: "พยายามหาวิธีทำให้มันพัง ใส่ข้อมูลมั่ว ๆ หรือกดหลาย ๆ ครั้ง",
+            sub: "โฟกัสการทดสอบและหาบั๊ก",
+            weights: { qa: 3, security: 1 }
+          }
+        ]
+      },
+      {
+        text: "คำว่า “เซิร์ฟเวอร์ล่ม” ให้ความรู้สึกกับคุณอย่างไร?",
+        options: [
+          {
+            text: "ฟังดูน่ากลัว หวังว่าจะไม่ใช่โค้ดเราที่ทำให้ล่ม",
+            sub: "โฟกัสให้ Feature ทำงานถูกต้องมากกว่าระบบใหญ่",
+            weights: { frontend: 2, backend: 1 }
+          },
+          {
+            text: "ฟังดูเป็น Challenge น่าสนุก อยากรู้ว่าทำไมล่ม และจะป้องกันยังไง",
+            sub: "คิดแบบ SRE / Platform",
+            weights: { platform: 3, security: 1 }
+          }
+        ]
+      },
+      {
+        text: "ระหว่าง “เพิ่มฟีเจอร์ใหม่” กับ “แก้บั๊ก/ปิดช่องโหว่สำคัญ” ถ้าเวลามีจำกัด คุณจะเลือกทำอะไรก่อน?",
+        options: [
+          {
+            text: "เพิ่มฟีเจอร์ใหม่ที่ Impact ต่อผู้ใช้ชัดเจนก่อน แล้วค่อยกลับมาแก้ทีหลัง",
+            sub: "โฟกัส Value ที่ผู้ใช้สัมผัสได้ทันที",
+            weights: { frontend: 2, backend: 2, entrepreneur: 1 }
+          },
+          {
+            text: "ปิดช่องโหว่/บั๊กที่เสี่ยงก่อน แม้ผู้ใช้อาจไม่รู้สึกเปลี่ยนแปลงมาก",
+            sub: "ให้ความสำคัญกับความเสถียรและความปลอดภัย",
+            weights: { security: 3, platform: 2, qa: 1 }
+          }
+        ]
+      },
+      {
+        text: "งานแบบไหนที่ทำให้คุณ “ลืมเวลา” ได้ง่ายที่สุด?",
+        options: [
+          {
+            text: "นั่งปรับ UI, สี, Layout, Animation ของหน้าเว็บ/แอปให้สวยและลื่น",
+            sub: "เพลินกับการดีไซน์และ Frontend",
+            weights: { frontend: 3 }
+          },
+          {
+            text: "นั่งเขียนโค้ดแก้ Performance, Refactor Code, ทำให้โค้ดอ่านง่ายขึ้น",
+            sub: "โฟกัสคุณภาพของโค้ดและประสิทธิภาพ",
+            weights: { backend: 3, qa: 1 }
+          },
+          {
+            text: "นั่งเล่นกับ Dataset, ทดลอง Model, Plot กราฟหาความสัมพันธ์",
+            sub: "เพลินกับข้อมูลและ AI/ML",
+            weights: { data_ai: 3 }
+          },
+          {
+            text: "คิดไอเดีย Product ใหม่ วาด Business Model Canvas, Pitch Deck",
+            sub: "อินกับโลก Startup / Product",
+            weights: { entrepreneur: 3, analyst: 1 }
+          }
+        ]
+      },
+      {
+        text: "คุณรู้สึกสนุกเวลาได้...",
+        options: [
+          {
+            text: "เล่าไอเดียระบบ ให้เพื่อน/ลูกค้าฟังแล้วเขาเข้าใจ เห็นภาพตาม",
+            sub: "ชอบสื่อสารแนวคิดทางเทคโนโลยี",
+            weights: { analyst: 3, entrepreneur: 1 }
+          },
+          {
+            text: "ทำให้ระบบทำงานได้เร็วขึ้น เสถียรขึ้น รองรับผู้ใช้มากขึ้น",
+            sub: "ชอบ Optimize และ Scale ระบบ",
+            weights: { platform: 3, backend: 2 }
+          },
+          {
+            text: "หาช่องโหว่หรือกรณีพิเศษที่ทีมอื่นมองข้าม",
+            sub: "ชอบมองหาจุดอ่อนของระบบ",
+            weights: { qa: 3, security: 1 }
+          }
+        ]
+      },
+      {
+        text: "เมื่อเห็นตัวเลขเยอะ ๆ (เช่น Log, Metric, Dashboard) คุณมัก...",
+        options: [
+          {
+            text: "รู้สึกหนักหัว เลือกดูแค่ภาพรวมที่จำเป็นพอ",
+            sub: "เน้นความรู้สึกและบริบทมากกว่าตัวเลขเต็ม ๆ",
+            weights: { frontend: 1, analyst: 1 }
+          },
+          {
+            text: "อยากขุดต่อว่าแต่ละเส้นคืออะไร ตีความ Trend และความสัมพันธ์",
+            sub: "สนใจการวิเคราะห์เชิงลึก",
+            weights: { data_ai: 3, platform: 1 }
+          },
+          {
+            text: "ใช้ตัวเลขเพื่อ Verify ว่าระบบทำงานปกติหรือมีปัญหาที่ต้องแก้",
+            sub: "ใช้ Metric เพื่อคุณภาพและความเสถียร",
+            weights: { qa: 2, platform: 2 }
+          }
+        ]
+      },
+      {
+        text: "ระหว่าง “ดีไซน์ใหม่ให้สวยขึ้น” กับ “Refactor โค้ดให้สะอาดขึ้น” คุณเอนเอียงไปทางไหนมากกว่า?",
+        options: [
+          {
+            text: "อยากปรับดีไซน์ให้ทันสมัย ดูน่าใช้ขึ้นก่อน",
+            sub: "ให้ความสำคัญด้าน UI/UX สูง",
+            weights: { frontend: 3 }
+          },
+          {
+            text: "อยากจัดโค้ดใหม่ให้เป็นระเบียบ อ่านง่าย Test ได้ง่ายก่อน",
+            sub: "โฟกัสคุณภาพโค้ดและโครงสร้างภายใน",
+            weights: { backend: 3, qa: 1 }
+          }
+        ]
+      },
+      {
+        text: "ตอนทำงานกลุ่มสายซอฟต์แวร์ คุณมักรับบทอะไรโดยธรรมชาติ?",
+        options: [
+          {
+            text: "คนทำหน้าจอ ให้โปรเจกต์มีอะไรให้ “จับต้องได้” ไวที่สุด",
+            sub: "หน้าบ้านต้องออกมาสวยก่อน",
+            weights: { frontend: 3 }
+          },
+          {
+            text: "คนทำโค้ดหลังบ้าน ฐานข้อมูล Logic ต่าง ๆ",
+            sub: "ชอบจัดการเรื่องหลังบ้าน",
+            weights: { backend: 3 }
+          },
+          {
+            text: "คนวางแผน/แบ่งงาน คุยกับลูกค้า/อาจารย์ เก็บ Requirement",
+            sub: "ชอบคุมภาพรวมและสื่อสาร",
+            weights: { analyst: 3, entrepreneur: 1 }
+          },
+          {
+            text: "คน Test, Review, หาบั๊ก และดูว่าอะไรเสี่ยงพัง",
+            sub: "สาย QA / คุณภาพ",
+            weights: { qa: 3, security: 1 }
+          }
+        ]
+      },
+      {
+        text: "คำว่า “Cloud” ทำให้คุณนึกถึงอะไร?",
+        options: [
+          {
+            text: "แอปที่เราใช้อยู่ทุกวัน เช่น LINE, YouTube, Netflix ฯลฯ",
+            sub: "นึกถึง Product ที่ใช้",
+            weights: { frontend: 1, analyst: 1 }
+          },
+          {
+            text: "VM, Storage, Load Balancer, Container ที่ต้องจัดการ",
+            sub: "คิดถึงโครงสร้างพื้นฐาน",
+            weights: { platform: 3, backend: 1 }
+          },
+          {
+            text: "Data Lake, BigQuery, Model ที่รันบน Cloud",
+            sub: "คิดถึง Data/AI บน Cloud",
+            weights: { data_ai: 3 }
+          },
+          {
+            text: "เรื่อง Security, Access Control, Compliance บน Cloud",
+            sub: "คิดถึง Cloud Security",
+            weights: { security: 3 }
+          }
+        ]
+      },
+      {
+        text: "งานแบบไหนที่คุณคิดว่า “ยอมอดนอนก็ได้ถ้าได้ทำ”?",
+        options: [
+          {
+            text: "ปั่น Prototype / Demo ให้ลูกค้าว้าวทันเดดไลน์",
+            sub: "สาย Product / Front-facing",
+            weights: { frontend: 2, entrepreneur: 2 }
+          },
+          {
+            text: "ไล่ Debug ปัญหาใหญ่ในระบบ Production ให้เจอ",
+            sub: "สาย Problem-solving / Backend-Platform",
+            weights: { backend: 2, platform: 2 }
+          },
+          {
+            text: "ปั้น Model หรือ Dashboard ที่ทำให้ทีมตัดสินใจได้ดีขึ้น",
+            sub: "สาย Data / Insight",
+            weights: { data_ai: 3 }
+          },
+          {
+            text: "เตรียม Pitch หรือ Business Plan ไปแข่ง/นำเสนอ",
+            sub: "สายผู้ประกอบการ / Product Story",
+            weights: { entrepreneur: 3 }
+          }
+        ]
+      },
+      {
+        text: "คุณรู้สึกอย่างไรกับการ “เขียนเอกสาร” (Document, Spec, Test Case ฯลฯ)?",
+        options: [
+          {
+            text: "ไม่ค่อยชอบ รู้สึกเขียนแล้วเสียเวลา อยากลงมือโค้ดมากกว่า",
+            sub: "เน้นการลงมือทำมากกว่าบันทึก",
+            weights: { backend: 2, frontend: 1 }
+          },
+          {
+            text: "ยอมเขียน เพราะรู้ว่าช่วยให้ทีมโตและลดความสับสนระยะยาว",
+            sub: "คิดเชิงระบบและการทำงานเป็นทีม",
+            weights: { analyst: 2, qa: 2 }
+          },
+          {
+            text: "มองว่าเป็นส่วนสำคัญของคุณภาพและความปลอดภัยของระบบ",
+            sub: "โฟกัสด้านมาตรฐาน / Compliance",
+            weights: { security: 2, qa: 2 }
+          }
+        ]
+      },
+      {
+        text: "ถ้าให้เลือกโปรเจกต์ปี 4 (โครงงานพัฒนาซอฟต์แวร์) คุณอยากทำแบบไหน?",
+        options: [
+          {
+            text: "Web / Mobile App ที่ UI เท่มาก ใช้ง่าย ได้ลองของใหม่ ๆ เช่น React, Flutter",
+            sub: "โชว์ฝีมือด้าน Frontend / Product Experience",
+            weights: { frontend: 3, entrepreneur: 1 }
+          },
+          {
+            text: "ระบบหลังบ้านขนาดกลาง–ใหญ่ เชื่อมหลายระบบ มี Business Logic แน่น ๆ",
+            sub: "โชว์สกิล Backend / System Design",
+            weights: { backend: 3 }
+          },
+          {
+            text: "ระบบที่ต้องใช้ Cloud, Microservices, CI/CD, Monitoring จริง ๆ",
+            sub: "โชว์ความเป็น DevOps / Platform",
+            weights: { platform: 3, backend: 1 }
+          },
+          {
+            text: "โปรเจกต์ด้าน AI / Data เช่น Recommendation, Prediction, NLP ฯลฯ",
+            sub: "โชว์ความสามารถด้าน Data/AI",
+            weights: { data_ai: 3 }
+          },
+          {
+            text: "ระบบที่ต้องเน้น Security สูง เช่น ระบบการเงิน, ระบบภายในองค์กร",
+            sub: "โชว์ความเข้าใจ Security / Compliance",
+            weights: { security: 3 }
+          }
+        ]
+      },
+      {
+        text: "วิชาไหน “รู้สึกเข้าทาง” หรือคิดว่าสำคัญกับคุณเป็นพิเศษ?",
+        options: [
+          {
+            text: "พวกดีไซน์, จิตวิทยาผู้ใช้, การสื่อสารกับคน",
+            sub: "สาย UX/UI + Analyst + Product",
+            weights: { frontend: 2, analyst: 2, entrepreneur: 1 }
+          },
+          {
+            text: "คณิตศาสตร์, ตรรกศาสตร์, อัลกอริทึม",
+            sub: "สาย Backend + Data/AI",
+            weights: { backend: 2, data_ai: 2 }
+          },
+          {
+            text: "ระบบปฏิบัติการ, เครือข่าย, โครงสร้างเครื่องแม่ข่าย",
+            sub: "สาย Platform / Infrastructure",
+            weights: { platform: 3 }
+          },
+          {
+            text: "กฎหมาย, ความมั่นคงปลอดภัย, มาตรฐาน",
+            sub: "สาย Security / QA / Governance",
+            weights: { security: 2, qa: 2 }
+          }
+        ]
+      },
+      {
+        text: "คุณรู้สึกอย่างไรกับการ “อยู่เวร On-call ตอนดึก” ถ้าระบบล่ม?",
+        options: [
+          {
+            text: "ไม่ค่อยอยาก ถ้าให้เลือกอยากอยู่ฝั่งที่รับผิดชอบ Feature มากกว่า",
+            sub: "เน้นพัฒนาฟีเจอร์มากกว่าดู Production",
+            weights: { frontend: 2, backend: 1 }
+          },
+          {
+            text: "โอเคถ้าจำเป็น และคิดว่าน่าสนุกดีที่จะได้แก้ปัญหาสำคัญของระบบ",
+            sub: "พร้อมเป็นเจ้าของระบบจริง ๆ",
+            weights: { platform: 3, security: 1 }
+          }
+        ]
+      },
+      {
+        text: "เวลาเพื่อนในทีมมีปัญหา คุณมักช่วยด้วยสไตล์แบบไหน?",
+        options: [
+          {
+            text: "ช่วยดูจากมุมผู้ใช้ ลองกด ลองเล่น แล้วอธิบายให้เข้าใจง่าย ๆ",
+            sub: "สาย UX / Front-facing",
+            weights: { frontend: 2, analyst: 1 }
+          },
+          {
+            text: "ช่วยอ่าน Error / Log / โค้ด แล้วเสนอวิธีแก้เชิงเทคนิค",
+            sub: "สาย Tech / Problem solving",
+            weights: { backend: 2, platform: 1 }
+          },
+          {
+            text: "ช่วยคิด Test Case และตรวจว่าส่วนอื่น ๆ จะพังตามไหม",
+            sub: "สาย QA / Risk",
+            weights: { qa: 3 }
+          },
+          {
+            text: "ช่วยมองว่าปัญหานี้กระทบธุรกิจ / ลูกค้าอย่างไร และจัดลำดับความสำคัญ",
+            sub: "สาย Product / Business",
+            weights: { analyst: 1, entrepreneur: 2 }
+          }
+        ]
+      },
+      {
+        text: "ตอนเรียน/ทำงาน ถ้ามี AI Tool (เช่น Copilot) คุณใช้มันแบบไหน?",
+        options: [
+          {
+            text: "ให้ช่วยเขียนโค้ด Frontend / UI เบื้องต้น แล้วค่อยปรับดีไซน์เอง",
+            sub: "ใช้ AI เป็น Junior Dev ฝั่งหน้าบ้าน",
+            weights: { frontend: 2 }
+          },
+          {
+            text: "ให้ช่วยเขียน/Refactor ฟังก์ชันหลังบ้าน หรือ Query ยาว ๆ",
+            sub: "ใช้ AI เป็นช่วยงาน Backend",
+            weights: { backend: 2, data_ai: 1 }
+          },
+          {
+            text: "ให้ช่วย Generate Test Case, Script ทดสอบ, หรือ Simulation",
+            sub: "ใช้ AI ช่วยด้าน QA / Test",
+            weights: { qa: 2, platform: 1 }
+          },
+          {
+            text: "ให้ช่วยสรุป Requirement, ทำ Slide, Draft Plan หรือ Pitch Deck",
+            sub: "ใช้ AI เสริม Product / Business",
+            weights: { analyst: 2, entrepreneur: 2 }
+          }
+        ]
+      },
+      {
+        text: "ถ้าไม่ได้อยู่สายพัฒนา (Dev) โดยตรง สายไหนยังดูน่าสนใจสำหรับคุณ?",
+        options: [
+          {
+            text: "System / IT Analyst – คุยกับผู้ใช้ วาง Requirement และ Solution",
+            sub: "สายวิเคราะห์และออกแบบระบบ",
+            weights: { analyst: 3 }
+          },
+          {
+            text: "Software QA – คุมคุณภาพและออกแบบแผนทดสอบ",
+            sub: "สายคุณภาพและความเสถียร",
+            weights: { qa: 3 }
+          },
+          {
+            text: "Cybersecurity – ปกป้องระบบจากภัยคุกคาม",
+            sub: "สายความปลอดภัยไซเบอร์",
+            weights: { security: 3 }
+          },
+          {
+            text: "Startup / Product – สร้างธุรกิจซอฟต์แวร์ของตัวเอง",
+            sub: "สายผู้ประกอบการด้านเทคโนโลยี",
+            weights: { entrepreneur: 3 }
+          }
+        ]
+      },
+      {
+        text: "หนึ่งคำที่คุณอยากให้คนอื่นนึกถึงคุณเวลาเล่าเรื่องการทำงานคืออะไร?",
+        options: [
+          {
+            text: "“ทำให้แอปดูดีและใช้งานง่ายขึ้นเยอะเลย”",
+            sub: "ภาพลักษณ์สาย UX/UI",
+            weights: { frontend: 3 }
+          },
+          {
+            text: "“แก้ปัญหาโค้ดยาก ๆ ได้เสมอ”",
+            sub: "ภาพลักษณ์สาย Backend / Problem solver",
+            weights: { backend: 3 }
+          },
+          {
+            text: "“ทำให้ระบบเสถียร ขยายได้ มีมาตรฐาน”",
+            sub: "ภาพลักษณ์สาย Platform / QA / Security",
+            weights: { platform: 2, qa: 1, security: 1 }
+          },
+          {
+            text: "“ดันไอเดียจนกลายเป็นโปรดักต์จริง/ธุรกิจจริงได้”",
+            sub: "ภาพลักษณ์สาย Product / ผู้ประกอบการ",
+            weights: { entrepreneur: 3, analyst: 1 }
+          }
+        ]
+      },
+      {
+        text: "ถ้าให้เลือกทำ Capstone / สหกิจ ในบริษัทหนึ่งประเภท คุณสนใจแบบไหนมากที่สุด?",
+        options: [
+          {
+            text: "บริษัท Product Tech ที่เน้น UX/UI และ Mobile/Web App",
+            sub: "ฝึกสาย Frontend / Product Engineer",
+            weights: { frontend: 3 }
+          },
+          {
+            text: "บริษัทที่ทำระบบองค์กร/อุตสาหกรรม มี Business Logic หนัก ๆ",
+            sub: "ฝึกสาย Backend / System Engineer",
+            weights: { backend: 3, analyst: 1 }
+          },
+          {
+            text: "บริษัท Cloud / DevOps / Infra / Consulting",
+            sub: "ฝึกสาย Platform / SRE",
+            weights: { platform: 3 }
+          },
+          {
+            text: "บริษัทด้าน Data / AI / Analytics",
+            sub: "ฝึกสาย Data/AI",
+            weights: { data_ai: 3 }
+          },
+          {
+            text: "บริษัทที่โฟกัสด้าน Security / Audit / Compliance",
+            sub: "ฝึกสาย Cybersecurity / QA เชิงลึก",
+            weights: { security: 3, qa: 1 }
+          },
+          {
+            text: "Startup เล็ก ๆ ที่ต้องทำได้ทุกอย่างทั้ง Tech และ Business",
+            sub: "ฝึกสายผู้ประกอบการ / Full-stack",
+            weights: { entrepreneur: 3, frontend: 1, backend: 1 }
+          }
+        ]
+      },
+      {
+        text: "คุณรู้สึกอย่างไรกับการทำงานเป็นทีมขนาดใหญ่ (10–20 คนขึ้นไป)?",
+        options: [
+          {
+            text: "สนุกดี เหมาะกับงานที่มีหลายบทบาทชัด ๆ เช่น Frontend, Backend, QA, DevOps",
+            sub: "โอเคกับการเป็นส่วนหนึ่งของระบบใหญ่",
+            weights: { platform: 2, qa: 1, backend: 1 }
+          },
+          {
+            text: "ชอบทีมเล็ก ๆ 3–5 คน ที่คุยกันง่าย และอาจต้องทำหลายอย่างซ้อนกัน",
+            sub: "เหมาะกับสาย Startup / Full-stack",
+            weights: { entrepreneur: 3, frontend: 1, backend: 1 }
+          }
+        ]
+      },
+      {
+        text: "เมื่อเจอเทคโนโลยีใหม่ ๆ (เช่น Framework ใหม่, Tool ใหม่) คุณมัก...",
+        options: [
+          {
+            text: "ลองเอามาใช้กับ UI/Frontend ก่อน ลองดูว่า Design System ทำอะไรได้บ้าง",
+            sub: "โฟกัสด้านหน้าบ้าน",
+            weights: { frontend: 3 }
+          },
+          {
+            text: "ดูว่ามันช่วย Optimize Backend หรือเขียน API ง่ายขึ้นอย่างไร",
+            sub: "โฟกัสด้านหลังบ้าน",
+            weights: { backend: 3 }
+          },
+          {
+            text: "สนใจว่ามัน Integrate กับ Pipeline, Infra หรือ Monitoring ยังไง",
+            sub: "โฟกัสด้าน Platform",
+            weights: { platform: 3 }
+          },
+          {
+            text: "มองว่ามันช่วยเปิดโอกาสธุรกิจ/ Product ใหม่อะไรได้บ้าง",
+            sub: "โฟกัสด้าน Product / Business",
+            weights: { entrepreneur: 3, analyst: 1 }
+          }
+        ]
+      },
+      {
+        text: "สุดท้าย ถ้าให้เลือก “สิ่งที่อยากสร้าง” มากที่สุดใน 5 ปีข้างหน้า คุณอยากสร้างอะไร?",
+        options: [
+          {
+            text: "ประสบการณ์ผู้ใช้ที่ลื่นไหลและสวยงาม จนคนอยากใช้ซ้ำ",
+            sub: "โฟกัส UX/UI และ Product Experience",
+            weights: { frontend: 3 }
+          },
+          {
+            text: "ระบบขนาดใหญ่ที่เสถียร ขยายได้ และรองรับผู้ใช้จำนวนมาก",
+            sub: "โฟกัส Backend / Platform",
+            weights: { backend: 2, platform: 2 }
+          },
+          {
+            text: "ความฉลาดของระบบ ที่ช่วยตัดสินใจหรือทำนายอนาคตได้ดีขึ้น",
+            sub: "โฟกัส Data / AI",
+            weights: { data_ai: 3 }
+          },
+          {
+            text: "ธุรกิจซอฟต์แวร์หรือ Product ของตัวเอง ที่มีผู้ใช้จริงและเติบโตได้",
+            sub: "โฟกัส Startup / Product / Entrepreneurship",
+            weights: { entrepreneur: 3, analyst: 1 }
+          }
+        ]
+      }
+    ];
+
+    // ===== 4. DOM ELEMENTS =====
+    const startScreen = document.getElementById("start-screen");
+    const quizScreen = document.getElementById("quiz-screen");
+    const resultsScreen = document.getElementById("results-screen");
+
+    const startBtn = document.getElementById("start-btn");
+    const restartBtn = document.getElementById("restart-btn");
+
+    const questionNumberEl = document.getElementById("question-number");
+    const questionTextEl = document.getElementById("question-text");
+    const progressBarEl = document.getElementById("progress-bar");
+    const optionsContainerEl = document.getElementById("options-container");
+
+    const resultsBarsEl = document.getElementById("results-bars");
+    const primaryTrackCardEl = document.getElementById("primary-track-card");
+    const secondaryTrackCardEl = document.getElementById("secondary-track-card");
+
+    let currentQuestionIndex = 0;
+
+    // ===== 5. QUIZ FLOW =====
+    function resetScores() {
+      Object.values(careerTracks).forEach((t) => {
+        t.score = 0;
+      });
+    }
+
+    function startQuiz() {
+      resetScores();
+      currentQuestionIndex = 0;
+      startScreen.classList.add("hidden");
+      resultsScreen.classList.add("hidden");
+      quizScreen.classList.remove("hidden");
+      renderQuestion();
+    }
+
+    function renderQuestion() {
+      const q = questions[currentQuestionIndex];
+      const total = questions.length;
+
+      questionNumberEl.textContent = `คำถาม ${currentQuestionIndex + 1} / ${total}`;
+      const progressPercent = ((currentQuestionIndex) / total) * 100;
+      progressBarEl.style.width = `${progressPercent}%`;
+      questionTextEl.textContent = q.text;
+
+      optionsContainerEl.innerHTML = "";
+
+      q.options.forEach((opt, index) => {
+        const btn = document.createElement("button");
+        btn.className = "option-btn";
+
+        const bullet = document.createElement("div");
+        bullet.className = "option-bullet";
+        bullet.textContent = String.fromCharCode(65 + index); // A,B,C,...
+
+        const content = document.createElement("div");
+        content.className = "option-content";
+
+        const mainLine = document.createElement("div");
+        mainLine.className = "option-main";
+        mainLine.textContent = opt.text;
+
+        content.appendChild(mainLine);
+
+        if (opt.sub) {
+          const subLine = document.createElement("div");
+          subLine.className = "option-sub";
+          subLine.textContent = opt.sub;
+          content.appendChild(subLine);
+        }
+
+        btn.appendChild(bullet);
+        btn.appendChild(content);
+
+        btn.addEventListener("click", () => {
+          applyWeights(opt.weights || {});
+          goNextQuestion();
+        });
+
+        optionsContainerEl.appendChild(btn);
+      });
+    }
+
+    function applyWeights(weights) {
+      Object.keys(weights).forEach((trackKey) => {
+        const track = careerTracks[trackKey];
+        if (track) {
+          track.score += weights[trackKey];
+        }
+      });
+    }
+
+    function goNextQuestion() {
+      currentQuestionIndex++;
+      if (currentQuestionIndex < questions.length) {
+        renderQuestion();
+      } else {
+        showResults();
+      }
+    }
+
+    // ===== 6. RESULTS =====
+    function showResults() {
+      quizScreen.classList.add("hidden");
+      resultsScreen.classList.remove("hidden");
+
+      // Calculate ranking
+      const entries = Object.entries(careerTracks);
+      entries.sort((a, b) => b[1].score - a[1].score);
+
+      const maxScore = Math.max(1, entries[0][1].score || 0);
+
+      // Clear old bars
+      const oldBars = resultsBarsEl.querySelectorAll(".result-bar-wrapper");
+      oldBars.forEach((el) => el.remove());
+
+      // Add new bars
+      entries.forEach(([key, track]) => {
+        const wrapper = document.createElement("div");
+        wrapper.className = "result-bar-wrapper";
+
+        const labelRow = document.createElement("div");
+        labelRow.className = "result-bar-label-row";
+
+        const label = document.createElement("div");
+        label.className = "result-bar-label";
+        label.textContent = `${track.icon} ${track.name}`;
+
+        const scoreLabel = document.createElement("div");
+        scoreLabel.className = "result-bar-score";
+        scoreLabel.textContent = `${track.score} pts`;
+
+        labelRow.appendChild(label);
+        labelRow.appendChild(scoreLabel);
+
+        const progressOuter = document.createElement("div");
+        progressOuter.className = "result-progress";
+
+        const inner = document.createElement("div");
+        inner.className = "result-progress-inner";
+
+        // immediate width 0 then animate
+        const percent = Math.round((track.score / maxScore) * 100);
+        inner.textContent = percent > 0 ? `${percent}%` : "";
+
+        progressOuter.appendChild(inner);
+        wrapper.appendChild(labelRow);
+        wrapper.appendChild(progressOuter);
+
+        if (track.score === maxScore && maxScore > 0) {
+          wrapper.classList.add("top-track");
+        }
+
+        resultsBarsEl.appendChild(wrapper);
+
+        // animation
+        setTimeout(() => {
+          inner.style.width = `${percent}%`;
+        }, 80);
+      });
+
+      // Render track cards for top 1–2
+      const top1 = entries[0];
+      const top2 = entries[1] && entries[1][1].score > 0 ? entries[1] : null;
+
+      renderTrackCard(top1, primaryTrackCardEl, true);
+
+      if (top2) {
+        secondaryTrackCardEl.classList.remove("hidden");
+        renderTrackCard(top2, secondaryTrackCardEl, false);
+      } else {
+        secondaryTrackCardEl.classList.add("hidden");
+        secondaryTrackCardEl.innerHTML = "";
+      }
+    }
+
+    function renderTrackCard(entry, container, isPrimary) {
+      const [key, track] = entry;
+      const detail = trackDetails[key];
+      if (!detail) {
+        container.innerHTML =
+          "<div class='track-card-title'>ยังไม่มีข้อมูลรายละเอียดสำหรับสายงานนี้</div>";
+        return;
+      }
+
+      container.innerHTML = "";
+
+      const tag = document.createElement("div");
+      tag.className = "track-card-tag";
+      tag.textContent = isPrimary ? "แนวถนัดหลัก (Primary Track)" : "แนวถนัดรอง (Secondary Track)";
+      container.appendChild(tag);
+
+      const title = document.createElement("div");
+      title.className = "track-card-title";
+      title.textContent = detail.title;
+      container.appendChild(title);
+
+      const subtitle = document.createElement("div");
+      subtitle.className = "track-card-subtitle";
+      subtitle.textContent = detail.subtitle;
+      container.appendChild(subtitle);
+
+      const descTitle = document.createElement("div");
+      descTitle.className = "track-card-section-title";
+      descTitle.textContent = "ภาพรวมสไตล์การทำงานของคุณในสายนี้";
+      container.appendChild(descTitle);
+
+      const desc = document.createElement("div");
+      desc.className = "track-card-subtitle";
+      desc.style.marginBottom = "4px";
+      desc.textContent = detail.description;
+      container.appendChild(desc);
+
+      const careerTitle = document.createElement("div");
+      careerTitle.className = "track-card-section-title";
+      careerTitle.textContent = "ตัวอย่างอาชีพ/บทบาทที่เหมาะ";
+      container.appendChild(careerTitle);
+
+      const careersUl = document.createElement("ul");
+      detail.careers.forEach((c) => {
+        const li = document.createElement("li");
+        li.textContent = c;
+        careersUl.appendChild(li);
+      });
+      container.appendChild(careersUl);
+
+      const courseTitle = document.createElement("div");
+      courseTitle.className = "track-card-section-title";
+      courseTitle.textContent = "รายวิชาในหลักสูตรที่ควรโฟกัสเป็นพิเศษ";
+      container.appendChild(courseTitle);
+
+      const coursesUl = document.createElement("ul");
+      detail.courses.forEach((c) => {
+        const li = document.createElement("li");
+        li.textContent = c;
+        coursesUl.appendChild(li);
+      });
+      container.appendChild(coursesUl);
+
+      if (isPrimary) {
+        container.classList.add("primary");
+      } else {
+        container.classList.remove("primary");
+      }
+    }
+
+    // ===== 7. EVENT LISTENERS =====
+    startBtn.addEventListener("click", startQuiz);
+
+    restartBtn.addEventListener("click", () => {
+      resultsScreen.classList.add("hidden");
+      startScreen.classList.remove("hidden");
+    });
+  </script>
+</body>
+</html>

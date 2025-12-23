@@ -1,0 +1,510 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Infographic: BEM Zone Clarification & 4-Level Performance</title>
+    <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+Thai:wght@400;700&family=Noto+Sans:wght@400;700;900&display=swap" rel="stylesheet">
+    <style>
+        :root {
+            --color-primary: #004a99; /* Academic Blue */
+            --color-secondary: #0073e6;
+            --color-accent: #ff6600;
+            --color-danger: #dc3545;
+            --color-success: #28a745;
+            --color-l0: #d9534f;
+            --color-l1: #0073e6;
+            --color-l2: #F58231;
+            --color-l3: #911EB4;
+            --color-text: #333;
+            --color-bg: #f4f7f6;
+            --color-slide-bg: #ffffff;
+            --color-code-bg: #f8f8f8;
+            --color-border: #ddd;
+        }
+
+        body {
+            font-family: 'Noto Sans', 'Noto Sans Thai', sans-serif;
+            background-color: var(--color-bg);
+            color: var(--color-text);
+            padding: 30px;
+        }
+
+        .infographic-container {
+            max-width: 1400px;
+            margin: auto;
+            background: var(--color-slide-bg);
+            border: 1px solid var(--color-border);
+            border-radius: 10px;
+            box-shadow: 0 6px 18px rgba(0,0,0,0.07);
+            margin-bottom: 30px;
+            overflow: hidden;
+        }
+
+        header {
+            padding: 20px 40px;
+            border-bottom: 2px solid var(--color-accent);
+        }
+        header h1 {
+            font-size: 2rem;
+            color: var(--color-primary);
+        }
+        header p {
+            font-size: 1.2rem;
+            color: #555;
+        }
+
+        .frame {
+            background: var(--color-slide-bg);
+            padding: 30px 40px;
+            display: flex;
+            flex-direction: column;
+        }
+        
+        .frame.full-span {
+            grid-column: 1 / -1; /* Span all columns */
+            border-bottom: 1px solid var(--color-border);
+        }
+        
+        .frame-title {
+            font-size: 1.5rem;
+            font-weight: 700;
+            margin-bottom: 20px;
+            padding-bottom: 10px;
+            text-align: center;
+        }
+        
+        /* --- Part 1: Zone Clarification --- */
+        .clarification-grid {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 20px;
+        }
+        .clarification-box {
+            border: 3px solid;
+            border-radius: 8px;
+            padding: 20px;
+        }
+        .clarification-box h4 {
+            font-size: 1.3rem;
+            margin: 0 0 15px 0;
+            padding-bottom: 10px;
+            border-bottom: 2px solid;
+            display: flex;
+            align-items: center;
+        }
+        .clarification-box h4 span {
+            font-size: 1.8rem;
+            margin-right: 10px;
+        }
+        .clarification-box.incorrect {
+            border-color: var(--color-danger);
+            background: #fff8f8;
+        }
+        .clarification-box.incorrect h4 {
+            color: var(--color-danger);
+            border-color: var(--color-danger);
+        }
+        .clarification-box.correct {
+            border-color: var(--color-success);
+            background: #f8fff8;
+        }
+        .clarification-box.correct h4 {
+            color: var(--color-success);
+            border-color: var(--color-success);
+        }
+        .clarification-box ul {
+            padding-left: 20px;
+        }
+        
+        /* Visuals for Clarification */
+        .sub-catchment-viz {
+            width: 100%;
+            height: 200px;
+            background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Ccircle cx='50' cy='50' r='45' fill='%23e0f0e0' stroke='%23aaa' stroke-width='1'/%3E%3Cpath d='M50 50 L95 50' stroke='%23dc3545' stroke-width='1'/%3E%3Cpath d='M50 50 L50 5' stroke='%23dc3545' stroke-width='1'/%3E%3Cpath d='M50 50 L10 20' stroke='%23dc3545' stroke-width='1'/%3E%3Cpath d='M50 50 L20 80' stroke='%23dc3545' stroke-width='1'/%3E%3Cpath d='M50 50 L80 85' stroke='%23dc3545' stroke-width='1'/%3E%3C/svg%3E") no-repeat center center;
+            background-size: contain;
+            border: 1px solid #ccc;
+            border-radius: 8px;
+        }
+
+        .watershed-viz-container {
+            width: 100%;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            font-family: 'Consolas', monospace;
+            margin-top: 20px;
+        }
+        .watershed-triangle {
+            width: 300px; /* Width of the mountain base */
+            height: 350px; /* Height of the mountain */
+            clip-path: polygon(50% 0%, 100% 100%, 0% 100%);
+            background: #f0f0f0;
+            display: flex;
+            flex-direction: column;
+            justify-content: flex-start;
+        }
+        .hilltop {
+            text-align: center;
+            font-weight: 700;
+            font-size: 1rem;
+            padding-top: 5px;
+            color: var(--color-primary);
+        }
+        .zone-layer {
+            flex-grow: 1;
+            background: #d0e0d0;
+            border-top: 2px solid white;
+            border-bottom: 2px solid #aaa;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-weight: 700;
+            color: #555;
+            font-size: 0.9rem;
+            transition: all 0.3s ease-out;
+        }
+        .zone-layer.active {
+            background: var(--color-success);
+            color: white;
+            transform: scale(1.1);
+            z-index: 10;
+        }
+        .outlet {
+            text-align: center;
+            font-weight: 700;
+            font-size: 1rem;
+            padding-top: 5px;
+            color: var(--color-primary);
+        }
+
+        /* --- Part 2: Key Result (NEW) --- */
+        .key-result {
+            display: flex;
+            justify-content: space-around;
+            align-items: center;
+            background: var(--color-primary);
+            color: white;
+            padding: 30px 20px;
+            border-radius: 8px;
+            margin: 10px 0;
+            flex-wrap: wrap;
+        }
+        .result-box {
+            text-align: center;
+            margin: 10px 20px;
+        }
+        .result-box .label {
+            font-size: 1rem;
+            font-weight: 400;
+            opacity: 0.8;
+        }
+        .result-box .value {
+            font-size: 2.2rem;
+            font-weight: 900;
+        }
+        .result-box .value.success {
+            color: #7FFF7F; /* Light Green */
+        }
+        .result-box .value.danger {
+            color: #FF7F7F; /* Light Red */
+        }
+
+        /* --- Part 3: 4-Level Overview --- */
+        .overview-grid {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 30px;
+            min-height: 500px;
+        }
+        
+        .hierarchy-viz {
+            border: 3px solid var(--color-primary);
+            border-radius: 8px;
+            padding: 15px;
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+        }
+        .level-box {
+            border: 3px dashed var(--color-border);
+            border-radius: 6px;
+            padding: 15px;
+            margin: 10px;
+            background: white;
+            transition: all 0.6s ease-out;
+            opacity: 0.5;
+            transform: scale(0.98);
+        }
+        .level-box h4 {
+            font-size: 1.1rem;
+            border: none;
+            margin: 0 0 5px 0;
+            padding: 0;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+        .level-box p {
+            font-size: 0.9rem;
+            margin: 0;
+            text-align: left;
+        }
+        
+        .level-box#level-0 { border-color: var(--color-l0); }
+        .level-box#level-0 h4 { color: var(--color-l0); }
+        .level-box#level-1 { border-color: var(--color-l1); }
+        .level-box#level-1 h4 { color: var(--color-l1); }
+        .level-box#level-2 { border-color: var(--color-l2); }
+        .level-box#level-2 h4 { color: var(--color-l2); }
+        .level-box#level-3 { border-color: var(--color-l3); }
+        .level-box#level-3 h4 { color: var(--color-l3); }
+        
+        /* Active State for Animation */
+        .level-box.active {
+            opacity: 1;
+            transform: scale(1);
+            border-style: solid;
+            box-shadow: 0 5px 20px rgba(0,0,0,0.1);
+        }
+        
+        .hierarchy-steps {
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            gap: 15px;
+        }
+        .step-description {
+            border-left: 5px solid var(--color-border);
+            padding: 10px 15px;
+            background: var(--color-code-bg);
+            transition: all 0.6s ease-out;
+            opacity: 0.5;
+        }
+        .step-description h4 {
+            font-size: 1.1rem;
+            margin: 0 0 5px 0;
+        }
+        .step-description p {
+            font-size: 0.95rem;
+            margin: 0;
+        }
+        
+        /* Active State for Animation */
+        .step-description.active {
+            opacity: 1;
+            background: white;
+            box-shadow: 0 5px 15px rgba(0,0,0,0.05);
+            transform: translateX(10px);
+        }
+        .step-description#step-0.active { border-color: var(--color-l0); }
+        .step-description#step-1.active { border-color: var(--color-l1); }
+        .step-description#step-2.active { border-color: var(--color-l2); }
+        .step-description#step-3.active { border-color: var(--color-l3); }
+
+
+        /* Responsive */
+        @media (max-width: 900px) {
+            .clarification-grid, .overview-grid {
+                grid-template-columns: 1fr;
+            }
+            .key-result {
+                flex-direction: column;
+            }
+        }
+    </style>
+</head>
+<body>
+
+    <div class="infographic-container">
+        <header>
+            <h1>Context: BEM "Zone" Clarification & 4-Level Performance</h1>
+            <p>ความหมายของ "Zone" และภาพรวมสถาปัตยกรรม 4-Level พร้อมผลลัพธ์การเร่งความเร็ว</p>
+        </header>
+
+        <div class="sequence-frames" style="grid-template-columns: 1fr;">
+            
+            <div class="frame full-span">
+                <div class="frame-title" style="color: var(--color-danger); border-color: var(--color-danger);">🚨 IMPORTANT CLARIFICATION: What is a "Zone"?</div>
+                <div class="clarification-grid">
+                    
+                    <div class="clarification-box incorrect">
+                        <h4><span>❌</span>OLD (INCORRECT)</h4>
+                        <ul>
+                            <li>"Zone = Independent drainage zones / sub-catchments"</li>
+                            <li>"M = 30 independent watershed zones"</li>
+                        </ul>
+                        <div class="sub-catchment-viz"></div>
+                        <p style="text-align: center; margin-top: 10px;">
+                            <strong>ความเข้าใจผิด:</strong> คิดว่า Zone คือแอ่งลุ่มน้ำย่อย (เหมือนแบ่งพิซซ่า)
+                        </p>
+                    </div>
+
+                       <div class="clarification-box correct">
+                        <h4><span>✅</span>NEW (CORRECT)</h4>
+                        <ul>
+                            <li><strong>Zone = Elevation layer between two adjacent contour lines</strong></li>
+                            <li><strong>M = 30 zones means M = 30 layers</strong></li>
+                            <li>Zones are <strong>computationally independent</strong> BEM domains</li>
+                        </ul>
+                        <div class="watershed-viz-container">
+                            <div class="hilltop">🏔️ Hilltop (C₁)</div>
+                            <div class="watershed-triangle">
+                                <div class="zone-layer" id="zone-1"><br><br>&nbsp;&nbsp;z₁<br>(C₁-C₂)</div>
+                                <div class="zone-layer" id="zone-2">&nbsp;&nbsp;z₂<br>(C₂-C₃)</div>
+                                <div class="zone-layer" id="zone-3">&nbsp;&nbsp;z₃<br>(C₃-C₄)</div>
+                                <div class="zone-layer" id="zone-4">...</div>
+                                <div class="zone-layer" id="zone-5">&nbsp;&nbsp;z₃₀<br> (C₃₀-C₃₁)</div>
+                            </div>
+                            <div class="outlet">🌊 Outlet (C₃₁)</div>
+                        </div>
+                         <p style="text-align: center; margin-top: 10px;">
+                            <strong>ความจริง:</strong> Zone คือชั้น (Layer) ที่แบ่งตามแนวนอน
+                        </p>
+                    </div>
+
+                </div>
+            </div>
+
+            <div class="frame full-span">
+                <div class="frame-title" style="color: var(--color-primary); border-color: var(--color-primary);">🎯 Key Result: Transformation Achieved</div>
+                <div class="key-result">
+                    <div class="result-box">
+                        <div class="label">Sequential (Before)</div>
+                        <div class="value danger">10.8 <span style="font-size: 1.5rem">Hours</span></div>
+                        <div class="label">(38,975 seconds)</div>
+                    </div>
+                    <div class="result-box">
+                        <div class="label">Total Speedup</div>
+                        <div class="value success">77.13×</div>
+                        <div class="label">(Hybrid Parallelization)</div>
+                    </div>
+                    <div class="result-box">
+                        <div class="label">Parallel (After)</div>
+                        <div class="value success">8.4 <span style="font-size: 1.5rem">Minutes</span></div>
+                        <div class="label">(505 seconds)</div>
+                    </div>
+                </div>
+            </div>
+            <div class="frame full-span">
+                <div class="frame-title" style="color: var(--color-primary); border-color: var(--color-primary);">Overview: The Four-Level Hierarchy (Animated Drill-Down)</div>
+                <div class="overview-grid">
+                    
+                    <div class="hierarchy-viz">
+                        <div class="level-box" id="level-0">
+                            <h4><span>L0:</span> Contour-Layer Parallelism</h4>
+                            <div class="level-box" id="level-1">
+                                <h4><span>L1:</span> Row-Level OpenMP</h4>
+                                <div class="level-box" id="level-2">
+                                    <h4><span>L2:</span> Cache-Aware Blocking</h4>
+                                    <div class="level-box" id="level-3">
+                                        <h4><span>L3:</span> SIMD Vectorization</h4>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                    
+                    <div class="hierarchy-steps">
+                        <div class="step-description" id="step-0">
+                            <h4>LEVEL 0: Contour-Layer</h4>
+                            <p>นี่คือ Loop นอกสุด: ประมวลผล <strong>M=10 Layers (Zones)</strong> ทั้งหมด (ปัจจุบัน: Sequential)</p>
+                        </div>
+                        <div class="step-description" id="step-1">
+                            <h4>LEVEL 1: Row-Level OpenMP</h4>
+                            <p>Drill-Down เข้าไปใน 1 Layer: แบ่ง <strong>N≈10,000+ แถว</strong> ให้ <strong>P=6 Cores</strong> ทำงานพร้อมกัน</p>
+                        </div>
+                        <div class="step-description" id="step-2">
+                            <h4>LEVEL 2: Cache-Aware Blocking</h4>
+                            <p>Drill-Down เข้าไปใน 1 Core: แบ่งแถวเป็นบล็อก <strong>B×B (B=32)</strong> เพื่อให้ข้อมูลพอดีใน L2 Cache</p>
+                        </div>
+                         <div class="step-description" id="step-3">
+                            <h4>LEVEL 3: SIMD Vectorization</h4>
+                            <p>Drill-Down เข้าไปใน 1 บล็อก: ประมวลผล <strong>4 <code>double</code></strong> พร้อมกันด้วยคำสั่ง <strong>AVX2</strong></p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+    
+    <script>
+        // Simple sequential animation to highlight the hierarchy drill-down
+        
+        // --- Animation 1: Mountain Flow ---
+        const zones = ['zone-1', 'zone-2', 'zone-3', 'zone-4', 'zone-5'];
+        let currentZone = 0;
+
+        function animateMountain() {
+            // Remove active from previous
+            let prevZoneId = zones[currentZone === 0 ? zones.length - 1 : currentZone - 1];
+            document.getElementById(prevZoneId)?.classList.remove('active');
+            
+            // Add active to current
+            document.getElementById(zones[currentZone])?.classList.add('active');
+            
+            // Increment or reset
+            currentZone = (currentZone + 1) % zones.length;
+        }
+        
+        // --- Animation 2: Hierarchy Drill-Down ---
+        const levels = ['level-0', 'level-1', 'level-2', 'level-3'];
+        const steps = ['step-0', 'step-1', 'step-2', 'step-3'];
+        let currentLevel = 0;
+
+        function animateHierarchy() {
+            // Remove active class from all
+            levels.forEach(id => document.getElementById(id)?.classList.remove('active'));
+            steps.forEach(id => document.getElementById(id)?.classList.remove('active'));
+
+            // Add active class to current
+            if (document.getElementById(levels[currentLevel])) {
+                document.getElementById(levels[currentLevel]).classList.add('active');
+            }
+            if (document.getElementById(steps[currentLevel])) {
+                document.getElementById(steps[currentLevel]).classList.add('active');
+            }
+            
+            // Increment or reset
+            currentLevel = (currentLevel + 1) % levels.length;
+        }
+
+        function runStaggeredAnimation() {
+            // Clear all first
+            levels.forEach(id => document.getElementById(id)?.classList.remove('active'));
+            steps.forEach(id => document.getElementById(id)?.classList.remove('active'));
+
+            // Stagger the animation
+            setTimeout(() => { 
+                document.getElementById('level-0').classList.add('active');
+                document.getElementById('step-0').classList.add('active');
+            }, 500);
+            setTimeout(() => { 
+                document.getElementById('level-1').classList.add('active');
+                document.getElementById('step-1').classList.add('active');
+            }, 1200);
+            setTimeout(() => { 
+                document.getElementById('level-2').classList.add('active');
+                document.getElementById('step-2').classList.add('active');
+            }, 1900);
+             setTimeout(() => { 
+                document.getElementById('level-3').classList.add('active');
+                document.getElementById('step-3').classList.add('active');
+            }, 2600);
+        }
+
+        // Start the animation loops
+        window.onload = () => {
+            // Run mountain animation
+            animateMountain(); // Run once immediately
+            setInterval(animateMountain, 800); // 800ms per step
+            
+            // Run hierarchy animation
+            runStaggeredAnimation(); // Run once immediately
+            setInterval(runStaggeredAnimation, 5000); // Repeat every 5 seconds
+        };
+
+    </script>
+
+</body>
+</html>

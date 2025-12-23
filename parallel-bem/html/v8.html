@@ -1,0 +1,1231 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Four-Level Hierarchical Parallelization - Visual Guide</title>
+    <style>
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            line-height: 1.6;
+            color: #333;
+            background-color: #f4f7f6;
+            margin: 0;
+            padding: 20px;
+            scroll-behavior: smooth;
+        }
+        .container {
+            max-width: 1200px;
+            margin: auto;
+            background: #fff;
+            padding: 30px 50px;
+            border-radius: 10px;
+            box-shadow: 0 4px 20px rgba(0,0,0,0.08);
+        }
+        h1, h2, h3, h4 {
+            color: #2c3e50;
+            margin-top: 30px;
+            margin-bottom: 15px;
+        }
+        h1 {
+            font-size: 2.5em;
+            text-align: center;
+            color: #2980b9;
+            border-bottom: 2px solid #2980b9;
+            padding-bottom: 10px;
+        }
+        h2 {
+            font-size: 1.8em;
+            color: #34495e;
+            border-bottom: 1px solid #ccc;
+            padding-bottom: 8px;
+        }
+        h3 {
+            font-size: 1.4em;
+            color: #2980b9;
+        }
+        h4 {
+            font-size: 1.2em;
+            color: #16a085;
+        }
+        .section {
+            margin-bottom: 40px;
+            padding: 20px;
+            background-color: #ecf0f1;
+            border-radius: 8px;
+            box-shadow: inset 0 1px 3px rgba(0,0,0,0.1);
+        }
+        .section-header {
+            display: flex;
+            align-items: center;
+            gap: 20px;
+            margin-bottom: 20px;
+        }
+        .section-header img {
+            max-width: 150px;
+            height: auto;
+            border-radius: 5px;
+        }
+        .image-container {
+            text-align: center;
+            margin: 25px 0;
+            background-color: #fff;
+            padding: 15px;
+            border-radius: 8px;
+            box-shadow: 0 2px 8px rgba(0,0,0,0.05);
+        }
+        .image-container img {
+            max-width: 100%;
+            height: auto;
+            border-radius: 5px;
+            box-shadow: 0 2px 10px rgba(0,0,0,0.1);
+        }
+        .image-container p {
+            font-style: italic;
+            color: #555;
+            margin-top: 10px;
+            font-size: 0.9em;
+        }
+        pre {
+            background-color: #2d2d2d;
+            color: #f8f8f2;
+            padding: 15px;
+            border-radius: 5px;
+            overflow-x: auto;
+            font-family: 'Fira Code', 'Cascadia Code', 'Consolas', monospace;
+            font-size: 0.9em;
+            white-space: pre-wrap; /* Allows line breaks for long lines */
+            word-wrap: break-word;
+        }
+        code {
+            font-family: 'Fira Code', 'Cascadia Code', 'Consolas', monospace;
+            background-color: #e0e0e0;
+            padding: 2px 4px;
+            border-radius: 3px;
+            color: #c7254e;
+        }
+        ul {
+            list-style-type: disc;
+            margin-left: 20px;
+        }
+        .important-note {
+            background-color: #ffe0b2;
+            border-left: 5px solid #ff9800;
+            padding: 15px;
+            margin-top: 20px;
+            border-radius: 5px;
+            font-weight: bold;
+            color: #333;
+        }
+        .highlight {
+            background-color: #d4edda;
+            color: #155724;
+            padding: 1px 4px;
+            border-radius: 3px;
+            font-weight: bold;
+        }
+        footer {
+            text-align: center;
+            margin-top: 50px;
+            padding-top: 20px;
+            border-top: 1px solid #ccc;
+            color: #777;
+            font-size: 0.9em;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <h1>Four-Level Hierarchical Parallelization - Visual Guide</h1>
+        <h2>Step-by-Step Animation Sequences</h2>
+
+        <p><strong>Document Version:</strong> November 7, 2025<br>
+        <strong>Purpose:</strong> Visual explanation of parallel BEM architecture<br>
+        <strong>Correction:</strong> Fixed Zone definition to reflect actual computational structure</p>
+
+        <div class="important-note">
+            <h2>IMPORTANT CLARIFICATION: What is a "Zone"?</h2>
+            <p><strong>Zone = Layer between two adjacent contour lines</strong></p>
+            <ul>
+                <li>Zone zᵢ is bounded by contour Cᵢ (upper) and Cᵢ₊₁ (lower)</li>
+                <li>M zones means N = M+1 contour lines</li>
+                <li>Each zone is a <strong>BEM computational domain</strong> with two boundaries</li>
+            </ul>
+        </div>
+
+        <div class="section">
+            <h2>Overview: The Four Levels</h2>
+            <p>This guide illustrates a four-level hierarchical parallelization strategy for Boundary Element Method (BEM) computations, designed to optimize performance on modern multi-core processors.</p>
+            <div class="image-container">
+                
+                <p>An infographic visualizing the four levels of parallelization: Contour-Layer, Row-Level OpenMP, Cache-Aware Blocking, and SIMD Vectorization, shown as nested optimizations.</p>
+            </div>
+<pre>
+┌───────────────────────────────────────────────────────────┐
+│ LEVEL 0: Contour-Layer Parallelism                        │
+│ ↓ M = 30 elevation layers (between 31 contour lines)      │
+│ ↓ Each layer: computational domain with 2 contour bounds  │
+│                                                           │
+│  ┌────────────────────────────────────────────────────┐   │
+│  │ LEVEL 1: Row-Level OpenMP Parallelism              │   │
+│  │ ↓ P = 6 threads, each computing N/P rows           │   │
+│  │                                                    │   │
+│  │  ┌─────────────────────────────────────────────┐   │   │
+│  │  │ LEVEL 2: Cache-Aware Blocking               │   │   │
+│  │  │ ↓ B×B tiles (B=32) for L2 cache reuse       │   │   │
+│  │  │                                             │   │   │
+│  │  │  ┌─────────────────────────────────────┐    │   │   │
+│  │  │  │ LEVEL 3: SIMD Vectorization         │    │   │   │
+│  │  │  │ ↓ AVX2 4-way parallelism            │    │   │   │
+│  │  │  │   [dx dx dx dx] computed at once    │    │   │   │
+│  │  │  └─────────────────────────────────────┘    │   │   │
+│  │  └─────────────────────────────────────────────┘   │   │
+│  └────────────────────────────────────────────────────┘   │
+└───────────────────────────────────────────────────────────┘
+</pre>
+        </div>
+
+        <div class="section">
+            <h2>SEQUENCE 1: Overview - The Big Picture</h2>
+
+            <h3>Frame 1: Sequential Baseline (Before Parallelization)</h3>
+            <p>Before any parallelization, the computation of the Dontako Watershed is a time-consuming process. Each layer, representing an elevation zone, is processed sequentially, leading to a total runtime of nearly two weeks.</p>
+            <div class="image-container">
+                
+                <p>A visual representation of sequential processing for the Dontako Watershed, showing a long timeline with each layer being processed one after another, totaling 330 hours.</p>
+            </div>
+<pre>
+DONTAKO WATERSHED - SEQUENTIAL PROCESSING
+═══════════════════════════════════════════
+
+┌─────────────────────────────────────────────────────────┐
+│ 🏔️ WATERSHED STRUCTURE:                                 │
+│                                                         │
+│ N = 31 contour lines (C₁, C₂, ..., C₃₁)                 │
+│ M = 30 elevation layers (zones) between contours        │
+│                                                         │
+│ Elevation range: ~2000m (top) → ~1500m (outlet)         │
+│ Average contour interval: ~17m per layer                │
+│                                                         │
+│  Layer 1 (C₁-C₂)  → [████████████] 11.0 hours           │
+│  Layer 2 (C₂-C₃)  → [████████████] 11.0 hours           │
+│  Layer 3 (C₃-C₄)  → [████████████] 11.0 hours           │
+│  ...                                                    │
+│  Layer 30(C₃₀-C₃₁)→ [████████████] 11.0 hours           │
+│                                                         │
+│  TOTAL TIME: 30 × 11 hr = 330 hours (≈14 days!)         │
+└─────────────────────────────────────────────────────────┘
+
+Each layer contains:
+  N = 10,740 boundary segments (sampled points)
+  Matrix size: 10,740 × 10,740
+  Memory: 2.76 GB per layer
+  
+BEM solves Laplace equation ∇²h = 0 in each layer
+</pre>
+
+            <h3>Frame 2: After Four-Level Parallelization</h3>
+            <p>With the implementation of the four-level parallelization strategy, the total processing time for the entire watershed is drastically reduced from 330 hours to a mere 4.3 hours, achieving a 77x speedup.</p>
+            <div class="image-container">
+                
+                <p>A visual representation of parallel processing for the Dontako Watershed after four-level parallelization, showing a much shorter timeline with each layer completing rapidly, totaling 4.3 hours with a 77x speedup.</p>
+            </div>
+<pre>
+PARALLEL PROCESSING WITH FOUR LEVELS
+═══════════════════════════════════════════
+
+┌─────────────────────────────────────────────────────────┐
+│ Level 0: Process layers sequentially (memory limited)   │
+│ Levels 1-3: Parallel within each layer (77× speedup)    │
+│                                                         │
+│  Layer 1 (C₁-C₂)  → [██] 8.6 min ✓                      │
+│  Layer 2 (C₂-C₃)  → [██] 8.6 min ✓                      │
+│  Layer 3 (C₃-C₄)  → [██] 8.6 min ✓                      │
+│  ...                                                    │
+│  Layer 30(C₃₀-C₃₁)→ [██] 8.6 min ✓                      │
+│                                                         │
+│  TOTAL TIME: 30 × 8.6 min = 4.3 hours                   │
+│  SPEEDUP: 330 hr → 4.3 hr = 77×                         │
+└─────────────────────────────────────────────────────────┘
+
+How? → Four-level hierarchical parallelization!
+</pre>
+        </div>
+
+        <div class="section">
+            <h2>SEQUENCE 2: Level 0 - Contour-Layer Parallelism</h2>
+
+            <h3>Frame 1: Watershed Vertical Structure</h3>
+            <p>The Dontako watershed is divided into 30 independent computational domains (layers or zones), each defined by two adjacent contour lines. These layers are computationally independent, allowing for potential parallel processing.</p>
+            <div class="image-container">
+                
+                <p>A vertical cross-section view of the Dontako Watershed, illustrating elevation layers (zones) bounded by contour lines (C1, C2, C3, etc.), with each layer marked as an independent BEM domain.</p>
+            </div>
+<pre>
+DONTAKO WATERSHED TOPOLOGY 
+══════════════════════════════════════════════
+
+Vertical Cross-Section View:
+
+Elevation
+2000m  ━━━━━━━━━━━━━━━━━━━━━━  C₁ (Hilltop contour)
+       ╔════════════════════╗
+       ║   Layer z₁         ║  ← BEM domain 1
+1983m  ╚════════════════════╝
+       ━━━━━━━━━━━━━━━━━━━━━━  C₂
+       ╔════════════════════╗
+       ║   Layer z₂         ║  ← BEM domain 2
+1967m  ╚════════════════════╝
+       ━━━━━━━━━━━━━━━━━━━━━━  C₃
+       ╔════════════════════╗
+       ║   Layer z₃         ║  ← BEM domain 3
+1950m  ╚════════════════════╝
+       ━━━━━━━━━━━━━━━━━━━━━━  C₄
+           ...
+       ╔════════════════════╗
+       ║   Layer z₂₉        ║  ← BEM domain 29
+1517m  ╚════════════════════╝
+       ━━━━━━━━━━━━━━━━━━━━━━  C₃₀
+       ╔════════════════════╗
+       ║   Layer z₃₀        ║  ← BEM domain 30
+1500m  ╚════════════════════╝
+       ━━━━━━━━━━━━━━━━━━━━━━  C₃₁ (Outlet contour)
+       🌊 River/Outlet
+
+Computational Structure:
+┌──────────┬──────────┬──────────┬─────┬──────────┐
+│ Layer 1  │ Layer 2  │ Layer 3  │ ... │ Layer 30 │
+├──────────┼──────────┼──────────┼─────┼──────────┤
+│ Bounds:  │ Bounds:  │ Bounds:  │     │ Bounds:  │
+│ C₁-C₂    │ C₂-C₃    │ C₃-C₄    │ ... │ C₃₀-C₃₁  │
+├──────────┼──────────┼──────────┼─────┼──────────┤
+│ N=8,420  │ N=9,850  │ N=10,740 │ ... │ N=9,200  │
+│ 2.13 GB  │ 2.91 GB  │ 3.46 GB  │ ... │ 2.54 GB  │
+└──────────┴──────────┴──────────┴─────┴──────────┘
+
+Key Property: LAYERS ARE COMPUTATIONALLY INDEPENDENT!
+  ✓ Each layer solved by BEM with 2 contour boundaries
+  ✓ No data dependencies between layers
+  ✓ Can solve in any order
+  
+Note: Physically connected (water flows through layers)
+      But computationally decoupled (BEM solutions independent)
+</pre>
+
+            <h3>Frame 2: Why Layers Can Be Computed Independently</h3>
+            <p>The Boundary Element Method (BEM) for each layer depends only on its local geometry and boundary conditions, making each layer's computation independent of others. This crucial insight allows for layer-level parallelization.</p>
+            <div class="image-container">
+                
+                <p>An illustration explaining the computational independence of BEM layers, showing a single layer's domain with its upper and lower contour boundaries and the BEM integral equation focusing only on these local boundaries.</p>
+            </div>
+<pre>
+BEM COMPUTATIONAL INDEPENDENCE
+═══════════════════════════════════════════
+
+For Layer zᵢ (between contours Cᵢ and Cᵢ₊₁):
+
+Problem: Solve ∇²h(x,y) = 0 in domain Ωᵢ
+
+Boundary Conditions (Dirichlet):
+  • Upper boundary Cᵢ:   h(x,y) = hᵢ   (known elevation)
+  • Lower boundary Cᵢ₊₁: h(x,y) = hᵢ₊₁ (known elevation)
+
+BEM Integral Equation:
+  c(P)h(P) = ∫[Cᵢ∪Cᵢ₊₁] [h(Q)∂G/∂n - G(P,Q)∂h/∂n] dΓ
+
+Matrix System (for layer zᵢ):
+  [H]{φ} = [G]{∂φ/∂n}
+  
+  where φ are potentials on boundaries Cᵢ and Cᵢ₊₁
+
+KEY INSIGHT:
+  Matrix system for layer zᵢ only depends on:
+    - Geometry of Cᵢ and Cᵢ₊₁ (independent of other layers)
+    - Boundary values hᵢ and hᵢ₊₁ (independent of other layers)
+    
+  Therefore: Can solve all layers in parallel!
+  
+Physical Interpretation:
+  • Water flows vertically through all layers
+  • But BEM only needs local geometry
+  • Each layer's potential field determined by its boundaries alone
+</pre>
+
+            <h3>Frame 3: Sequential Processing (Current Implementation)</h3>
+            <p>Due to memory constraints (32 GB RAM), the layers are currently processed sequentially, one at a time. Although each layer utilizes all 6 CPU cores, the overall process is limited by the sequential execution of layers.</p>
+            <div class="image-container">
+                
+                <p>A timeline illustrating the sequential processing of layers due to memory constraints. Each layer is shown completing one after another, with a progress bar for each, and a note about 100% CPU usage within each layer but idle periods between layers.</p>
+            </div>
+<pre>
+LEVEL 0: SEQUENTIAL LAYER PROCESSING
+═══════════════════════════════════════════
+
+Reason: Memory constraint (32 GB RAM)
+  Each layer needs: 2.76 GB
+  All 30 layers: 82.8 GB (exceeds available RAM)
+  
+Solution: Process one layer at a time
+
+Time →
+  0s      514s     1028s    1542s   ...   15,420s
+  ├────────┼────────┼────────┼────────┼────────┤
+  
+  [Layer 1]
+  ████████░                                      (8.6 min)
+  
+          [Layer 2]
+          ░████████░                             (8.6 min)
+          
+                  [Layer 3]
+                  ░████████░                     (8.6 min)
+                  
+                          ...
+  
+                                        [Layer 30]
+                                        ░████████  (8.6 min)
+
+CPU Usage: ███████████████████ 100% (6 cores busy within each layer)
+Memory:    ████████░░░░░░░░░░░  25% (2.76/32 GB)
+
+Code Reference (from catcharea.c):
+  // Currently: Sequential loop over elevation layers
+  for (int k = 0; k < M; k++) {
+      // Solve BEM for layer between Cₖ and Cₖ₊₁
+      solve_layer_bem(&layers[k], 
+                      &contours[k],     // Upper boundary
+                      &contours[k+1]);  // Lower boundary
+                      
+      // Levels 1-3 parallelism happens here
+  }
+</pre>
+
+            <h3>Frame 4: Future Parallel Processing (128 GB RAM)</h3>
+            <p>With increased RAM (128 GB), all 30 layers can be processed in parallel. This future implementation would enable a 30x additional speedup, bringing the total speedup to an impressive 2,310x when combined with per-layer optimizations.</p>
+            <div class="image-container">
+                
+                <p>A timeline illustrating future parallel processing of layers with 128 GB RAM. All 30 layers are shown processing simultaneously, completing at the same time, with a note about high CPU and memory utilization.</p>
+            </div>
+<pre>
+LEVEL 0: PARALLEL LAYER PROCESSING (FUTURE)
+═══════════════════════════════════════════
+
+Hardware: 128 GB RAM
+  Max simultaneous layers: 128/2.76 ≈ 46 layers
+  Can process all M=30 layers in parallel!
+
+Time →
+  0s                                      514s
+  ├───────────────────────────────────────┤
+  
+  [Layer 1 ]████████████████████████████████░
+  [Layer 2 ]████████████████████████████████░
+  [Layer 3 ]████████████████████████████████░
+  [Layer 4 ]████████████████████████████████░
+  ...
+  [Layer 30]████████████████████████████████░
+  
+  All layers finish simultaneously!
+  
+CPU Usage: ███████████████████ 100% (6 cores per layer × 5 layers = 30 cores)
+Memory:    ████████████████████ 82.8/128 GB (65%)
+
+Speedup: 15,420s → 514s = 30× additional speedup!
+Combined: 77× (per-layer) × 30× (layer-level) = 2,310× total
+
+Code Reference (future implementation):
+  // Parallel loop over elevation layers
+  #pragma omp parallel for schedule(dynamic)
+  for (int k = 0; k < M; k++) {
+      solve_layer_bem(&layers[k], 
+                      &contours[k], 
+                      &contours[k+1]);
+  }
+  
+Note: Dynamic scheduling handles variable layer sizes:
+  - Layer 1: N=8,420  (smaller, faster)
+  - Layer 3: N=10,740 (larger, slower)
+  - Layer 30: N=9,200 (medium)
+</pre>
+        </div>
+
+        <div class="section">
+            <h2>SEQUENCE 3: Level 1 - Row-Level OpenMP Parallelism</h2>
+
+            <h3>Frame 1: Matrix Structure (Single Layer)</h3>
+            <p>For each layer, the core computation involves assembling N×N matrices H and G. Since each element Hᵢⱼ is computed independently, there are no dependencies between rows, making it ideal for parallelization.</p>
+            <div class="image-container">
+                
+                <p>A grid representation of an N×N matrix (H) for a single layer, with elements H_ij, highlighting that each row can be computed independently, making it suitable for parallel processing.</p>
+            </div>
+<pre>
+LEVEL 1: PARALLEL MATRIX ASSEMBLY
+═══════════════════════════════════════════
+
+Problem: Compute N×N matrices H and G for layer zᵢ
+  N = 10,740 boundary segments
+  Total elements: N² = 115,347,600 elements
+  Each element: 16-point Gaussian quadrature
+
+Matrix H (influence coefficients):
+     j=0      j=1      j=2     ...    j=10,739
+   ┌───────────────────────────────────────────┐
+i=0│ H₀₀     H₀₁     H₀₂    ...    H₀,₁₀₇₃₉    │
+i=1│ H₁₀     H₁₁     H₁₂    ...    H₁,₁₀₇₃₉    │
+i=2│ H₂₀     H₂₁     H₂₂    ...    H₂,₁₀₇₃₉    │
+.. │ ...     ...     ...    ...    ...         │
+   │                                           │
+N-1│H₁₀₇₃₉,₀ H₁₀₇₃₉,₁ ...         H₁₀₇₃₉,₁₀₇₃₉ │
+   └───────────────────────────────────────────┘
+   
+Each element Hᵢⱼ computed independently:
+  Hᵢⱼ = ∫ (∂G/∂n)(xᵢ, xⱼ) dΓ  (16-point Gauss)
+  
+Key insight: NO DEPENDENCIES between rows!
+  → Row i can compute H[i][0..N-1] independently
+  → Row j can compute H[j][0..N-1] independently
+  → Perfect for parallelization!
+</pre>
+
+            <h3>Frame 2: Sequential Processing (Before Level 1)</h3>
+            <p>Before OpenMP parallelization, a single thread processes all rows of the matrix, leaving 5 out of 6 CPU cores idle and resulting in very low CPU utilization (16.7%).</p>
+            <div class="image-container">
+                
+                <p>A diagram showing sequential row-by-row matrix computation where a single thread occupies Core 0, while Cores 1-5 remain idle, illustrating low CPU utilization.</p>
+            </div>
+<pre>
+SEQUENTIAL ROW-BY-ROW COMPUTATION
+═══════════════════════════════════════════
+
+Single thread processes all rows:
+
+Thread 0:  ┌─────────────────────────────────┐
+           │ Computing Row 0                 │ ← CPU Core 0
+           │ [████████████████████] 100%     │
+           └─────────────────────────────────┘
+           ↓
+           ┌─────────────────────────────────┐
+           │ Computing Row 1                 │ ← CPU Core 0
+           │ [████████████████████] 100%     │
+           └─────────────────────────────────┘
+           ↓
+           ┌─────────────────────────────────┐
+           │ Computing Row 2                 │ ← CPU Core 0
+           │ [████████████████████] 100%     │
+           └─────────────────────────────────┘
+           ↓
+           ...
+           
+CPU Utilization:
+  Core 0: ████████████████████ 100%
+  Core 1: ░░░░░░░░░░░░░░░░░░░░   0%  ← Idle!
+  Core 2: ░░░░░░░░░░░░░░░░░░░░   0%  ← Idle!
+  Core 3: ░░░░░░░░░░░░░░░░░░░░   0%  ← Idle!
+  Core 4: ░░░░░░░░░░░░░░░░░░░░   0%  ← Idle!
+  Core 5: ░░░░░░░░░░░░░░░░░░░░   0%  ← Idle!
+
+Time: 3,673 seconds per layer
+Efficiency: 1/6 = 16.7% (wasting 83.3% of CPU capacity!)
+</pre>
+
+            <h3>Frame 3: Parallel Processing with OpenMP</h3>
+            <p>By employing OpenMP, 6 threads are utilized, with each thread processing N/P rows simultaneously. This significantly increases CPU utilization to 100% across all cores, achieving a 4.2x speedup.</p>
+            <div class="image-container">
+                
+                <p>A diagram illustrating parallel row-by-row matrix computation using OpenMP, showing 6 threads, each assigned to a different CPU core and processing a distinct range of rows simultaneously, resulting in 100% CPU utilization.</p>
+            </div>
+<pre>
+PARALLEL ROW-BY-ROW COMPUTATION
+═══════════════════════════════════════════
+
+P = 6 threads, each processing N/P rows:
+
+Thread 0: ┌──────────────────┐  Rows 0-1,789
+          │ Row 0   [████]   │
+          │ Row 1   [████]   │  ← Core 0
+          │ ...              │
+          │ Row 1789[████]   │
+          └──────────────────┘
+          
+Thread 1: ┌──────────────────┐  Rows 1,790-3,579
+          │ Row 1790[████]   │  ← Core 1
+          │ ...              │
+          └──────────────────┘
+          
+Thread 2: ┌──────────────────┐  Rows 3,580-5,369
+          │ Row 3580[████]   │  ← Core 2
+          │ ...              │
+          └──────────────────┘
+          
+Thread 3: ┌──────────────────┐  Rows 5,370-7,159
+          │ Row 5370[████]   │  ← Core 3
+          │ ...              │
+          └──────────────────┘
+          
+Thread 4: ┌──────────────────┐  Rows 7,160-8,949
+          │ Row 7160[████]   │  ← Core 4
+          │ ...              │
+          └──────────────────┘
+          
+Thread 5: ┌──────────────────┐  Rows 8,950-10,739
+          │ Row 8950[████]   │  ← Core 5
+          │ ...              │
+          └──────────────────┘
+
+All threads work simultaneously!
+
+CPU Utilization:
+  Core 0: ████████████████████ 100%
+  Core 1: ████████████████████ 100%
+  Core 2: ████████████████████ 100%
+  Core 3: ████████████████████ 100%
+  Core 4: ████████████████████ 100%
+  Core 5: ████████████████████ 100%
+
+Time: 874 seconds per layer (from 3,673s)
+Speedup: 4.2× (efficiency: 4.2/6 = 70%)
+
+Code:
+  #pragma omp parallel for schedule(static) num_threads(6)
+  for (int i = 0; i < N; i++) {
+      compute_matrix_row(i, H, G, boundary_points);
+  }
+</pre>
+
+            <h3>Frame 4: Why Not 6× Speedup?</h3>
+            <p>Despite using 6 threads on 6 cores, the measured speedup is 4.2x instead of the theoretical 6.0x. This efficiency gap (30%) is attributed to memory bandwidth saturation, load imbalance among threads, OpenMP overhead, and cache conflicts.</p>
+            <div class="image-container">
+                
+                <p>An infographic explaining the reasons for less than ideal OpenMP speedup, detailing factors like memory bandwidth saturation, load imbalance, OpenMP overhead, and cache conflicts, with percentages indicating their contribution to the 30% efficiency loss.</p>
+            </div>
+<pre>
+OVERHEAD ANALYSIS
+═══════════════════════════════════════════
+
+Theoretical speedup: 6.0×
+Measured speedup: 4.2×
+Efficiency: 70%
+
+Where does 30% go?
+
+1. Memory bandwidth saturation (45%)
+   • 6 threads compete for same DRAM
+   • L3 cache conflicts
+   
+2. Load imbalance (25%)
+   • Some rows slightly slower (singularity cases)
+   • Static scheduling → can't redistribute
+   
+3. OpenMP overhead (15%)
+   • Thread creation/destruction
+   • Barrier synchronization
+   
+4. Cache conflicts (15%)
+   • False sharing (minimal, thanks to row-wise partition)
+   • Cache line bouncing
+
+Improvements at Level 2 (Cache blocking) will help!
+</pre>
+        </div>
+
+        <div class="section">
+            <h2>SEQUENCE 4: Level 2 - Cache-Aware Blocking</h2>
+
+            <h3>Frame 1: Memory Hierarchy Challenge</h3>
+            <p>Accessing matrix elements without optimization leads to poor cache utilization. Repeated loading of source points from DRAM for each element causes cache thrashing and a high L2 cache miss rate of 42%.</p>
+            <div class="image-container">
+                
+                <p>A diagram illustrating the memory hierarchy challenge, showing CPU cores, L1/L2/L3 caches, and DRAM. It highlights the problem of repeatedly loading source points from DRAM when computing matrix elements without blocking, leading to cache thrashing.</p>
+            </div>
+<pre>
+MEMORY ACCESS PATTERNS
+═══════════════════════════════════════════
+
+AMD EPYC 7313P Memory Hierarchy:
+  L1 cache: 32 KB/core  (latency: 4 cycles)
+  L2 cache: 512 KB/core (latency: 12 cycles)
+  L3 cache: 128 MB shared (latency: 42 cycles)
+  DRAM: 32 GB (latency: 200+ cycles)
+
+Problem: Matrix element Hᵢⱼ computation needs:
+  • Source point coordinates: xᵢ = (xᵢ, yᵢ)
+  • Target segment coords: [xⱼ, xⱼ₊₁]
+  • 16 Gauss quadrature points
+  • Trigonometric functions (sin, cos, atan2, log)
+  
+Without blocking:
+  ┌──────────────────────────────────────────┐
+  │ Compute H[i][0]  → Load xᵢ, x₀           │
+  │ Compute H[i][1]  → Load xᵢ, x₁           │  xᵢ reloaded!
+  │ Compute H[i][2]  → Load xᵢ, x₂           │  xᵢ reloaded!
+  │ ...                                      │
+  │ Compute H[i][N-1]→ Load xᵢ, xₙ₋₁         │  xᵢ reloaded!
+  └──────────────────────────────────────────┘
+  
+  Result: Cache thrashing, 42% miss rate!
+</pre>
+
+            <h3>Frame 2: Cache Blocking Strategy</h3>
+            <p>Cache-aware blocking divides the matrix into B×B tiles (B=32). By loading source points and target segments for an entire tile once into the L2 cache, they are reused multiple times, significantly reducing DRAM access.</p>
+            <div class="image-container">
+                
+                <p>A visual representation of the cache blocking strategy, showing an N×N matrix divided into smaller B×B tiles (e.g., 32x32). It illustrates how computation proceeds tile by tile, with data for each tile loaded into the L2 cache for reuse.</p>
+            </div>
+<pre>
+BLOCKED MATRIX COMPUTATION
+═══════════════════════════════════════════
+
+Block size: B = 32 rows × 32 columns
+
+Computation order:
+  For each B×B tile:
+    1. Load source points for B rows → Stays in L2 cache
+    2. Load target segment for B columns → Stays in L2 cache
+    3. Compute all B² elements in tile
+    4. Store results
+    
+Matrix decomposition:
+  N = 10,740 = 335 blocks × 32 + 20 remainder
+  Total tiles: 335 × 335 = 112,225 tiles
+
+┌─────┬─────┬─────┬─────────────────┬─────┐
+│ Tile│ Tile│ Tile│                 │     │
+│ 0,0 │ 0,1 │ 0,2 │ ...             │0,334│
+├─────┼─────┼─────┼─────────────────┼─────┤
+│ Tile│ Tile│ Tile│                 │     │
+│ 1,0 │ 1,1 │ 1,2 │ ...             │1,334│
+├─────┼─────┼─────┼─────────────────┼─────┤
+│ ... │ ... │ ... │                 │ ... │
+├─────┼─────┼─────┼─────────────────┼─────┤
+│ Tile│ Tile│     │                 │     │
+│334,0│334,1│ ... │                 │     │
+└─────┴─────┴─────┴─────────────────┴─────┘
+
+Each tile:
+  • Fits in L2 cache (512 KB)
+  • 32×8 bytes (source) + 32×24 bytes (target) = 1 KB
+  • Intermediate results: 32×32×8 = 8 KB
+  • Total < 10 KB << 512 KB ✓
+</pre>
+
+            <h3>Frame 3: Cache Hit Rate Improvement</h3>
+            <p>Cache blocking dramatically improves the L2 cache miss rate from 42% to 12% and increases effective memory bandwidth. This leads to a 1.6x additional speedup, bringing the cumulative speedup to 6.7x.</p>
+            <div class="image-container">
+                
+                <p>A comparison infographic showing cache performance with and without blocking. It highlights the reduction in L2 cache miss rate (42% to 12%) and increased effective memory bandwidth after implementing cache blocking, leading to a 1.6x speedup.</p>
+            </div>
+<pre>
+CACHE PERFORMANCE COMPARISON
+═══════════════════════════════════════════
+
+WITHOUT BLOCKING (Row-major traversal):
+  For row i:
+    Access pattern: H[i][0], H[i][1], ..., H[i][N-1]
+    Source point xᵢ: Reloaded N times from DRAM
+    L2 cache miss rate: 42%
+    Effective memory bandwidth: 15 GB/s (of 25 GB/s peak)
+
+WITH BLOCKING (B=32):
+  For tile (i,j):
+    Access pattern: Process B×B elements with same sources
+    Source points: Loaded once, reused B times
+    L2 cache miss rate: 12%
+    Effective memory bandwidth: 23 GB/s (92% of peak)
+
+Memory Access Reduction:
+  Without blocking: N loads per row × N rows = N² loads
+  With blocking: (N/B) loads per row × N rows = N²/B loads
+  Reduction factor: B = 32× fewer DRAM accesses!
+
+Performance Impact:
+  Time: 874s → 547s
+  Speedup: 1.6× additional
+  Cumulative: 6.7× (from 3,673s baseline)
+</pre>
+
+            <h3>Frame 4: Code Structure</h3>
+            <p>The pseudo-code for blocked matrix assembly demonstrates how outer loops iterate over tiles, while inner loops compute elements within a tile. Source and target data are loaded once per tile, maximizing L2 cache utilization.</p>
+            <div class="image-container">
+                
+                <p>Pseudo-code demonstrating the structure of blocked matrix assembly with OpenMP. It shows nested loops for `i_block` and `j_block` to iterate over tiles, with inner loops for `i` and `j` computing elements within a tile, leveraging cached source/target data.</p>
+            </div>
+<pre class="lang-c">
+BLOCKED MATRIX ASSEMBLY (PSEUDO-CODE)
+═══════════════════════════════════════════
+
+#define BLOCK_SIZE 32
+
+// Outer loops: Iterate over tiles
+#pragma omp parallel for collapse(2) schedule(dynamic)
+for (int i_block = 0; i_block < N; i_block += BLOCK_SIZE) {
+    for (int j_block = 0; j_block < N; j_block += BLOCK_SIZE) {
+        
+        // Determine tile bounds
+        int i_end = min(i_block + BLOCK_SIZE, N);
+        int j_end = min(j_block + BLOCK_SIZE, N);
+        
+        // Load source points for this tile (stays in L2)
+        double src_x[BLOCK_SIZE], src_y[BLOCK_SIZE];
+        for (int i = i_block; i < i_end; i++) {
+            src_x[i-i_block] = boundary[i].x;
+            src_y[i-i_block] = boundary[i].y;
+        }
+        
+        // Load target segments for this tile (stays in L2)
+        double tgt_x[BLOCK_SIZE], tgt_y[BLOCK_SIZE];
+        for (int j = j_block; j < j_end; j++) {
+            tgt_x[j-j_block] = boundary[j].x;
+            tgt_y[j-j_block] = boundary[j].y;
+        }
+        
+        // Inner loops: Compute tile elements (data in cache!)
+        for (int i = i_block; i < i_end; i++) {
+            for (int j = j_block; j < j_end; j++) {
+                // 16-point Gaussian quadrature
+                H[i][j] = gauss_integrate_16(
+                    src_x[i-i_block], src_y[i-i_block],
+                    tgt_x[j-j_block], tgt_y[j-j_block]
+                );
+            }
+        }
+    }
+}
+
+Key Insight:
+  • Source/target data loaded ONCE per tile
+  • Reused BLOCK_SIZE times
+  • Maximizes L2 cache utilization
+  • Reduces DRAM bandwidth pressure
+</pre>
+        </div>
+
+        <div class="section">
+            <h2>SEQUENCE 5: Level 3 - SIMD Vectorization (AVX2)</h2>
+
+            <h3>Frame 1: Scalar vs Vector Processing</h3>
+            <p>SIMD (Single Instruction, Multiple Data) processing, using AVX2 intrinsics, allows for performing the same operation on multiple data elements simultaneously. This dramatically speeds up computations by processing 4 doubles at once, compared to scalar processing.</p>
+            <div class="image-container">
+                
+                <p>A comparison graphic illustrating scalar processing vs. SIMD vector processing. Scalar shows operations on single data elements, while vector shows an AVX2 register performing the same operation on four 64-bit doubles simultaneously, highlighting the speedup.</p>
+            </div>
+<pre>
+SIMD CONCEPT (Single Instruction, Multiple Data)
+═══════════════════════════════════════════
+
+SCALAR PROCESSING (one element at a time):
+  for (int k = 0; k < 4; k++) {
+      dx[k] = x_target[k] - x_source;
+      dy[k] = y_target[k] - y_source;
+      r²[k] = dx[k]² + dy[k]²;
+      r[k] = sqrt(r²[k]);
+  }
+  
+  Time: 4 iterations × (5 ops/iter) = 20 operations
+
+VECTOR PROCESSING (4 elements at once):
+  __m256d dx_vec = _mm256_sub_pd(x_tgt_vec, x_src_vec);
+  __m256d dy_vec = _mm256_sub_pd(y_tgt_vec, y_src_vec);
+  __m256d r2_vec = _mm256_fmadd_pd(dx_vec, dx_vec,
+                    _mm256_mul_pd(dy_vec, dy_vec));
+  __m256d r_vec = _mm256_sqrt_pd(r2_vec);
+  
+  Time: 1 iteration × 5 ops = 5 operations (4× faster!)
+
+AVX2 Register (256 bits = 4× 64-bit doubles):
+  ┌──────────┬──────────┬──────────┬──────────┐
+  │ double 0 │ double 1 │ double 2 │ double 3 │
+  └──────────┴──────────┴──────────┴──────────┘
+     64 bits    64 bits    64 bits    64 bits
+</pre>
+
+            <h3>Frame 2: Vectorized Gaussian Quadrature</h3>
+            <p>By vectorizing the 16-point Gaussian quadrature, 4 points and weights are processed simultaneously in each iteration. This reduces the number of iterations from 16 to 4, leading to a significant speedup in kernel computation.</p>
+            <div class="image-container">
+                
+                <p>A step-by-step visual of vectorized 16-point Gaussian quadrature. It shows how 4 Gauss points and weights are loaded and processed simultaneously in each iteration using AVX2, including computations for parametric coordinates, distances, and kernel values.</p>
+            </div>
+<pre>
+16-POINT GAUSSIAN QUADRATURE (VECTORIZED)
+═══════════════════════════════════════════
+
+Traditional scalar loop:
+  for (int k = 0; k < 16; k++) {
+      ξ = gauss_points[k];
+      w = gauss_weights[k];
+      
+      x = x1 + ξ(x2-x1);  // Parametric coordinate
+      y = y1 + ξ(y2-y1);
+      
+      dx = x - x_source;
+      dy = y - y_source;
+      r = sqrt(dx² + dy²);
+      
+      ∂G/∂n = (1/2πr) × n·∇(log r);
+      
+      sum += w × ∂G/∂n;
+  }
+  Result: sum → Hᵢⱼ
+  Time: 16 iterations
+
+Vectorized (4 points at once):
+  for (int k = 0; k < 16; k += 4) {
+      // Load 4 Gauss points & weights simultaneously
+      __m256d xi_vec = _mm256_load_pd(&gauss_points[k]);
+      __m256d w_vec = _mm256_load_pd(&gauss_weights[k]);
+      
+      // Compute 4 parametric coordinates at once
+      __m256d x_vec = _mm256_fmadd_pd(xi_vec, dx_seg, x1_vec);
+      __m256d y_vec = _mm256_fmadd_pd(xi_vec, dy_seg, y1_vec);
+      
+      // Compute 4 distances at once
+      __m256d dx_vec = _mm256_sub_pd(x_vec, x_src_vec);
+      __m256d dy_vec = _mm256_sub_pd(y_vec, y_src_vec);
+      __m256d r_vec = _mm256_sqrt_pd(
+          _mm256_fmadd_pd(dx_vec, dx_vec,
+              _mm256_mul_pd(dy_vec, dy_vec))
+      );
+      
+      // Compute 4 kernel values at once
+      __m256d G_vec = compute_kernel_vector(dx_vec, dy_vec, r_vec);
+      
+      // Accumulate with weights
+      sum_vec = _mm256_fmadd_pd(w_vec, G_vec, sum_vec);
+  }
+  
+  // Horizontal sum: sum_vec[0]+sum_vec[1]+sum_vec[2]+sum_vec[3]
+  Hᵢⱼ = horizontal_sum(sum_vec);
+  
+  Time: 4 iterations (4× fewer than scalar!)
+</pre>
+
+            <h3>Frame 3: SIMD Challenges - Transcendental Functions</h3>
+            <p>AVX2 lacks native support for transcendental functions like <code>log()</code> and <code>atan2()</code>, which are crucial for the BEM kernel. A hybrid scalar/vector approach is chosen to maintain accuracy while still benefiting from vectorization where possible, achieving a 1.6x speedup.</p>
+            <div class="image-container">
+                
+                <p>An illustration highlighting the SIMD challenge with transcendental functions like `log()` and `atan2()`. It shows native AVX2 support for arithmetic operations but not for these functions, explaining the chosen hybrid scalar/vector approach to maintain accuracy and portability.</p>
+            </div>
+<pre>
+SIMD CHALLENGE: LOG() AND ATAN2()
+═══════════════════════════════════════════
+
+Problem: BEM kernel contains transcendental functions
+  G(P,Q) = -(1/2π) ln|P-Q|
+  
+  ∂G/∂n involves: atan2(dy, dx)
+
+AVX2 provides:
+  ✓ Arithmetic: _mm256_add_pd, _mm256_mul_pd, _mm256_sqrt_pd
+  ✗ Transcendental: No native _mm256_log_pd or _mm256_atan2_pd!
+
+Solutions Considered:
+
+Option 1: Intel SVML (Short Vector Math Library)
+  • Provides _mm256_log_pd, _mm256_atan2_pd
+  • ✗ Intel compiler only (not portable)
+  • ✗ Not available with GCC/Clang
+  
+Option 2: Polynomial Approximation
+  • log(x) ≈ Σ aₙxⁿ (Padé or Chebyshev)
+  • ✗ Insufficient accuracy (<10⁻⁶ required)
+  • ✗ Breaks near singularities (r→0)
+  
+Option 3: Lookup Tables
+  • Pre-compute log(r) for discretized r values
+  • ✗ Memory intensive
+  • ✗ Interpolation errors near singularities
+  
+Option 4: HYBRID Scalar/Vector ✓ (CHOSEN)
+  • Vectorize distance computations (40%)
+  • Fall back to scalar for log/atan2 (60%)
+  • Maintains full accuracy
+  • Portable across compilers
+
+Measured Performance:
+  Pure scalar: 547 seconds
+  Hybrid SIMD: 338 seconds
+  Speedup: 1.6× (theoretical 2.5×, efficiency 64%)
+  
+  Overall speedup: 0.4×3.8 + 0.6×1.0 = 2.1× (ideal)
+  Measured: 1.6× (accounting for overhead)
+  
+Alternatives considered but rejected:
+  ✗ Intel SVML: Non-portable (Intel-only compiler)
+  ✗ Polynomial approx: Insufficient precision (<10⁻⁶)
+  ✗ Lookup tables: Inaccurate near singularities
+  
+Decision: Accept hybrid scalar/vector approach
+  → 1.6× speedup while maintaining accuracy
+</pre>
+
+            <h3>Frame 4: Cumulative Effect (Levels 1-3)</h3>
+            <p>Combining OpenMP parallelism (Level 1), cache-aware blocking (Level 2), and SIMD vectorization (Level 3) leads to a cumulative speedup of 10.9x for the matrix assembly phase, reducing its time from 3,673 seconds to 338 seconds per layer.</p>
+            <div class="image-container">
+                
+                <p>A bar chart illustrating the cumulative speedup from Levels 1-3. It starts with the sequential baseline, then shows the speedup after OpenMP, followed by additional speedups from cache blocking and SIMD vectorization, culminating in a 10.9x total speedup for matrix assembly.</p>
+            </div>
+<pre>
+CUMULATIVE SPEEDUP FROM LEVELS 1-3
+═══════════════════════════════════════════
+
+Sequential baseline: 3,673 seconds per layer
+
+After Level 1 (OpenMP, P=6):
+  Time: 874 seconds
+  Speedup: 4.2×
+  ████████████████████
+  
+After Level 2 (Cache blocking, B=32):
+  Time: 547 seconds
+  Speedup: 6.7× (cumulative)
+  Additional: 1.6× from Level 2
+  ████████████████████████████████
+  
+After Level 3 (SIMD, AVX2):
+  Time: 338 seconds
+  Speedup: 10.9× (cumulative)
+  Additional: 1.6× from Level 3
+  ████████████████████████████████████████████
+
+Assembly optimization complete!
+Now combine with LAPACK (Level 4) for final 77× speedup.
+</pre>
+        </div>
+
+        <div class="section">
+            <h2>SEQUENCE 6: Level 4 - LAPACK Integration</h2>
+
+            <h3>Frame 1: Two-Phase Architecture</h3>
+            <p>The complete architecture consists of two phases: custom matrix assembly (Levels 1-3) and the LAPACK-optimized solve (Level 4). While assembly is memory-bound with 10.9x speedup, the LAPACK solve is compute-bound, achieving a remarkable 301x speedup, leading to a synergistic total speedup of 77x.</p>
+            <div class="image-container">
+                
+                <p>An infographic depicting the two-phase hybrid architecture. Phase 1 shows custom assembly (Levels 1-3) for matrices H and G. Phase 2 shows LAPACK integration (Level 4) for LU factorization and solving, illustrating the data flow and speedups for each phase.</p>
+            </div>
+<pre>
+COMPLETE HYBRID ARCHITECTURE
+═══════════════════════════════════════════
+
+PHASE 1: Custom Assembly (Levels 1-3)
+  ┌────────────────────────────────────────┐
+  │ Compute matrices H and G               │
+  │ • Memory-bound (8 FLOP/byte)           │
+  │ • N² independent elements              │
+  │ • Custom 3-level optimization          │
+  │ • Time: 338 s (from 3,673 s)           │
+  │ • Speedup: 10.9×                       │
+  └────────────────────────────────────────┘
+                    ↓
+          [H matrix, G matrix]
+                    ↓
+  ┌────────────────────────────────────────┐
+  │ Form system matrix A                   │
+  │ Apply boundary conditions              │
+  └────────────────────────────────────────┘
+                    ↓
+                [A matrix]
+                    ↓
+                    
+PHASE 2: LAPACK Solve (Level 4)
+  ┌────────────────────────────────────────┐
+  │ LU factorization: DGETRF(A)            │
+  │ • Compute-bound (50 FLOP/byte)         │
+  │ • O(N³) operations                     │
+  │ • Multi-threaded BLAS-3                │
+  │ • Time: 119 s (from 35,858 s)          │
+  │ • Speedup: 301×                        │
+  └────────────────────────────────────────┘
+                    ↓
+              [L, U matrices]
+                    ↓
+  ┌────────────────────────────────────────┐
+  │ Solve: DGETRS(L, U, b)                 │
+  │ x = solution vector (φ values)         │
+  └────────────────────────────────────────┘
+
+TOTAL SPEEDUP: 77× (10.9× × 301× synergy effect)
+</pre>
+
+            <h3>Frame 2: Thread Management</h3>
+            <p>To prevent CPU oversubscription, explicit thread control is used. OpenMP threads are active during custom assembly, while LAPACK threads are active during the solve phase. This ensures optimal core utilization without contention.</p>
+            <div class="image-container">
+                
+                <p>A diagram illustrating phase-based explicit thread control. Phase 1 shows OpenMP threads active for custom assembly while LAPACK is idle. Phase 2 shows LAPACK threads active for solving while OpenMP is idle, preventing oversubscription on 6 physical cores.</p>
+            </div>
+<pre>
+PHASE-BASED EXPLICIT THREAD CONTROL
+═══════════════════════════════════════════
+
+Key Problem: Prevent oversubscription!
+  OpenMP threads (6) + LAPACK threads (6) = 12 threads
+  But only 6 physical cores available!
+  → Context switching overhead → Performance degradation
+  
+Solution: Mutual exclusion (never both at once)
+
+PHASE 1: Custom Assembly
+  ┌─────────────────────────────────────┐
+  │ setenv OPENBLAS_NUM_THREADS 1       │
+  │                                     │
+  │ #pragma omp parallel num_threads(6) │
+  │ {                                   │
+  │     // Levels 1-3 computation       │
+  │ }                                   │
+  │                                     │
+  │ OpenMP:  ████ (6 threads active)    │
+  │ LAPACK:  ░░░░ (idle)                │
+  └─────────────────────────────────────┘
+            ↓
+  [Assembly complete, matrices ready]
+            ↓
+            
+PHASE 2: LAPACK Solve
+  ┌─────────────────────────────────────┐
+  │ setenv OPENBLAS_NUM_THREADS 6       │
+  │                                     │
+  │ // OpenMP threads idle here         │
+  │ LAPACKE_dgetrf(...);                │
+  │ LAPACKE_dgetrs(...);                │
+  │                                     │
+  │ OpenMP:  ░░░░ (idle)                │
+  │ LAPACK:  ████ (6 threads active)    │
+  └─────────────────────────────────────┘
+
+Result: Perfect core utilization!
+  CPU usage: 100% throughout both phases
+  No thread contention
+  No context switching overhead
+</pre>
+        </div>
+
+        <div class="section">
+            <h2>SEQUENCE 7: Complete System Animation</h2>
+
+            <h3>Frame 1: Timeline View (11 hours → 8.6 minutes)</h3>
+            <p>The transformation from sequential to four-level parallel processing is stark. The total time for a single layer drops from 11 hours to 8.6 minutes, representing a 77x speedup. For all 30 layers, the total runtime is reduced from 330 hours to 4.3 hours.</p>
+            <div class="image-container">
+                
+                <p>A timeline comparison showing the complete transformation from sequential to parallel processing. It illustrates the drastic reduction in time per layer from 11 hours (sequential) to 8.6 minutes (parallel), breaking down time spent on assembly and LU solve, resulting in a 77x speedup.</p>
+            </div>
+<pre>
+COMPLETE TRANSFORMATION: SEQUENTIAL → PARALLEL
+═══════════════════════════════════════════════
+
+BEFORE (Sequential baseline):
+Time scale: 0                            11 hours
+           ├─────────────────────────────────────┤
+           
+Assembly:  [████]  3,673 s (1.02 hr)
+LU Solve:  [████████████████████████] 35,858 s (9.96 hr)
+Other:     [ ] 55 s
+
+Total: 39,586 seconds = 11.0 hours per layer
+       ████████████████████████████████████████
+       
+       
+AFTER (Four-level parallel):
+Time scale: 0      8.6 minutes
+           ├───────────────┤
+           
+Assembly:  [██████] 338 s (5.6 min) ← Levels 1-3
+LU Solve:  [████] 119 s (2.0 min)   ← Level 4  
+Other:     [█] 57 s (0.95 min)
+
+Total: 514 seconds = 8.6 minutes per layer
+       ██
+
+Speedup: 11.0 hours / 8.6 minutes = 77×
+
+For M=30 layers:
+  Before: 330 hours (≈14 days)
+  After:  4.3 hours (half a workday!)
+  Speedup: 77×
+</pre>
+
+            <h3>Frame 2: Resource Utilization</h3>
+            <p>Parallel processing dramatically improves CPU utilization from 16.7% to 100%, while memory usage remains consistent. This leads to a 77x improvement in wall-clock time and a 12.8x improvement in energy efficiency per core.</p>
+            <div class="image-container">
+                
+                <p>A comparison of resource utilization (CPU, Memory, Time) between sequential and parallel processing. It visually represents the increase in CPU utilization (16.7% to 100%) and the dramatic decrease in time per layer, while showing consistent memory usage.</p>
+            </div>
+<pre>
+RESOURCE UTILIZATION COMPARISON
+═══════════════════════════════════════════
+
+SEQUENTIAL (1 core):
+  CPU:     ████░░░░░░░░░░░░░░░░ 16.7% (1/6 cores)
+  Memory:  ████████░░░░░░░░░░░░  25% (2.76/32 GB)
+  Time:    11 hours per layer
+
+PARALLEL (6 cores):
+  CPU:     ████████████████████ 100% (6/6 cores)
+  Memory:  ████████░░░░░░░░░░░░  25% (2.76/32 GB)
+  Time:    8.6 minutes per layer
+
+Efficiency:
+  CPU utilization: 16.7% → 100% (6× improvement)
+  Wall-clock time: 11 hr → 8.6 min (77× improvement)
+  Energy efficiency: 77/6 = 12.8× per core
+</pre>
+        </div>
+
+        <div class="section">
+            <h2>Summary: The Four-Level Hierarchy</h2>
+            <p>This comprehensive summary outlines each level of the hierarchical parallelization, detailing its strategy, benefits, and cumulative impact on the overall speedup.</p>
+            <div class="image-container">
+                
+                <p>A summary infographic detailing the four-level hierarchy: Level 0 (Contour-Layer Parallelism), Level 1 (Row-Level OpenMP Parallelism), Level 2 (Cache-Aware Blocking), Level 3 (SIMD Vectorization), and Level 4 (LAPACK Integration), showing individual and total speedups.</p>
+            </div>
+<pre>
+┌─────────────────────────────────────────────────────────────┐
+│ LEVEL 0: Contour-Layer Parallelism                          │
+│   Current: Sequential (memory-limited, 32 GB)               │
+│   M = 30 elevation layers (between N=31 contours)           │
+│   Each layer: BEM domain bounded by 2 contour lines         │
+│   Future:  Parallel (30× with 128 GB RAM)                   │
+│   Benefit: Coarse-grained computational independence        │
+│                                                             │
+│  ┌──────────────────────────────────────────────────────┐   │
+│  │ LEVEL 1: Row-Level OpenMP Parallelism                │   │
+│  │   Parallelization: #pragma omp parallel for          │   │
+│  │   Threads: P = 6, static scheduling                  │   │
+│  │   Benefit: 4.2× speedup (70% efficiency)             │   │
+│  │                                                      │   │
+│  │  ┌──────────────────────────────────────────────┐    │   │
+│  │  │ LEVEL 2: Cache-Aware Blocking                │    │   │
+│  │  │   Transformation: Loop tiling/blocking       │    │   │
+│  │  │   Block size: B = 32 (fits in L2 cache)      │    │   │
+│  │  │   Benefit: 1.6× additional (6.7× cumulative) │    │   │
+│  │  │                                              │    │   │
+│  │  │  ┌─────────────────────────────────────┐     │    │   │
+│  │  │  │ LEVEL 3: SIMD Vectorization (AVX2)  │     │    │   │
+│  │  │  │   Instructions: AVX2 intrinsics     │     │    │   │
+│  │  │  │   Width: 256-bit (4× double)        │     │    │   │
+│  │  │  │   Benefit: 1.6× additional (10.9×)  │     │    │   │
+│  │  │  └─────────────────────────────────────┘     │    │   │
+│  │  └──────────────────────────────────────────────┘    │   │
+│  └──────────────────────────────────────────────────────┘   │
+│                                                             │
+│  + LEVEL 4: LAPACK Integration (301× solver speedup)        │
+└─────────────────────────────────────────────────────────────┘
+
+TOTAL SYSTEM SPEEDUP: 77× per layer (measured)
+  Assembly: 3,673 s → 338 s (10.9×)
+  Solver:   35,858 s → 119 s (301×)
+  Total:    39,586 s → 514 s (77.0×)
+  
+For M=30 layers (N=31 contours):
+  Sequential: 330 hours
+  Parallel: 4.3 hours
+  Speedup: 77×
+
+Prediction accuracy: 77.5× (Amdahl's Law) vs 77.0× (measured) = 0.6% error
+</pre>
+        </div>
+
+        <footer>
+            <p><strong>END OF VISUAL GUIDE</strong></p>
+            <p><strong>Next:</strong> Update Section III text to match this understanding!</p>
+        </footer>
+    </div>
+</body>
+</html>
+```http://googleusercontent.com/image_generation_content/0

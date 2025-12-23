@@ -1,0 +1,870 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Parallel BEM: 4-Level Interactive Guide</title>
+    <style>
+        /* --- Global Styles & Fonts --- */
+        @import url('https://fonts.googleapis.com/css2?family=Sarabun:wght@300;400;500;700&display=swap');
+
+        :root {
+            --font-main: 'Sarabun', sans-serif;
+            --color-bg: #f4f7f6;
+            --color-card: #ffffff;
+            --color-text: #333;
+            --color-header: #1a237e; /* Deep Blue */
+            --color-accent1: #007bff; /* Bright Blue */
+            --color-accent2: #28a745; /* Green */
+            --color-accent3: #ffc107; /* Yellow */
+            --color-accent4: #6f42c1; /* Purple */
+            --color-problem: #d9534f; /* Red */
+            --color-code-bg: #2d2d2d;
+            --color-code-text: #f8f8f2;
+            --shadow: 0 4px 12px rgba(0,0,0,0.05);
+        }
+
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+        }
+
+        body {
+            font-family: var(--font-main);
+            background-color: var(--color-bg);
+            color: var(--color-text);
+            line-height: 1.7;
+        }
+
+        /* --- Main Layout --- */
+        .container {
+            max-width: 1200px;
+            margin: 0 auto;
+            padding: 20px;
+        }
+
+        header {
+            background: linear-gradient(135deg, var(--color-header), #3949ab);
+            color: white;
+            padding: 40px 20px;
+            text-align: center;
+            border-radius: 0 0 16px 16px;
+            box-shadow: var(--shadow);
+        }
+        
+        header h1 {
+            font-size: 2.8rem;
+            font-weight: 700;
+            margin-bottom: 10px;
+        }
+
+        header p {
+            font-size: 1.3rem;
+            font-weight: 300;
+            opacity: 0.9;
+        }
+
+        section {
+            background: var(--color-card);
+            margin-top: 25px;
+            padding: 30px;
+            border-radius: 12px;
+            box-shadow: var(--shadow);
+        }
+
+        h2 {
+            font-size: 2rem;
+            font-weight: 700;
+            color: var(--color-header);
+            margin-bottom: 20px;
+            padding-bottom: 10px;
+            border-bottom: 3px solid var(--color-accent1);
+            display: flex;
+            align-items: center;
+        }
+        
+        h2 .icon {
+            font-size: 2.2rem;
+            margin-right: 15px;
+        }
+
+        h3 {
+            font-size: 1.5rem;
+            font-weight: 700;
+            color: #3f51b5; /* Indigo */
+            margin-top: 20px;
+            margin-bottom: 10px;
+        }
+        
+        .label {
+            font-weight: 700;
+            color: #555;
+            margin-top: 10px;
+        }
+        
+        .value {
+            font-size: 1.1rem;
+            font-weight: 500;
+        }
+
+        /* --- Hero Section (The Big Win) --- */
+        #hero {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+            gap: 20px;
+            text-align: center;
+        }
+
+        .hero-box {
+            padding: 25px;
+            border-radius: 10px;
+            border-bottom: 5px solid;
+            transition: transform 0.2s ease, box-shadow 0.2s ease;
+        }
+        
+        .hero-box:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 8px 20px rgba(0,0,0,0.08);
+        }
+        
+        .hero-box .icon {
+            font-size: 3rem;
+        }
+        
+        .hero-box .label {
+            font-size: 1.1rem;
+            font-weight: 400;
+            margin-bottom: 5px;
+            margin-top: 0;
+        }
+
+        .hero-box .value {
+            font-size: 2.5rem;
+            font-weight: 700;
+        }
+
+        #hero-before {
+            background-color: #fff4f4;
+            color: var(--color-problem);
+            border-color: var(--color-problem);
+        }
+        
+        #hero-after {
+            background-color: #f6fff5;
+            color: var(--color-accent2);
+            border-color: var(--color-accent2);
+        }
+        
+        #hero-speedup {
+            background-color: #f5f8ff;
+            color: var(--color-accent1);
+            border-color: var(--color-accent1);
+        }
+
+        /* --- Timeline Visualization --- */
+        .timeline {
+            width: 100%;
+            margin-top: 15px;
+        }
+        
+        .timeline-label {
+            font-weight: 500;
+            margin-bottom: 8px;
+            display: flex;
+            justify-content: space-between;
+        }
+        
+        .bar {
+            width: 100%;
+            height: 40px;
+            background-color: #e0e0e0;
+            border-radius: 8px;
+            overflow: hidden;
+            display: flex;
+            box-shadow: inset 0 2px 4px rgba(0,0,0,0.1);
+        }
+        
+        .bar-segment {
+            height: 100%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: white;
+            font-weight: 700;
+            font-size: 0.9rem;
+            overflow: hidden;
+            white-space: nowrap;
+            padding: 0 10px;
+            transition: all 0.3s ease;
+        }
+        
+        .bar-segment:hover {
+            opacity: 0.8;
+            transform: scale(1.02);
+        }
+        
+        /* Before: 1.02h (9.27%) + 9.96h (90.73%) */
+        .bar-assembly-before {
+            width: 9.27%;
+            background-color: #f57f17; /* Yellow-Orange */
+        }
+        .bar-solve-before {
+            width: 90.73%;
+            background-color: var(--color-problem); /* Red */
+        }
+        
+        /* After: 5.6m (65.1%) + 2.0m (23.3%) + 0.95m (11.6%) */
+        .bar-assembly-after {
+            width: 65.1%;
+            background-color: var(--color-accent1);
+        }
+        .bar-solve-after {
+            width: 23.3%;
+            background-color: var(--color-accent2);
+        }
+        .bar-other-after {
+            width: 11.6%;
+            background-color: #757575; /* Gray */
+        }
+
+        /* --- Key Concept Clarification --- */
+        #concept {
+            background: #fff9e6; /* Light Yellow */
+            border-left: 6px solid var(--color-accent3);
+        }
+        
+        #concept h2 {
+            color: #e65100; /* Dark Orange */
+            border-bottom: none;
+        }
+        
+        #concept p {
+            font-size: 1.1rem;
+        }
+        
+        .concept-grid {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 20px;
+            margin-top: 15px;
+        }
+        
+        .concept-box {
+            padding: 15px;
+            border-radius: 8px;
+        }
+        
+        .concept-box h4 {
+            font-size: 1.1rem;
+            font-weight: 700;
+            margin-bottom: 5px;
+        }
+        
+        .concept-box.old {
+            background: #ffebee;
+            color: #b71c1c;
+            text-decoration: line-through;
+        }
+        
+        .concept-box.new {
+            background: #e8f5e9;
+            color: #1b5e20;
+        }
+
+        /* --- Two-Phase Architecture --- */
+        #phases {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 25px;
+            align-items: stretch;
+        }
+        
+        .phase-card {
+            padding: 25px;
+            border-radius: 10px;
+            border: 1px solid #ddd;
+            display: flex;
+            flex-direction: column;
+        }
+        
+        .phase-card h3 {
+            margin-top: 0;
+            display: flex;
+            align-items: center;
+        }
+        
+        .phase-card .icon {
+            font-size: 1.8rem;
+            margin-right: 10px;
+        }
+
+        #phase-assembly {
+            background: #e3f2fd;
+        }
+        #phase-assembly h3 { color: #0d47a1; }
+        
+        #phase-solve {
+            background: #e8f5e9;
+        }
+        #phase-solve h3 { color: #1b5e20; }
+        
+        .speedup-box {
+            font-size: 2rem;
+            font-weight: 700;
+            text-align: center;
+            margin: 15px 0;
+            padding: 10px;
+            border-radius: 8px;
+            color: white;
+        }
+        
+        #phase-assembly .speedup-box { background: var(--color-accent1); }
+        #phase-solve .speedup-box { background: var(--color-accent2); }
+        
+        .time-box {
+            text-align: center;
+            margin-top: auto; /* Pushes to bottom */
+            padding-top: 15px;
+        }
+        
+        .time-box .time-old {
+            text-decoration: line-through;
+            color: #777;
+        }
+        
+        .time-box .time-new {
+            font-size: 1.3rem;
+            font-weight: 700;
+        }
+
+        ul {
+            list-style-position: inside;
+            padding-left: 10px;
+            margin-bottom: 10px;
+        }
+
+        /* --- Interactive Tabs --- */
+        .tabs {
+            display: flex;
+            flex-wrap: wrap;
+            border-bottom: 2px solid #ddd;
+            margin-bottom: 20px;
+        }
+        
+        .tab-link {
+            padding: 12px 20px;
+            cursor: pointer;
+            font-size: 1.1rem;
+            font-weight: 500;
+            color: #555;
+            border: none;
+            background: none;
+            border-bottom: 3px solid transparent;
+            margin-bottom: -2px;
+            transition: all 0.2s ease;
+        }
+        
+        .tab-link:hover {
+            background: #f0f0f0;
+        }
+        
+        .tab-link.active {
+            color: var(--color-header);
+            font-weight: 700;
+        }
+        
+        /* Dynamic border colors for active tabs */
+        #tab-l0.active { border-color: #e53935; } /* Red */
+        #tab-l1.active { border-color: var(--color-accent1); } /* Blue */
+        #tab-l2.active { border-color: var(--color-accent3); } /* Yellow */
+        #tab-l3.active { border-color: var(--color-accent4); } /* Purple */
+
+        .tab-content {
+            display: none;
+            animation: fadeIn 0.5s;
+        }
+        
+        .tab-content.active {
+            display: block;
+        }
+        
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(10px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+        
+        .level-grid {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 20px;
+        }
+        
+        .level-grid .col-full {
+            grid-column: 1 / -1;
+        }
+
+        /* --- Code Snippets --- */
+        pre {
+            background: var(--color-code-bg);
+            color: var(--color-code-text);
+            padding: 15px;
+            border-radius: 8px;
+            overflow-x: auto;
+            font-family: 'Courier New', Courier, monospace;
+            font-size: 0.95rem;
+            margin-top: 15px;
+            border: 1px solid #444;
+        }
+        
+        pre .comment { color: #6272a4; } /* Comment */
+        pre .pragma { color: #ff79c6; } /* Pink */
+        pre .keyword { color: #8be9fd; } /* Cyan */
+        pre .function { color: #50fa7b; } /* Green */
+        pre .var { color: #f8f8f2; } /* White */
+        pre .string { color: #f1fa8c; } /* Yellow */
+
+        /* --- Level 4 & Thread Management --- */
+        #thread-management {
+            background-image: linear-gradient(to right, #e0f2f1, #f3e5f5);
+        }
+        
+        .thread-grid {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 20px;
+            margin-top: 20px;
+        }
+        
+        .thread-card {
+            background: var(--color-card);
+            padding: 20px;
+            border-radius: 8px;
+            border-top: 5px solid;
+        }
+        
+        #thread-phase1 { border-color: var(--color-accent1); }
+        #thread-phase2 { border-color: var(--color-accent2); }
+
+        /* --- Summary Diagram --- */
+        #overview-diagram {
+            background: var(--color-code-bg);
+            color: var(--color-code-text);
+            padding: 20px;
+            border-radius: 8px;
+            font-family: 'Courier New', Courier, monospace;
+            font-size: 0.95rem;
+        }
+        
+        .level-box {
+            border: 1px dashed #999;
+            padding: 15px;
+            margin-top: 10px;
+        }
+        .level-box strong { color: #f1fa8c; /* Yellow */ }
+        .level-box-0 { border-color: #ff5555; /* Red */ }
+        .level-box-1 { border-color: #8be9fd; /* Cyan */ }
+        .level-box-2 { border-color: #ffb86c; /* Orange */ }
+        .level-box-3 { border-color: #50fa7b; /* Green */ }
+        .level-box-4 { border-color: #bd93f9; /* Purple */ }
+
+        /* --- Footer --- */
+        footer {
+            text-align: center;
+            margin-top: 30px;
+            padding: 20px;
+            font-size: 0.9rem;
+            color: #777;
+        }
+
+        /* --- Responsive Design --- */
+        @media (max-width: 992px) {
+            #phases, .level-grid, .thread-grid, .concept-grid {
+                grid-template-columns: 1fr;
+            }
+        }
+        
+        @media (max-width: 768px) {
+            header h1 {
+                font-size: 2.2rem;
+            }
+            header p {
+                font-size: 1.1rem;
+            }
+            
+            #hero {
+                grid-template-columns: 1fr;
+            }
+            
+            .bar-segment {
+                font-size: 0.7rem;
+            }
+            
+            h2 {
+                font-size: 1.7rem;
+            }
+            
+            h2 .icon {
+                font-size: 1.8rem;
+            }
+            
+            .tabs {
+                justify-content: center;
+            }
+            
+            .tab-link {
+                flex-grow: 1;
+                text-align: center;
+            }
+        }
+    </style>
+</head>
+<body>
+
+    <header>
+        <h1>การปฏิวัติการประมวลผล BEM</h1>
+        <p>จาก 330 ชั่วโมง (14 วัน) สู่ 4.3 ชั่วโมง</p>
+    </header>
+
+    <div class="container">
+
+        <section id="hero">
+            <div class="hero-box" id="hero-before">
+                <div class="icon">⏰</div>
+                <div class="label">เวลาเดิม (Sequential)</div>
+                <div class="value">330 ชั่วโมง</div>
+            </div>
+            <div class="hero-box" id="hero-after">
+                <div class="icon">⚡️</div>
+                <div class="label">เวลาใหม่ (Parallel)</div>
+                <div class="value">4.3 ชั่วโมง</div>
+            </div>
+            <div class="hero-box" id="hero-speedup">
+                <div class="icon">📈</div>
+                <div class="label">อัตราเร่ง (Speedup)</div>
+                <div class="value">77 เท่า</div>
+            </div>
+        </section>
+
+        <section id="timeline-vis">
+            <h2><span class="icon">📊</span>ภาพรวมการลดเวลา (ต่อ 1 Layer)</h2>
+            <p>การประมวลผลสำหรับ 1 ชั้นข้อมูล (จาก M=30) ลดลงจาก 11 ชั่วโมง เหลือเพียง 8.6 นาที</p>
+
+            <div class="timeline" id="timeline-before">
+                <div class="timeline-label">
+                    <span><strong>ก่อน (Sequential):</strong> 11.0 ชั่วโมง (39,586 วินาที)</span>
+                </div>
+                <div class="bar">
+                    <div class="bar-segment bar-assembly-before" title="Assembly: 1.02 ชม.">Assembly (1.02 ชม.)</div>
+                    <div class="bar-segment bar-solve-before" title="LU Solve: 9.96 ชม.">LU Solve (9.96 ชม.)</div>
+                </div>
+            </div>
+
+            <div class="timeline" id="timeline-after">
+                <div class="timeline-label">
+                    <span><strong>หลัง (Parallel):</strong> 8.6 นาที (514 วินาที)</span>
+                </div>
+                <div class="bar">
+                    <div class="bar-segment bar-assembly-after" title="Assembly: 5.6 นาที">Assembly (5.6 นาที)</div>
+                    <div class="bar-segment bar-solve-after" title="LU Solve: 2.0 นาที">LU Solve (2.0 นาที)</div>
+                    <div class="bar-segment bar-other-after" title="Other: 0.95 นาที">Other</div>
+                </div>
+            </div>
+        </section>
+
+        <section id="concept">
+            <h2><span class="icon">🏔️</span>นิยามสำคัญ: "Zone" คืออะไร?</h2>
+            <p>นี่คือการแก้ไขที่สำคัญที่สุด: <strong>"Zone" = "Layer" (ชั้นข้อมูล)</strong> ที่อยู่ระหว่างเส้น Contour สองเส้นที่อยู่ติดกัน.</p>
+            <ul>
+                <li>Zone zᵢ ถูกล้อมรอบด้วย Contour Cᵢ (บน) และ Cᵢ₊₁ (ล่าง).</li>
+                <li>M=30 zones/layers หมายถึงมี N=31 เส้น contours.</li>
+                <li>แต่ละ Zone คือโดเมนการคำนวณ BEM อิสระ 1 โดเมน.</li>
+            </ul>
+            <div class="concept-grid">
+                <div class="concept-box old">
+                    <h4>OLD: Physical Independence</h4>
+                    <p>เข้าใจว่าน้ำในแต่ละ Zone ไม่เกี่ยวกัน</p>
+                </div>
+                <div class="concept-box new">
+                    <h4>NEW: Computational Independence</h4>
+                    <p><strong>ถูกต้อง:</strong> แม้น้ำจะไหล "เชื่อมต่อ" กัน แต่ปัญหา BEM (∇²h=0) ของแต่ละชั้นนั้น "เป็นอิสระ" ต่อกัน.</p>
+                </div>
+            </div>
+        </section>
+        
+        <section id="phases-section">
+            <h2><span class="icon">🏛️</span>สถาปัตยกรรม 2 เฟส: "สร้าง" และ "แก้"</h2>
+            <p>หัวใจของความเร็ว 77x มาจากการเพิ่มประสิทธิภาพใน 2 ส่วนที่แตกต่างกันโดยสิ้นเชิง:</p>
+            <div id="phases">
+                <div class="phase-card" id="phase-assembly">
+                    <h3><span class="icon">🛠️</span>Phase 1: Matrix Assembly (N²)</h3>
+                    <p>สร้างเมทริกซ์ H และ G (Memory-bound) โดยใช้การเพิ่มประสิทธิภาพ 3 ระดับ (L1-L3).</p>
+                    <ul>
+                        <li>Level 1 (OpenMP): <strong>4.2x</strong></li>
+                        <li>Level 2 (Cache): <strong>1.6x</strong> (สะสม 6.7x)</li>
+                        <li>Level 3 (SIMD): <strong>1.6x</strong> (สะสม 10.9x)</li>
+                    </ul>
+                    <div class="speedup-box">เร่งความเร็ว 10.9 เท่า</div>
+                    <div class="time-box">
+                        <span class="time-old">3,673 วินาที</span> → <span class="time-new">338 วินาที</span>
+                    </div>
+                </div>
+                <div class="phase-card" id="phase-solve">
+                    <h3><span class="icon">🧮</span>Phase 2: LAPACK Solve (N³)</h3>
+                    <p>แก้ระบบสมการ Ax=b (Compute-bound) โดยใช้ LAPACK ที่เร่งความเร็วด้วย BLAS (Level 4).</p>
+                    <ul>
+                        <li>ใช้ <strong>DGETRF</strong> (LU Factorization)</li>
+                        <li>ใช้ <strong>DGETRS</strong> (Solve)</li>
+                        <li>ใช้ Multi-threaded BLAS-3</li>
+                    </ul>
+                    <div class="speedup-box">เร่งความเร็ว 301 เท่า</div>
+                    <div class="time-box">
+                        <span class="time-old">35,858 วินาที</span> → <span class="time-new">119 วินาที</span>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <section id="levels-interactive">
+            <h2><span class="icon">🔬</span>เจาะลึก 4 ระดับแห่งการเพิ่มประสิทธิภาพ (Interactive)</h2>
+            <p>คลิกที่แท็บเพื่อดูรายละเอียดของแต่ละระดับ:</p>
+
+            <div class="tabs">
+                <button class="tab-link active" onclick="openLevel(event, 'level-0')" id="tab-l0">Level 0: Layers</button>
+                <button class="tab-link" onclick="openLevel(event, 'level-1')" id="tab-l1">Level 1: OpenMP</button>
+                <button class="tab-link" onclick="openLevel(event, 'level-2')" id="tab-l2">Level 2: Cache</button>
+                <button class="tab-link" onclick="openLevel(event, 'level-3')" id="tab-l3">Level 3: SIMD</button>
+            </div>
+
+            <div id="level-0" class="tab-content active">
+                <h3>Level 0: Contour-Layer Parallelism</h3>
+                <p>ระดับนี้คือการมองภาพรวมของปัญหา M=30 Layers.</p>
+                <div class="level-grid">
+                    <div>
+                        <span class="label">หลักการ:</span>
+                        <span class="value">แต่ละ Layer (zᵢ) เป็นโดเมน BEM ที่เป็นอิสระต่อกัน (Computational Independence). ระบบเมทริกซ์สำหรับ Layer zᵢ ขึ้นอยู่กับเรขาคณิตของ Cᵢ และ Cᵢ₊₁ เท่านั้น.</span>
+                        
+                        <span class="label">สถานะปัจจุบัน (Sequential):</span>
+                        <span class="value">ประมวลผลทีละชั้น (Layer 1 → Layer 2 → ...) เนื่องจากข้อจำกัด 32 GB RAM (30 layers * 2.76GB/layer ≈ 83GB).</span>
+                        
+                        <span class="label">อนาคต (Parallel):</span>
+                        <span class="value">หากมี 128 GB RAM เราสามารถประมวลผลทั้ง 30 layers พร้อมกันได้.
+                        <strong>อัตราเร่งเพิ่มเติม: 30 เท่า!</strong> (จาก 4.3 ชั่วโมง → 8.6 นาที)</span>
+                    </div>
+                    <div>
+                        <span class="label">โค้ดปัจจุบัน (Sequential):</span>
+                        <pre><span class="comment">// Sequential loop over elevation layers</span>
+<span class="keyword">for</span> (<span class="keyword">int</span> k = 0; k < M; k++) {
+    <span class="function">solve_layer_bem</span>(&layers[k], 
+                    &contours[k],     <span class="comment">// Upper</span>
+                    &contours[k+1]);  <span class="comment">// Lower</span>
+}</pre>
+                        <span class="label">โค้ดในอนาคต (Parallel):</span>
+                        <pre><span class="comment">// Parallel loop (needs > 83GB RAM)</span>
+<span class="pragma">#pragma omp parallel for</span> <span class="comment">schedule(dynamic)</span>
+<span class="keyword">for</span> (<span class="keyword">int</span> k = 0; k < M; k++) {
+    <span class="function">solve_layer_bem</span>(&layers[k], ...);
+}</pre>
+                    </div>
+                </div>
+            </div>
+
+            <div id="level-1" class="tab-content">
+                <h3>Level 1: Row-Level OpenMP Parallelism</h3>
+                <p>ภายใน 1 Layer, เราเร่งการสร้างเมทริกซ์ N×N (N=10,740).</p>
+                <div class="level-grid">
+                    <div>
+                        <span class="label">หลักการ:</span>
+                        <span class="value">การคำนวณแต่ละแถว (Row i) ของเมทริกซ์ H และ G เป็นอิสระจากแถวอื่น.</span>
+                        
+                        <span class="label">เครื่องมือ:</span>
+                        <span class="value">OpenMP (P=6 threads) แบ่ง N=10,740 แถว ให้ 6 cores ช่วยกันทำ.</span>
+                        
+                        <span class="label">ผลลัพธ์:</span>
+                        <span class="value"><strong>Speedup 4.2x</strong> (จาก 3,673s → 874s). ไม่ถึง 6x ตามทฤษฎี (Efficiency 70%) เนื่องจาก Memory bandwidth saturation และ Load imbalance.</span>
+                    </div>
+                    <div>
+                        <span class="label">โค้ด (จาก sequential...):</span>
+                        <pre><span class="keyword">for</span> (<span class="keyword">int</span> i = 0; i < N; i++) {
+    <span class="function">compute_matrix_row</span>(i, ...);
+}</pre>
+                        <span class="label">...สู่ Parallel:</span>
+                        <pre><span class="pragma">#pragma omp parallel for</span> <span class="comment">schedule(static) num_threads(6)</span>
+<span class="keyword">for</span> (<span class="keyword">int</span> i = 0; i < N; i++) {
+    <span class="function">compute_matrix_row</span>(i, ...);
+}</pre>
+                    </div>
+                </div>
+            </div>
+
+            <div id="level-2" class="tab-content">
+                <h3>Level 2: Cache-Aware Blocking</h3>
+                <p>แก้ปัญหา "คอขวด" ที่เกิดจาก Level 1 (Memory Bandwidth Saturation).</p>
+                <div class="level-grid">
+                    <div>
+                        <span class="label">ปัญหา:</span>
+                        <span class="value">การประมวลผลแบบ Row-major (ทีละแถว) ทำให้เกิด Cache Thrashing. ข้อมูล Source point (xᵢ) ถูกโหลดซ้ำๆ จาก DRAM N ครั้ง.
+                        <strong>L2 Cache Miss Rate: 42%</strong>.</span>
+                        
+                        <span class="label">วิธีแก้ (Tiling):</span>
+                        <span class="value">เปลี่ยนลำดับการคำนวณเป็นบล็อก B×B (B=32). โหลดข้อมูล Source/Target B รายการเข้า L2 Cache และใช้ซ้ำ B² ครั้ง.</span>
+                        
+                        <span class="label">ผลลัพธ์:</span>
+                        <span class="value"><strong>L2 Cache Miss Rate ลดเหลือ 12%</strong>. ลดการเข้าถึง DRAM ลง 32x.
+                        <strong>Speedup เพิ่มเติม 1.6x</strong> (จาก 874s → 547s).</span>
+                    </div>
+                    <div>
+                        <span class="label">โค้ด (Blocked Loop):</span>
+                        <pre><span class="preprocessor">#define BLOCK_SIZE 32</span>
+<span class="comment">// วนลูป 2 ชั้นพร้อมกัน (Tiling)</span>
+<span class="pragma">#pragma omp parallel for</span> <span class="keyword">collapse(2)</span>
+<span class="keyword">for</span> (<span class="keyword">int</span> i_block = 0; i_block < N; i_block += BLOCK_SIZE) {
+    <span class="keyword">for</span> (<span class="keyword">int</span> j_block = 0; j_block < N; j_block += BLOCK_SIZE) {
+        
+        <span class="comment">// Inner loops (B x B)
+        // ข้อมูลจะอยู่ใน L2 Cache</span>
+        <span class="keyword">for</span> (<span class="keyword">int</span> i = i_block; i < i_end; i++) {
+            <span class="keyword">for</span> (<span class="keyword">int</span> j = j_block; j < j_end; j++) {
+                H[i][j] = <span class="function">gauss_integrate_16</span>(...);
+            }
+        }
+    }
+}</pre>
+                    </div>
+                </div>
+            </div>
+
+            <div id="level-3" class="tab-content">
+                <h3>Level 3: SIMD Vectorization (AVX2)</h3>
+                <p>ทำการคำนวณหลายค่าพร้อมกันภายใน 1 คำสั่ง CPU (Single Instruction, Multiple Data).</p>
+                <div class="level-grid">
+                    <div>
+                        <span class="label">หลักการ:</span>
+                        <span class="value">ใช้ AVX2 (256-bit registers) เพื่อประมวลผล 4 doubles (64-bit) พร้อมกัน. เช่น การคำนวณ 16-point Gaussian Quadrature จะวนลูปเพียง 4 ครั้ง (ครั้งละ 4 points) แทนที่จะเป็น 16 ครั้ง.</span>
+                        
+                        <span class="label">ความท้าทาย:</span>
+                        <span class="value">AVX2 ไม่มีคำสั่งเนทีฟสำหรับ <code>log()</code> หรือ <code>atan2()</code> ซึ่งจำเป็นสำหรับ BEM Kernel.</span>
+                        
+                        <span class="label">วิธีแก้ (Hybrid):</span>
+                        <span class="value">ใช้แนวทาง "Hybrid Scalar/Vector". ส่วนที่เป็นพีชคณิต (บวก, ลบ, คูณ, sqrt) จะทำแบบ Vector (เร็ว) และส่วนที่เป็น <code>log/atan2</code> จะทำแบบ Scalar (ช้า แต่แม่นยำ).</span>
+                        
+                        <span class="label">ผลลัพธ์:</span>
+                        <span class="value"><strong>Speedup เพิ่มเติม 1.6x</strong> (จาก 547s → 338s).
+                        <strong>รวม 3 ระดับ (L1-L3): Speedup 10.9x</strong>.</span>
+                    </div>
+                    <div>
+                        <span class="label">โค้ด (Scalar):</span>
+                        <pre><span class="var">r[k]</span> = <span class="function">sqrt</span>(r2[k]);</pre>
+                        
+                        <span class="label">โค้ด (Vectorized AVX2):</span>
+                        <pre><span class="comment">// คำนวณ 4 'r' พร้อมกัน</span>
+<span class="var">__m256d r_vec</span> = <span class="function">_mm256_sqrt_pd</span>(<span class="var">r2_vec</span>);</pre>
+                        
+                        <span class="label">Hybrid (Pseudo-code):</span>
+                        <pre><span class="comment">// Vectorize distance/sqrt</span>
+<span class="var">r_vec</span> = <span class="function">_mm256_sqrt_pd</span>(<span class="var">r2_vec</span>);
+
+<span class="comment">// Fallback to scalar for log</span>
+<span class="keyword">for</span> (<span class="keyword">int</span> k=0; k<4; k++) {
+    <span class="var">G_scalar</span>[k] = -0.159 * <span class="function">log</span>(<span class="var">r_vec</span>[k]);
+}</pre>
+                    </div>
+                </div>
+            </div>
+
+        </section>
+        
+        <section id="thread-management">
+            <h2><span class="icon">🧠</span>Level 4 & การจัดการ Thread อัจฉริยะ</h2>
+            <p>นี่คือส่วนสำคัญที่ทำให้ Phase 1 และ Phase 2 ทำงานร่วมกันได้โดยไม่ "แย่ง" Cores กัน (Oversubscription).</p>
+            <div class="thread-grid">
+                <div class="thread-card" id="thread-phase1">
+                    <h4>Phase 1: Assembly (Levels 1-3)</h4>
+                    <p>เราต้องการให้ OpenMP (L1-L3) ใช้ 6 Cores แต่ LAPACK (L4) ต้อง "เงียบ".</p>
+                    <pre><span class="comment">// บังคับให้ LAPACK/OpenBLAS ใช้ 1 thread</span>
+<span class="function">setenv</span>(<span class="string">"OPENBLAS_NUM_THREADS"</span>, <span class="string">"1"</span>);
+
+<span class="comment">// สั่งให้ OpenMP ของเราใช้ 6 threads</span>
+<span class="pragma">#pragma omp parallel num_threads(6)</span>
+{
+    <span class="comment">// ... L1-L3 Assembly ...</span>
+}
+<span class="comment">// CPU Cores 0-5: 100% (OpenMP)</span>
+</pre>
+                </div>
+                <div class="thread-card" id="thread-phase2">
+                    <h4>Phase 2: Solve (Level 4)</h4>
+                    <p>เมื่องาน Assembly เสร็จ เราจะ "ปลุก" LAPACK ให้ใช้ 6 Cores และ OpenMP ของเราจะ "เงียบ".</p>
+                    <pre><span class="comment">// บังคับให้ LAPACK/OpenBLAS ใช้ 6 threads</span>
+<span class="function">setenv</span>(<span class="string">"OPENBLAS_NUM_THREADS"</span>, <span class="string">"6"</span>);
+
+<span class="comment">// ... OpenMP ของเรา idle ...</span>
+
+<span class="comment">// LAPACK (DGETRF) ทำงานเต็ม 6 Cores</span>
+<span class="function">LAPACKE_dgetrf</span>(...);
+<span class="function">LAPACKE_dgetrs</span>(...);
+<span class="comment">// CPU Cores 0-5: 100% (LAPACK)</span>
+</pre>
+                </div>
+            </div>
+            <p style="text-align: center; margin-top: 20px; font-size: 1.2rem; font-weight: 700;"><strong>ผลลัพธ์:</strong> ใช้งาน CPU 100% ตลอดเวลา โดยไม่มี Thread แย่งกันทำงาน! 🚀</p>
+        </section>
+
+        <section id="summary-diagram">
+            <h2><span class="icon">🏗️</span>สรุปโครงสร้างสถาปัตยกรรม 4 ระดับ</h2>
+            <div id="overview-diagram">
+                <div class="level-box level-box-0">
+                    <strong>LEVEL 0: Contour-Layer Parallelism (M=30 Layers)</strong>
+                    <div style="font-size: 0.9em;">(ปัจจุบัน Sequential, อนาคต Parallel 30x)</div>
+                    <div class="level-box level-box-1">
+                        <strong>LEVEL 1: Row-Level OpenMP (P=6 Threads, 4.2x)</strong>
+                        <div class="level-box level-box-2">
+                            <strong>LEVEL 2: Cache-Aware Blocking (B=32 Tiles, 1.6x)</strong>
+                            <div class="level-box level-box-3">
+                                <strong>LEVEL 3: SIMD Vectorization (AVX2, 1.6x)</strong>
+                                <div style="font-size: 0.9em;">(รวม L1-L3 = 10.9x Speedup)</div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                <div class="level-box level-box-4" style="margin-top: 20px;">
+                    <strong>+ LEVEL 4: LAPACK Integration (Solver, 301x)</strong>
+                </div>
+            </div>
+        </section>
+
+    </div>
+
+    <footer>
+        <p>Infographic by Parallel BEM | Based on Document Version: November 7, 2025</p>
+    </footer>
+
+    <script>
+        function openLevel(evt, levelName) {
+            // Get all elements with class="tab-content" and hide them
+            var tabcontent = document.getElementsByClassName("tab-content");
+            for (var i = 0; i < tabcontent.length; i++) {
+                tabcontent[i].style.display = "none";
+                tabcontent[i].classList.remove("active");
+            }
+
+            // Get all elements with class="tab-link" and remove the class "active"
+            var tablinks = document.getElementsByClassName("tab-link");
+            for (var i = 0; i < tablinks.length; i++) {
+                tablinks[i].classList.remove("active");
+            }
+
+            // Show the current tab, and add an "active" class to the button that opened the tab
+            document.getElementById(levelName).style.display = "block";
+            document.getElementById(levelName).classList.add("active");
+            evt.currentTarget.classList.add("active");
+        }
+        
+        // Activate the default tab
+        document.addEventListener("DOMContentLoaded", function() {
+            document.getElementById("tab-l0").click();
+        });
+    </script>
+
+</body>
+</html>

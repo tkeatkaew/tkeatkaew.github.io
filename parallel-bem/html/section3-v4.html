@@ -1,0 +1,1686 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Section III: Hybrid Parallel Implementation (V3 - CORRECTED)</title>
+    <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+Thai:wght@400;700&family=Noto+Sans:wght@400;700;900&display=swap" rel="stylesheet">
+    <style>
+        /* --- 1. General Setup --- */
+        :root {
+            --color-primary: #004a99; /* Academic Blue */
+            --color-secondary: #0073e6;
+            --color-accent: #ff6600; /* Accent Orange */
+            --color-success: #28a745;
+            --color-danger: #dc3545;
+            --color-warning: #ffc107;
+            --color-text: #333;
+            --color-bg: #f4f7f6; /* Lighter BG */
+            --color-slide-bg: #ffffff;
+            --color-code-bg: #f8f8f8;
+            --color-border: #ddd;
+            --font-header: 'Noto Sans', 'Noto Sans Thai', sans-serif;
+            --font-body: 'Noto Sans', 'Noto Sans Thai', sans-serif;
+        }
+
+        * { box-sizing: border-box; margin: 0; padding: 0; }
+
+        html, body {
+            height: 100%;
+            width: 100%;
+            font-family: var(--font-body);
+            background-color: var(--color-bg);
+            color: var(--color-text);
+            overflow: hidden;
+        }
+
+        /* --- 2. Slideshow Container --- */
+        .slideshow-container {
+            width: 100%;
+            height: 100%;
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            align-items: center;
+            position: relative;
+        }
+
+        /* --- 3. Individual Slide Styling --- */
+        .slide {
+            width: 90%;
+            height: 90%;
+            max-width: 1280px;
+            max-height: 900px;
+            background-color: var(--color-slide-bg);
+            border: 1px solid var(--color-border);
+            box-shadow: 0 6px 18px rgba(0,0,0,0.07);
+            border-radius: 8px;
+            padding: 40px 50px;
+            display: none;
+            flex-direction: column;
+            overflow-y: auto; /* Allow scrolling within a slide */
+        }
+        .slide.active { display: flex; }
+
+        /* --- 4. Slide Content Elements --- */
+        .slide h1, .slide h2, .slide h3 {
+            font-family: var(--font-header);
+            color: var(--color-primary);
+            margin-bottom: 10px;
+        }
+        .slide h1 { font-size: 2.2rem; }
+        .slide h2 { font-size: 1.8rem; color: var(--color-secondary); }
+        .slide h3 { font-size: 1.4rem; color: #555; }
+        .slide h4 { 
+            font-size: 1.2rem; 
+            margin-top: 20px; 
+            margin-bottom: 10px; 
+            color: var(--color-primary); 
+            border-bottom: 2px solid var(--color-accent); 
+            padding-bottom: 5px;
+        }
+
+        .slide .content {
+            font-size: 1.2rem;
+            line-height: 1.6;
+            flex-grow: 1;
+            display: flex;
+            flex-direction: column;
+        }
+        
+        .slide .content-grid {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 30px;
+            flex-grow: 1;
+        }
+        .slide .content-grid .grid-item {
+            display: flex;
+            flex-direction: column;
+        }
+
+        .slide .content p { margin-bottom: 15px; }
+        .slide .content ul { margin-left: 20px; margin-bottom: 15px; }
+        .slide .content li { margin-bottom: 8px; }
+
+        pre, code {
+            font-family: 'Consolas', 'Courier New', monospace;
+            background-color: var(--color-code-bg);
+            border-radius: 4px;
+        }
+        pre {
+            padding: 15px;
+            overflow-x: auto;
+            border: 1px solid #eee;
+            margin: 15px 0;
+            font-size: 0.95rem; /* Slightly smaller for dense code */
+            line-height: 1.5;
+        }
+        .highlight-code {
+            color: var(--color-danger);
+            font-weight: 700;
+        }
+
+        .title-slide { text-align: center; justify-content: center; }
+        .title-slide h1 { font-size: 2.8rem; margin-bottom: 20px; }
+        .title-slide h2 { font-size: 1.8rem; }
+        .title-slide h3 { font-size: 1.6rem; color: #666; font-weight: 400; margin-top: 15px;}
+
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            margin: 20px 0;
+            font-size: 0.9rem;
+        }
+        th, td {
+            border: 1px solid var(--color-border);
+            padding: 10px 12px;
+            text-align: left;
+            vertical-align: top;
+        }
+        th { background-color: var(--color-code-bg); color: var(--color-primary); }
+        tbody tr:nth-child(even) { background-color: #fcfcfc; }
+
+        blockquote {
+            background-color: #fdfdf0;
+            border-left: 5px solid var(--color-warning);
+            padding: 15px 20px;
+            margin: 20px 0;
+            font-size: 1.05rem;
+            font-style: italic;
+        }
+        
+        /* --- 5. Infographic & Visual Components --- */
+
+        /* Big KPI Callout */
+        .kpi-callout {
+            background-color: var(--color-primary);
+            color: white;
+            padding: 25px;
+            border-radius: 8px;
+            text-align: center;
+            margin: 15px 0;
+        }
+        .kpi-callout .kpi-title {
+            font-size: 1.3rem;
+            font-weight: 400;
+            opacity: 0.9;
+            margin-bottom: 10px;
+        }
+        .kpi-callout .kpi-value {
+            font-size: 3rem;
+            font-weight: 900;
+        }
+        .kpi-callout .kpi-subvalue {
+            font-size: 1.5rem;
+            font-weight: 700;
+            color: var(--color-warning);
+        }
+        .kpi-callout.accent { background-color: var(--color-accent); }
+        .kpi-callout.secondary { background-color: var(--color-secondary); }
+
+        /* Donut Chart (Slide 2) */
+        .donut-chart-container {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 20px;
+            margin-top: 20px;
+        }
+        .donut-chart {
+            width: 150px;
+            height: 150px;
+            border-radius: 50%;
+            background: conic-gradient(
+                var(--color-primary) 0% 90.5%,
+                var(--color-secondary) 90.5% 100%
+            );
+            position: relative;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+        }
+        .donut-chart::before { /* Donut hole */
+            content: '';
+            width: 100px;
+            height: 100px;
+            background: white;
+            border-radius: 50%;
+        }
+        .donut-legend {
+            font-size: 1rem;
+        }
+        .donut-legend div { margin-bottom: 8px; }
+        .legend-dot {
+            display: inline-block;
+            width: 12px;
+            height: 12px;
+            border-radius: 50%;
+            margin-right: 8px;
+        }
+
+        /* Slide 3: 4-Level Parallelization */
+        .parallel-hierarchy {
+            border: 2px solid var(--color-primary);
+            border-radius: 8px;
+            background: #fdfdfd;
+            padding: 15px;
+            margin-top: 10px;
+            text-align: center;
+        }
+        .parallel-hierarchy .level {
+            border: 2px dashed var(--color-secondary);
+            border-radius: 6px;
+            padding: 15px;
+            margin: 10px;
+            background: white;
+        }
+        .parallel-hierarchy .level-title {
+            display: block; font-size: 1.1rem; font-weight: 700;
+            color: var(--color-primary); margin-bottom: 8px;
+        }
+        .parallel-hierarchy .level-detail { font-size: 0.95rem; color: #444; }
+        .lapack-box {
+            border-top: 2px solid var(--color-accent);
+            margin-top: 15px; padding-top: 15px; font-size: 1.1rem;
+            font-weight: 700; color: var(--color-accent);
+        }
+
+        /* Slide 5: Watershed Structure */
+        .watershed-diagram {
+            display: flex; flex-direction: column; align-items: center;
+            margin: 15px 0; font-family: 'Consolas', monospace;
+        }
+        .watershed-diagram .hilltop { font-size: 1.2rem; margin-bottom: 10px; }
+        .watershed-diagram .contour-line {
+            width: 80%; text-align: center; padding: 5px;
+            color: #555; font-size: 0.9rem;
+        }
+        .watershed-diagram .elevation-layer {
+            width: 90%; background: #e6f2ff; border: 1px solid #b3d9ff;
+            text-align: center; padding: 15px; font-size: 1rem;
+            font-weight: bold; color: var(--color-primary);
+        }
+
+        /* Slide 6: Distinction Box */
+        .distinction-box {
+            border: 2px solid var(--color-warning);
+            background: #fffaf0;
+            border-radius: 8px;
+            padding: 20px;
+            margin-top: 15px;
+        }
+        .distinction-box h4 { border: none; margin-top: 0; color: var(--color-primary); }
+        .distinction-box ul { list-style: none; margin-left: 0; }
+        .distinction-box li {
+            font-size: 1.05rem;
+            font-weight: 700;
+            margin-bottom: 10px;
+        }
+        .distinction-box li::before {
+            margin-right: 10px;
+            font-size: 1.2rem;
+        }
+        .distinction-box li.pro::before { content: '✅'; }
+        .distinction-box li.warn::before { content: '⚠️'; }
+        .distinction-box li.con::before { content: '❌'; }
+
+        /* Slide 8: Memory Viz */
+        .memory-viz-container {
+            border: 1px solid var(--color-border);
+            border-radius: 8px;
+            padding: 20px;
+            margin-top: 15px;
+        }
+        .memory-bar {
+            width: 100%;
+            height: 50px;
+            background: var(--color-danger);
+            border: 2px solid #a00;
+            border-radius: 4px;
+            position: relative;
+            display: flex;
+            align-items: center;
+        }
+        .memory-bar .available {
+            width: 38.6%; /* 32 / 82.8 */
+            height: 100%;
+            background: var(--color-success);
+            border-right: 2px dashed white;
+        }
+        .memory-label {
+            position: absolute;
+            color: white;
+            font-weight: 700;
+            padding-left: 10px;
+        }
+        .label-available { left: 0; }
+        .label-required { right: 10px; }
+
+        /* Slide 10: Gauge/Saturation Box */
+        .saturation-box {
+            border: 2px solid var(--color-danger);
+            background: #fff5f5;
+            padding: 20px;
+            border-radius: 8px;
+            text-align: center;
+        }
+        .saturation-box .sat-title {
+            font-size: 1.2rem;
+            font-weight: 700;
+            color: var(--color-danger);
+        }
+        .saturation-box .sat-value {
+            font-size: 2.5rem;
+            font-weight: 900;
+            color: var(--color-danger);
+        }
+        .saturation-box .sat-desc {
+            font-size: 1rem;
+            color: #555;
+        }
+
+        /* Slide 11: Cache Hit Rate */
+        .cache-viz { display: flex; justify-content: space-around; margin: 20px 0; }
+        .cache-stat { text-align: center; }
+        .cache-stat h4 { border: none; color: #555; margin-bottom: 5px; }
+        .cache-bar-container {
+            width: 100px; height: 150px; background: var(--color-code-bg);
+            border: 1px solid var(--color-border); border-radius: 4px;
+            position: relative; overflow: hidden;
+        }
+        .cache-bar {
+            position: absolute; bottom: 0; left: 0; width: 100%;
+            display: flex; align-items: flex-end; justify-content: center;
+            color: white; font-size: 0.9rem; padding-bottom: 5px;
+            font-weight: 700;
+        }
+        .cache-bar.before-l1 { height: 42%; background: var(--color-danger); }
+        .cache-bar.after-l1 { height: 92%; background: var(--color-success); }
+        .cache-bar.before-l2 { height: 18%; background: var(--color-danger); }
+        .cache-bar.after-l2 { height: 97%; background: var(--color-success); }
+        
+        /* Slide 17: Bottleneck Evolution */
+        .bottleneck-viz { width: 100%; margin-top: 15px; }
+        .bottleneck-bar-container { margin-bottom: 25px; }
+        .bottleneck-bar-container h4 { border: none; color: #555; margin-bottom: 5px;}
+        .bottleneck-bar {
+            display: flex; width: 100%; height: 40px;
+            border-radius: 4px; overflow: hidden; border: 1px solid #ccc;
+        }
+        .bottleneck-bar .segment {
+            display: flex; align-items: center; justify-content: center;
+            color: white; font-size: 0.8rem; font-weight: 700;
+            overflow: hidden; white-space: nowrap;
+        }
+        .segment.assembly { background: var(--color-secondary); }
+        .segment.lu { background: var(--color-primary); }
+        .segment.other { background: #aaa; }
+
+        /* Slide 18: In-table bar */
+        .efficiency-bar-container {
+            width: 100px;
+            height: 18px;
+            background-color: #eee;
+            border-radius: 3px;
+            overflow: hidden;
+        }
+        .efficiency-bar {
+            height: 100%;
+            background-color: var(--color-secondary);
+        }
+        .efficiency-bar.low { background-color: var(--color-warning); }
+        .efficiency-bar.vlow { background-color: var(--color-danger); }
+        
+        /* Slide 22: Alternatives List */
+        .alternatives-list { list-style: none; margin-left: 0; }
+        .alternatives-list li {
+            border: 1px solid var(--color-border);
+            border-radius: 6px; padding: 15px;
+            margin-bottom: 10px;
+        }
+        .alternatives-list h4 { margin: 0 0 10px 0; border: none; }
+        .alternatives-list p { font-size: 0.9rem; margin: 0; }
+        .alternatives-list .pro { color: var(--color-success); font-weight: 700; }
+        .alternatives-list .con { color: var(--color-danger); font-weight: 700; }
+
+        /* Slide 23: Roadmap */
+        .roadmap-container {
+            display: flex;
+            flex-direction: column;
+            position: relative;
+            margin-top: 20px;
+        }
+        .roadmap-container::before { /* Timeline rod */
+            content: '';
+            position: absolute;
+            left: 20px;
+            top: 10px;
+            bottom: 10px;
+            width: 4px;
+            background-color: var(--color-border);
+        }
+        .roadmap-step {
+            position: relative;
+            margin-left: 50px;
+            margin-bottom: 20px;
+            border: 1px solid var(--color-border);
+            background: #fdfdfd;
+            border-radius: 8px;
+            padding: 15px;
+        }
+        .roadmap-step::before { /* Timeline dot */
+            content: '';
+            position: absolute;
+            left: -40px;
+            top: 18px;
+            width: 20px;
+            height: 20px;
+            border-radius: 50%;
+            background: var(--color-accent);
+            border: 3px solid white;
+        }
+        .roadmap-step h4 {
+            margin: 0 0 10px 0; border: none;
+            color: var(--color-accent);
+        }
+        .roadmap-step ul { font-size: 0.95rem; }
+
+        /* Slide 24: Summary Icons */
+        .summary-list { list-style: none; margin-left: 0; }
+        .summary-list li {
+            display: flex;
+            align-items: flex-start;
+            gap: 15px;
+            margin-bottom: 15px;
+            font-size: 1.05rem;
+        }
+        .summary-list .icon {
+            font-size: 1.8rem;
+            line-height: 1.2;
+        }
+
+
+        /* --- 6. Navigation Controls --- */
+        .nav-button {
+            position: absolute; top: 50%; transform: translateY(-50%);
+            background-color: var(--color-primary); color: white;
+            border: none; border-radius: 50%; width: 50px; height: 50px;
+            font-size: 2rem; cursor: pointer; z-index: 10;
+            box-shadow: 0 2px 8px rgba(0,0,0,0.2);
+            opacity: 0.7; transition: all 0.2s;
+        }
+        .nav-button:hover { opacity: 1; background-color: var(--color-accent); }
+        .prev { left: 2%; }
+        .next { right: 2%; }
+
+        /* --- 7. Slide Number --- */
+        .slide-number {
+            position: absolute; bottom: 20px; right: 40px;
+            font-size: 1.1rem; color: #888; z-index: 10;
+        }
+
+    </style>
+<style>
+/* === Lightweight animation system === */
+.slide { position: relative; }
+.anim-hidden { opacity: 0; transform: translateY(10px); }
+.anim-in { opacity: 1; transform: none; transition: opacity .6s ease, transform .6s ease; }
+.anim-stagger > * { opacity: 0; transform: translateY(8px); }
+.anim-stagger.anim-in > * { opacity: 1; transform: none; }
+.anim-stagger.anim-in > * { transition: opacity .5s ease, transform .5s ease; }
+</style>
+</head>
+<body>
+
+    <div class="slideshow-container">
+
+        <button class="nav-button prev" onclick="changeSlide(-1)">&#8249;</button>
+        <button class="nav-button next" onclick="changeSlide(1)">&#8250;</button>
+
+        <div class="slide-number" id="slide-indicator"></div>
+
+        <section class="slide title-slide active">
+            <h2>Section III: Hybrid Parallel Implementation</h2>
+            <h1>Four-Level Parallelization Strategy for BEM-Based Watershed Delineation</h1>
+            <h2 style="margin-top: 20px;">Surface Water Path Delineation Using Parallel Computing</h2>
+            <hr style="margin: 40px 0; border-color: var(--color-accent);">
+            <h3>ส่วนที่ 3: การออกแบบระบบคู่ขนานแบบ Hybrid</h3>
+            <h3>กลยุทธ์การประมวลผลแบบขนาน 4 ระดับสำหรับ BEM</h3>
+        </section>
+
+        <section class="slide">
+            <h2>Slide 2: Motivation & Challenge</h2>
+            <h3>(Why We Need Parallel Computing)</h3>
+            
+            <div class="content content-grid">
+                <div class="grid-item">
+                    <h4>The Computational Challenge</h4>
+                    <p><strong>Sequential Baseline Performance:</strong> (N = 10,740)</p>
+                    <div class="kpi-callout secondary">
+                        <div class="kpi-title">Execution Time (per layer)</div>
+                        <div class="kpi-value">~11 Hours</div>
+                        <div class="kpi-subvalue">Total M=30 Layers: ~14 Days!</div>
+                    </div>
+                     <div class="kpi-callout accent">
+                        <div class="kpi-title">Goal (เป้าหมาย)</div>
+                        <div class="kpi-value">Minutes</div>
+                    </div>
+                </div>
+                <div class="grid-item">
+                    <h4>Two-Phase Bottleneck Structure</h4>
+                    <div class="donut-chart-container">
+                        <div class="donut-chart"></div>
+                        <div class="donut-legend">
+                            <div><span class="legend-dot" style="background: var(--color-primary);"></span>
+                                <strong>90.5%</strong> LU Factorization
+                                <br>(35,858 s, Compute-bound)
+                            </div>
+                            <div><span class="legend-dot" style="background: var(--color-secondary);"></span>
+                                <strong>9.3%</strong> Matrix Assembly
+                                <br>(3,673 s, Memory-bound)
+                            </div>
+                        </div>
+                    </div>
+                    <pre style="text-align: right; margin-top: auto;">Total: 39,586 s</pre>
+                </div>
+            </div>
+        </section>
+        
+        <section class="slide">
+            <h2>Slide 3: Solution Overview</h2>
+            <h3>(Hybrid Parallelization Strategy)</h3>
+            
+            <div class="content content-grid">
+                <div class="grid-item" style="grid-column: 1 / 3;">
+                    <h4>Four-Level Hierarchical Parallelization (การประมวลผลแบบขนานแบบ 4 ระดับ)</h4>
+                </div>
+                <div class="grid-item">
+                    <div class="parallel-hierarchy">
+                        <span class="level-title">Level 0: Contour-Layer Parallelism</span>
+                        <span class="level-detail">• M = 30 elevation layers (31 contour lines)<br>• Currently: Sequential (memory-limited)<br>• Potential: 5.3× additional speedup</span>
+                        
+                        <div class="level">
+                            <span class="level-title">Level 1: Row-Level OpenMP</span>
+                            <span class="level-detail">• P = 6 threads, static scheduling<br>• Speedup: 4.2×</span>
+                            
+                            <div class="level">
+                                <span class="level-title">Level 2: Cache-Aware Blocking</span>
+                                <span class="level-detail">• Block size B = 32<br>• Cumulative: 6.7×</span>
+                                
+                                <div class="level" style="background: #fff8f0; border-color: var(--color-accent);">
+                                    <span class="level-title" style="color: var(--color-accent);">Level 3: SIMD (AVX2)</span>
+                                    <span class="level-detail">• 4-way vectorization<br>• Cumulative: 10.9×</span>
+                                </div>
+                            </div>
+                        </div>
+                        <div class="lapack-box">
+                            + LAPACK Integration: 301× solver speedup
+                        </div>
+                    </div>
+                </div>
+                 <div class="grid-item">
+                    <div class="kpi-callout">
+                        <div class="kpi-title">Overall Result (ผลลัพธ์)</div>
+                        <div class="kpi-value">11 ชม. &rarr; 8.6 นาที</div>
+                        <div class="kpi-subvalue">77&times; Speedup</div>
+                    </div>
+                    <blockquote>
+                        Total Speedup: 77.0× (measured) vs 77.5× (predicted)
+                    </blockquote>
+                </div>
+            </div>
+        </section>
+
+        <section class="slide">
+            <h2>Slide 4: Architecture Overview</h2>
+            <h3>(System Design Philosophy)</h3>
+            
+            <div class="content">
+                <h4>Hybrid Two-Phase Strategy (กลยุทธ์แบบ Hybrid 2 ระยะ)</h4>
+                <table>
+                    <thead>
+                        <tr>
+                            <th>Phase</th>
+                            <th>Characteristic</th>
+                            <th>Optimization Strategy</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        <tr>
+                            <td><strong>Assembly</strong></td>
+                            <td>Memory-bound (8 FLOP/byte)<br>9.3% sequential time<br>Cache miss rate: 42%</td>
+                            <td><strong>Custom 4-level</strong> optimization<br>Levels 0-3: 10.9× speedup<br>Focus: Memory hierarchy</td>
+                        </tr>
+                        <tr>
+                            <td><strong>LU Solve</strong></td>
+                            <td>Compute-bound (50 FLOP/byte)<br>90.5% sequential time<br>Level-3 BLAS (DGEMM)</td>
+                            <td><strong>LAPACK integration</strong><br>Multi-threaded: 301× speedup<br>Proven library implementation</td>
+                        </tr>
+                    </tbody>
+                </table>
+                
+                <blockquote>
+                    <strong>Key Insight:</strong> Single-phase optimization is insufficient!
+                    <ul>
+                        <li>LAPACK-only → 10.3× speedup (assembly becomes <strong>96.9% bottleneck</strong>)</li>
+                        <li>Hybrid approach → <strong>77× speedup</strong> (balanced 65.8% / 23.2%)</li>
+                    </ul>
+                    (ข้อสังเกตสำคัญ: การเพิ่มประสิทธิภาพเฉพาะด้านเดียวไม่พอ ต้องเพิ่มทั้ง 2 ระยะ)
+                </blockquote>
+            </div>
+        </section>
+
+        <section class="slide">
+            <h2>Slide 5: Understanding the Watershed Structure</h2>
+            <h3>(What is a "Zone"?)</h3>
+            
+            <div class="content content-grid">
+                <div class="grid-item" style="grid-column: 1 / 3;">
+                    <h4>Contour-Based Elevation Layering (โครงสร้างชั้นความสูงจากเส้นชั้นความสูง)</h4>
+                    <p><strong>Dontako Watershed Characteristics:</strong></p>
+                </div>
+                <div class="grid-item">
+                    <div class="watershed-diagram">
+                        <div class="hilltop">🏔️ Hilltop (C₁ = 2000m)</div>
+                        <div class="elevation-layer">Zone z₁: Layer between C₁ and C₂</div>
+                        <div class="contour-line">C₂ (1950m)</div>
+                        <div class="elevation-layer">Zone z₂: Layer between C₂ and C₃</div>
+                        <div class="contour-line">...</div>
+                        <div class="elevation-layer">Zone z₃₀: Layer between C₃₀ and C₃₁</div>
+                        <div class="contour-line">C₃₁ (1500m - outlet)</div>
+                        <div class="hilltop" style="margin-top: 10px;">🌊 Outlet/River</div>
+                    </div>
+                </div>
+                <div class="grid-item">
+                    <h4>Mathematical Structure:</h4>
+                    <ul>
+                        <li><strong>N = 31 contour lines:</strong> C₁, C₂, ..., C₃₁</li>
+                        <li><strong>M = 30 elevation layers (zones):</strong> z₁, z₂, ..., z₃₀</li>
+                        <li><strong>Relationship:</strong> M = N - 1</li>
+                        <li>Each zone zᵢ is bounded by Cᵢ (upper) and Cᵢ₊₁ (lower)</li>
+                    </ul>
+                    <blockquote style="border-color: var(--color-accent); margin-top: auto;">
+                        <strong>Critical Correction:</strong>
+                        <br>✅ <strong>Zone = Elevation layer</strong>
+                        <br>❌ <strong>NOT</strong> sub-catchments
+                    </blockquote>
+                </div>
+            </div>
+        </section>
+        
+        <section class="slide">
+            <h2>Slide 6: Level 0 Architecture</h2>
+            <h3>(Contour-Layer Parallelism)</h3>
+            
+            <div class="content content-grid">
+                <div class="grid-item">
+                    <h4>Computational Independence</h4>
+                    <p>Why layers can be solved independently:</p>
+                    <ul>
+                        <li>Each layer zᵢ has <strong>known boundary conditions</strong> (h = hᵢ, h = hᵢ₊₁)</li>
+                        <li>Solves Laplace equation: ∇²h = 0</li>
+                        <li><strong>No coupling</strong> to other layers zⱼ (j ≠ i) during BEM solution</li>
+                    </ul>
+
+                    <div class="distinction-box">
+                        <h4>IMPORTANT DISTINCTION</h4>
+                        <ul>
+                            <li class="pro"><strong>Computational independence:</strong> Each layer's BEM system can be solved separately</li>
+                            <li class="warn"><strong>Physical connectivity:</strong> Water flows THROUGH all layers continuously</li>
+                            <li class="con"><strong>NOT sub-catchments:</strong> Layers are not separate drainage areas</li>
+                        </ul>
+                    </div>
+                </div>
+                <div class="grid-item">
+                    <h4>Architectural Design (using OpenMP Tasks)</h4>
+                    <pre><code>// Each elevation layer can be computed
+// in parallel (if memory allows)
+#pragma omp parallel
+#pragma omp single
+{
+    for (int k = 0; k < M; k++) {
+        #pragma omp task firstprivate(k)
+        {
+            // Solve BEM for layer k
+            solve_layer_bem(layers[k]);
+        }
+    }
+    #pragma omp taskwait;
+}</code></pre>
+                </div>
+            </div>
+        </section>
+
+        <section class="slide">
+            <h2>Slide 7: Level 0 - Load Balancing</h2>
+            <h3>(Dynamic Task Scheduling)</h3>
+            
+            <div class="content content-grid">
+                <div class="grid-item">
+                    <h4>Layer Size Variation (N)</h4>
+                    <ul>
+                        <li><strong>N_min</strong> = 8,420 segments</li>
+                        <li><strong>N_max</strong> = 10,740 segments</li>
+                        <li><strong>N_mean</strong> = 9,580 segments</li>
+                        <li><strong>Coefficient of variation:</strong> 0.12 (moderate)</li>
+                    </ul>
+                    <h4>Contour Interval:</h4>
+                    <pre><code>ΔH ≈ (2000m - 1500m) / 30 = 16.7 m/layer</code></pre>
+                    <h4>Why Dynamic?</h4>
+                     <ul>
+                        <li>Automatically adapts to variable layer complexity</li>
+                        <li>No manual load balancing required</li>
+                    </ul>
+                </div>
+                <div class="grid-item">
+                    <h4>Dynamic Scheduling Benefits</h4>
+                    <div class="simple-bar-chart">
+                        <div class="bar-wrapper">
+                            <div class="bar-label">Static assignment:</div>
+                            <div class="bar-bg">
+                                <div class="bar-fg" style="width: 79%; background: #aaa;">79% efficiency</div>
+                            </div>
+                        </div>
+                        <div class="bar-wrapper">
+                            <div class="bar-label">Dynamic work queue:</div>
+                            <div class="bar-bg">
+                                <div class="bar-fg" style="width: 88%; background: var(--color-success);">88% efficiency (+9%)</div>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="kpi-callout secondary" style="margin-top: 20px;">
+                        <div class="kpi-title">Theoretical Level 0 Speedup</div>
+                        <div class="kpi-value">5.3&times;</div>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <section class="slide">
+            <h2>Slide 8: Level 0 - Memory Constraint</h2>
+            <h3>(Why Sequential Processing?)</h3>
+            
+            <div class="content content-grid">
+                <div class="grid-item">
+                    <h4>Memory Limitation Analysis</h4>
+                    <p><strong>Per-Layer Memory Requirement:</strong></p>
+                    <pre><code>M_layer = 3 × (10,740)² × 8
+M_layer = <strong>2.76 GB per layer</strong></code></pre>
+                    
+                    <p><strong>Multi-Layer Scenario (M = 30):</strong></p>
+                    <pre><code>M_total = 30 × 2.76 GB
+M_total = <strong>82.8 GB required</strong></code></pre>
+                    <div class="memory-viz-container">
+                        <div class="memory-bar">
+                            <div class="available"></div>
+                            <div class="memory-label label-available">Available: 32 GB</div>
+                            <div class="memory-label label-required">Required: 82.8 GB</div>
+                        </div>
+                    </div>
+                </div>
+                <div class="grid-item">
+                    <h4>Current Implementation Decision</h4>
+                    <p>Due to the 32 GB RAM limit, we must process layers sequentially.</p>
+                    <ul>
+                        <li>✓ Process layers <strong>sequentially</strong> at Level 0</li>
+                        <li>✓ Full parallelism (Levels 1-3) <strong>within</strong> each layer</li>
+                        <li>✓ Per-layer: 77× speedup (11.0 hr → 8.6 min)</li>
+                        <li>✓ Total M=30: <strong>4.3 hours</strong> (vs 330 hr sequential)</li>
+                    </ul>
+                    <blockquote>
+                        (ตัดสินใจประมวลผลชั้นทีละชั้นเพื่อไม่เกินหน่วยความจำ 32 GB)
+                    </blockquote>
+                </div>
+            </div>
+        </section>
+
+        <section class="slide">
+            <h2>Slide 9: Level 0 - Future Scalability</h2>
+            <h3>(Memory Upgrade Path)</h3>
+            
+            <div class="content">
+                <h4>Scalability with Increased RAM (การขยายขนาดด้วย RAM ที่เพิ่มขึ้น)</h4>
+                <table>
+                    <thead>
+                        <tr>
+                            <th>RAM (GB)</th>
+                            <th>Max Simultaneous Layers</th>
+                            <th>Layer Speedup (Level 0)</th>
+                            <th>System Speedup</th>
+                            <th>Total Time (M=30)</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        <tr>
+                            <td><strong>32 (current)</strong></td>
+                            <td>11 (sequential processing)</td>
+                            <td>1.0×</td>
+                            <td><strong>77×</strong></td>
+                            <td><strong>4.3 hours</strong></td>
+                        </tr>
+                        <tr>
+                            <td>64</td>
+                            <td>23 (partial parallel)</td>
+                            <td>4.1×</td>
+                            <td>316×</td>
+                            <td>1.05 hours</td>
+                        </tr>
+                        <tr>
+                            <td style="background: #e6f2ff;"><strong>128</strong></td>
+                            <td style="background: #e6f2ff;"><strong>30 (full parallel)</strong></td>
+                            <td style="background: #e6f2ff;"><strong>5.3×</strong></td>
+                            <td style="background: #e6f2ff;"><strong>287x</strong></td>
+                            <td style="background: #e6f2ff;"><strong>1.2 hours</strong></td>
+                        </tr>
+                    </tbody>
+                </table>
+                <pre style="margin-top: 10px;"><code>M_max = ⌊RAM_available / 2.76 GB⌋</code></pre>
+                <h4>Future Extensions:</h4>
+                <ul>
+                    <li><strong>Distributed Memory (MPI/ScaLAPACK):</strong> Process 100+ layers across cluster nodes. (Expected: 10-30× additional speedup)</li>
+                    <li><strong>Out-of-Core Algorithms:</strong> Disk-based matrix storage for even larger N.</li>
+                </ul>
+            </div>
+        </section>
+
+        <section class="slide">
+            <h2>Slide 10: Level 1 - Row-Level OpenMP</h2>
+            <h3>(Parallel Matrix Assembly)</h3>
+            
+            <div class="content content-grid">
+                <div class="grid-item">
+                    <h4>Embarrassingly Parallel Assembly</h4>
+                    <ul>
+                        <li>N² matrix elements are fully independent</li>
+                        <li>No data dependencies between rows</li>
+                        <li>Disjoint memory writes → <strong>Zero synchronization</strong></li>
+                    </ul>
+                    <h4>Performance (N = 10,740):</h4>
+                    <ul>
+                        <li>Sequential: 3,673 s</li>
+                        <li>6 threads: 874 s</li>
+                        <li><strong>Speedup: 4.2×</strong> (Efficiency: 70%)</li>
+                    </ul>
+                </div>
+                <div class="grid-item">
+                    <h4>OpenMP Implementation:</h4>
+                    <pre><code>#pragma omp parallel for schedule(static)
+for (int i = 0; i < N; i++) {
+    for (int j = 0; j < N; j++) {
+        H[i][j] = compute_H_kernel(i, j);
+        G[i][j] = compute_G_kernel(i, j);
+    }
+}</code></pre>
+                    <div class="saturation-box" style="margin-top: 15px;">
+                        <div class="sat-title">Memory Bandwidth Bottleneck</div>
+                        <div class="sat-value">98%</div>
+                        <div class="sat-desc">(41.6 GB/s measured vs 42.6 GB/s peak)
+                        <br>Explains the 70% efficiency plateau.
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <section class="slide">
+            <h2>Slide 11: Level 2 - Cache-Aware Blocking</h2>
+            <h3>(Memory Hierarchy Optimization)</h3>
+            
+            <div class="content content-grid">
+                <div class="grid-item">
+                    <h4>Cache Thrashing Problem</h4>
+                    <p>Without blocking, accessing columns has a huge stride:</p>
+                    <pre><code>Stride = N × 8 bytes = 85,920 bytes</code></pre>
+                    <p>Result: <strong>42% L1 miss rate, 18% L2 miss rate</strong></p>
+                    
+                    <h4>Tiling Transformation (B × B blocks)</h4>
+                    <pre><code>for (int ii = 0; ii < N; ii += B) {
+    for (int jj = ii; ... ) {
+        // Process B×B tile (fits in L2)
+        for (int i = ii; i < ii+B; i++) { ... }
+    }
+}</code></pre>
+                    <p><strong>Block Size Selection (B = 32):</strong></p>
+                    <ul>
+                        <li>Working set: 2 × 32² × 8 = <strong>16 KB</strong></li>
+                        <li>Fits easily in L2 cache (256 KB)</li>
+                    </ul>
+                </div>
+                <div class="grid-item">
+                     <h4>Cache Hit Rate Improvement</h4>
+                     <div class="cache-viz">
+                        <div class="cache-stat">
+                            <h4>L1 Hit Rate</h4>
+                            <div class="cache-bar-container">
+                                <div class="cache-bar before-l1">42%</div>
+                            </div>
+                            <p>Before</p>
+                        </div>
+                        <div class="cache-stat">
+                            <h4>L1 Hit Rate</h4>
+                            <div class="cache-bar-container">
+                                <div class="cache-bar after-l1">92%</div>
+                            </div>
+                            <p>After</p>
+                        </div>
+                        <div class="cache-stat">
+                            <h4>L2 Hit Rate</h4>
+                            <div class="cache-bar-container">
+                                <div class="cache-bar before-l2" style="height: 82%;">82%</div> </div>
+                            <p>Before</p>
+                        </div>
+                        <div class="cache-stat">
+                            <h4>L2 Hit Rate</h4>
+                            <div class="cache-bar-container">
+                                <div class="cache-bar after-l2" style="height: 97%;">97%</div>
+                            </div>
+                            <p>After</p>
+                        </div>
+                    </div>
+                    <div class="kpi-callout secondary" style="margin-top: 15px;">
+                        <div class="kpi-title">Performance Improvement (from L2)</div>
+                        <div class="kpi-value">1.6&times;</div>
+                        <div class="kpi-subvalue">Cumulative Speedup: 6.7&times; (up from 4.2&times;)</div>
+                    </div>
+                </div>
+            </div>
+        </section>
+        
+        <section class="slide">
+            <h2>Slide 12: Level 3 - SIMD Vectorization</h2>
+            <h3>(Instruction-Level Parallelism)</h3>
+            
+            <div class="content">
+                <h4>AVX2 Vector Processing (16-point Gaussian quadrature)</h4>
+                
+                <div class="content-grid">
+                    <div class="grid-item">
+                        <strong>Scalar Version (Sequential):</strong>
+                        <pre><code>for (int g = 0; g < 16; g++) {
+    double r = sqrt(dx*dx + dy*dy);
+    result += ... * (<span class="highlight-code">-log(r)</span>);
+}</code></pre>
+                    </div>
+                    <div class="grid-item">
+                        <strong>SIMD Version (AVX2):</strong>
+                        <pre><code>for (int g = 0; g < 16; g += 4) {
+    __m256d r = _mm256_sqrt_pd(...);
+    // <span class="highlight-code">Scalar log() fallback</span>
+    ...
+}</code></pre>
+                    </div>
+                </div>
+
+                <div class="content-grid">
+                    <div class="grid-item">
+                        <h4>Performance:</h4>
+                        <ul>
+                            <li>Arithmetic operations: <strong>3.8× speedup</strong></li>
+                            <li>Transcendental `log()`: <strong>Scalar fallback</strong></li>
+                            <li>Overall SIMD: <strong>1.6× speedup</strong> (40% of theoretical 4×)</li>
+                        </ul>
+                    </div>
+                    <div class="grid-item">
+                         <h4>Cumulative Assembly Speedup:</h4>
+                        <ul>
+                            <li>Level 1 (OpenMP): 4.2×</li>
+                            <li>+ Level 2 (Cache): 6.7×</li>
+                            <li>+ Level 3 (SIMD): <strong>10.9×</strong></li>
+                        </ul>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <section class="slide">
+            <h2>Slide 13: Algorithm 1 - Complete Workflow</h2>
+            <h3>(Four-Level Integration)</h3>
+            
+            <div class="content">
+                <h4>Hybrid Parallel BEM Solver (ขั้นตอนการทำงานแบบ Hybrid)</h4>
+                <pre style="font-size: 0.8rem; line-height: 1.4;"><code>═══════════════════════════════════════════════════════
+Algorithm 1: Four-Level Hybrid Parallel BEM Solver
+═══════════════════════════════════════════════════════
+Config: RAM = 32 GB, Level_0_mode = SEQUENTIAL
+
+// ═══════════════════════════════════════════════
+// LEVEL 0: Contour-Layer (Sequential - Memory Limited)
+// ═══════════════════════════════════════════════
+for layer k = 1 to M do              // Sequential
+    Allocate H_k, G_k
+    
+    // ═══════════════════════════════════════════
+    // PHASE 1: Custom Parallel Assembly (L1-L3)
+    // ═══════════════════════════════════════════
+    Set OPENBLAS_NUM_THREADS = 1
+    parallel for i = 1 to N_k do    // L1: Row parallelism
+        for ii = 0 to N_k by B do   // L2: Cache blocking
+            Vectorize loop          // L3: AVX2 SIMD
+            Compute H_k[i,jj], G_k[i,jj]
+        end for
+    end parallel for
+    
+    // ═══════════════════════════════════════════
+    // PHASE 2: LAPACK Parallel Solve
+    // ═══════════════════════════════════════════
+    Set OPENBLAS_NUM_THREADS = P    // Multi-threaded
+    A_k ← FormSystemMatrix(H_k, G_k, BCs)
+    [L_k, U_k, P_k] ← DGETRF(A_k)   // LU factorization
+    
+    Deallocate H_k, G_k, A_k
+end for
+...
+Performance (Current): Total M=30: 330 hr → <strong>4.3 hr (77×)</strong>
+Future (Parallel L0):  Total M=30: 330 hr → <strong>1.2 hr (287x)</strong>
+═══════════════════════════════════════════════════════</code></pre>
+            </div>
+        </section>
+
+        <section class="slide">
+            <h2>Slide 14: LAPACK Integration</h2>
+            <h3>(Production-Grade Linear Algebra)</h3>
+            
+            <div class="content content-grid">
+                <div class="grid-item">
+                    <h4>Algorithm 2: Matrix Inversion via LAPACKE</h4>
+                    <pre><code>// Phase 1: LU with Partial Pivoting
+ret ← LAPACKE_dgetrf(..., N, N, A, N, ipiv)
+// Phase 2: Compute A⁻¹ from LU
+ret ← LAPACKE_dgetri(..., N, A, N, ipiv)
+</code></pre>
+                    <p><strong>DGETRF internals:</strong> Blocked algorithm, Level-3 BLAS (DGEMM), O(N³)</p>
+                    
+                    <h4>Why LAPACK Performs So Well:</h4>
+                    <ol>
+                        <li><strong>Cache-blocked BLAS-3</strong> (DGEMM)</li>
+                        <li><strong>Minimal synchronization</strong></li>
+                        <li><strong>Decades of optimization</strong></li>
+                        <li><strong>Numerical stability</strong> (Pivoting)</li>
+                    </ol>
+                </div>
+                <div class="grid-item">
+                    <div class="kpi-callout accent">
+                        <div class="kpi-title">LU Solve Speedup</div>
+                        <div class="kpi-value">301&times;</div>
+                        <div class="kpi-subvalue">35,858 s &rarr; 119 s (99% efficiency!)</div>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <section class="slide">
+            <h2>Slide 15: Numerical Accuracy Preservation</h2>
+            <h3>(Validation Against Sequential Baseline)</h3>
+            
+            <div class="content">
+                <h4>Critical Validation Metrics (การตรวจสอบความแม่นยำ)</h4>
+                <table>
+                    <thead>
+                        <tr>
+                            <th>Configuration</th>
+                            <th>ε_rel (Solution)</th>
+                            <th>ε_res (Residual)</th>
+                            <th>Area Deviation</th>
+                            <th>Pass/Fail</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        <tr>
+                            <td>Sequential (baseline)</td>
+                            <td>—</td>
+                            <td>4.7×10⁻⁹</td>
+                            <td>—</td>
+                            <td>Reference</td>
+                        </tr>
+                        <tr>
+                            <td>+ L1 (OpenMP)</td>
+                            <td>2.8×10⁻⁹</td>
+                            <td style="background: #f8f8f8;">4.7×10⁻⁹</td>
+                            <td>0.05%</td>
+                            <td style="color: var(--color-success); font-weight: 700;">✓ Pass</td>
+                        </tr>
+                        <tr>
+                            <td>+ L2 (Cache)</td>
+                            <td>3.1×10⁻⁹</td>
+                            <td style="background: #f8f8f8;">4.7×10⁻⁹</td>
+                            <td>0.06%</td>
+                            <td style="color: var(--color-success); font-weight: 700;">✓ Pass</td>
+                        </tr>
+                        <tr>
+                            <td>+ L3 (SIMD)</td>
+                            <td>3.2×10⁻⁹</td>
+                            <td style="background: #f8f8f8;">4.7×10⁻⁹</td>
+                            <td>0.08%</td>
+                            <td style="color: var(--color-success); font-weight: 700;">✓ Pass</td>
+                        </tr>
+                        <tr>
+                            <td><strong>+ LAPACK (6T)</strong></td>
+                            <td><strong>3.2×10⁻⁹</strong></td>
+                            <td style="background: #f8f8f8;"><strong>4.7×10⁻⁹</strong></td>
+                            <td><strong>0.08%</strong></td>
+                            <td style="color: var(--color-success); font-weight: 700;"><strong>✓ Pass</strong></td>
+                        </tr>
+                    </tbody>
+                </table>
+                <div class="content-grid">
+                    <div class="grid-item">
+                        <h4>Acceptance Criteria:</h4>
+                        <ul>
+                            <li>ε_rel < 10⁻⁶ (six digits) ✓</li>
+                            <li>ε_res < 10⁻⁸ ✓</li>
+                            <li>Area deviation < 0.1% ✓</li>
+                        </ul>
+                    </div>
+                    <div class="grid-item">
+                        <blockquote>
+                            <strong>Key Observations:</strong>
+                            <ul>
+                                <li><strong>Bit-identical residuals</strong></li>
+                                <li>Minimal solution drift (< 10⁻⁸)</li>
+                                <li>Physical accuracy preserved (< 0.1%)</li>
+                            </ul>
+                        </blockquote>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <section class="slide">
+            <h2>Slide 16: Performance Summary</h2>
+            <h3>(Measured vs Predicted)</h3>
+            
+            <div class="content">
+                <h4>Cumulative Speedup Breakdown (N=10,740, 6-core)</h4>
+                <table>
+                    <thead>
+                        <tr>
+                            <th>Configuration</th>
+                            <th>Assembly (s)</th>
+                            <th>LU Solve (s)</th>
+                            <th>Other (s)</th>
+                            <th>Total (s)</th>
+                            <th>Speedup</th>
+                            <th>Efficiency</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        <tr>
+                            <td>Sequential</td>
+                            <td>3,673 (9.3%)</td>
+                            <td>35,858 (90.5%)</td>
+                            <td>55 (0.1%)</td>
+                            <td>39,586</td>
+                            <td>1.0×</td>
+                            <td>100%</td>
+                        </tr>
+                        <tr>
+                            <td>+ LAPACK (6T)</td>
+                            <td>3,673 (96.9%)</td>
+                            <td>119 (3.1%)</td>
+                            <td>55 (0.0%)</td>
+                            <td>3,847</td>
+                            <td>10.3×</td>
+                            <td>—</td>
+                        </tr>
+                        <tr>
+                            <td style="background: #e6f2ff;"><strong>+ L1-L3 (Hybrid)</strong></td>
+                            <td style="background: #e6f2ff;"><strong>338 (65.8%)</strong></td>
+                            <td style="background: #e6f2ff;"><strong>119 (23.2%)</strong></td>
+                            <td style="background: #e6f2ff;"><strong>57 (11.1%)</strong></td>
+                            <td style="background: #e6f2ff;"><strong>514</strong></td>
+                            <td style="background: #e6f2ff;"><strong>77.0×</strong></td>
+                            <td style="background: #e6f2ff;"><strong>64%</strong></td>
+                        </tr>
+                    </tbody>
+                </table>
+                <p style="text-align: center; font-size: 0.9rem;">Efficiency: η = 77.0 / (6 × 20) = 0.64 (64%)</p>
+                
+                <div class="kpi-callout secondary" style="margin-top: 15px;">
+                    <div class="kpi-title">Amdahl's Law Validation (Error: 0.6%)</div>
+                    <div class="kpi-value">Predicted: 511s &nbsp;&nbsp; vs &nbsp;&nbsp; Measured: 514s</div>
+                </div>
+            </div>
+        </section>
+
+        <section class="slide">
+            <h2>Slide 17: Bottleneck Evolution</h2>
+            <h3>(Before vs After Optimization)</h3>
+            
+            <div class="content">
+                <h4>Visualization: Two-Phase Time Distribution</h4>
+                
+                <div class="bottleneck-viz">
+                    <div class="bottleneck-bar-container">
+                        <h4>BEFORE (Sequential) - Total: 39,586s</h4>
+                        <div class="bottleneck-bar">
+                            <div class="segment assembly" style="flex-basis: 9.3%;">9.3%</div>
+                            <div class="segment lu" style="flex-basis: 90.5%;">LU: 90.5%</div>
+                        </div>
+                    </div>
+                    
+                    <div class="bottleneck-bar-container">
+                        <h4>LAPACK-ONLY (10.3× speedup) - Total: 3,847s</h4>
+                        <div class="bottleneck-bar">
+                            <div class="segment assembly" style="flex-basis: 96.9%; background: var(--color-danger);">Assembly: 96.9% (New Bottleneck!)</div>
+                            <div class="segment lu" style="flex-basis: 3.1%;">3%</div>
+                        </div>
+                    </div>
+
+                    <div class="bottleneck-bar-container">
+                        <h4>HYBRID (77× speedup) - Total: 514s</h4>
+                        <div class="bottleneck-bar">
+                            <div class="segment assembly" style="flex-basis: 65.8%;">Assembly: 65.8%</div>
+                            <div class="segment lu" style="flex-basis: 23.2%;">LU: 23.2%</div>
+                            <div class="segment other" style="flex-basis: 11.1%;">Other: 11.1%</div>
+                        </div>
+                    </div>
+                </div>
+
+                <blockquote>
+                    <strong>Critical Insight:</strong>
+                    <ul>
+                        <li>Single-phase optimization → <strong>Bottleneck migration</strong></li>
+                        <li>Hybrid approach → <strong>Balanced performance</strong></li>
+                        <li>Further optimization → <strong>Diminishing returns</strong> (Amdahl's serial fraction)</li>
+                    </ul>
+                </blockquote>
+            </div>
+        </section>
+
+        <section class="slide">
+            <h2>Slide 18: Strong Scaling Analysis</h2>
+            <h3>(Performance vs Thread Count)</h3>
+            
+            <div class="content">
+                <h4>Scalability Study: Assembly Phase (N = 10,740)</h4>
+                <table>
+                    <thead>
+                        <tr>
+                            <th>Threads (P)</th>
+                            <th>Assembly (s)</th>
+                            <th>Speedup</th>
+                            <th>Efficiency</th>
+                            <th style="width: 120px;">Efficiency (Visual)</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        <tr><td>1</td><td>3,673</td><td>1.0×</td><td>100%</td>
+                            <td><div class="efficiency-bar-container"><div class="efficiency-bar" style="width: 100%;"></div></div></td>
+                        </tr>
+                        <tr><td>2</td><td>1,894</td><td>1.9×</td><td>97%</td>
+                            <td><div class="efficiency-bar-container"><div class="efficiency-bar" style="width: 97%;"></div></div></td>
+                        </tr>
+                        <tr><td>4</td><td>968</td><td>3.8×</td><td>95%</td>
+                            <td><div class="efficiency-bar-container"><div class="efficiency-bar" style="width: 95%;"></div></div></td>
+                        </tr>
+                        <tr><td><strong>6</strong></td><td><strong>338</strong></td><td><strong>10.9×</strong></td><td><strong>70%</strong></td>
+                            <td><div class="efficiency-bar-container"><div class="efficiency-bar low" style="width: 70%;"></div></div></td>
+                        </tr>
+                        <tr><td>8</td><td>301</td><td>12.2×</td><td>61%</td>
+                            <td><div class="efficiency-bar-container"><div class="efficiency-bar low" style="width: 61%;"></div></div></td>
+                        </tr>
+                        <tr><td>12</td><td>287</td><td>12.8×</td><td>43%</td>
+                            <td><div class="efficiency-bar-container"><div class="efficiency-bar vlow" style="width: 43%;"></div></div></td>
+                        </tr>
+                    </tbody>
+                </table>
+                <h4>Observations:</h4>
+                <ol>
+                    <li><strong>Near-linear scaling up to P=4</strong> (95% efficiency)</li>
+                    <li>Efficiency drops at P=6 due to <strong>memory bandwidth saturation (98%)</strong></li>
+                    <li>Hyperthreading (P>6) provides marginal benefit (18% from 6→12 threads)</li>
+                </ol>
+            </div>
+        </section>
+        
+        <section class="slide">
+            <h2>Slide 19: Multi-Layer Performance</h2>
+            <h3>(Complete Watershed Analysis)</h3>
+            
+            <div class="content">
+                <h4>Current vs Future Performance (Dontako Watershed, M=30 layers)</h4>
+                
+                <div class="content-grid">
+                    <div class="grid-item">
+                        <h4>Current (Sequential Level 0)</h4>
+                        <ul>
+                            <li>Per-layer time: 514 s (8.6 minutes)</li>
+                            <li>Total time: 30 × 514 = 15,420 s (<strong>4.3 hours</strong>)</li>
+                            <li>Sequential baseline: 330 hours</li>
+                            <li>Overall speedup: <strong>77×</strong></li>
+                        </ul>
+                    </div>
+                    <div class="grid-item">
+                        <h4>Future (Parallel Level 0)</h4>
+                        <ul>
+                            <li>Level 0 speedup: 5.3×</li>
+                            <li>Combined speedup: 77 × 5.3 = <strong>287x</strong></li>
+                            <li>Total time: 330 hours / 287 ≈ <strong>1.2 hours</strong></li>
+                            <li>Improvement over current: 5.3×</li>
+                        </ul>
+                    </div>
+                </div>
+
+                <h4>Performance Comparison:</h4>
+                 <table>
+                    <thead>
+                        <tr>
+                            <th>Scenario</th>
+                            <th>Per-Layer</th>
+                            <th>Total (M=30)</th>
+                            <th>Speedup</th>
+                            <th>Feasibility</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        <tr>
+                            <td>Sequential</td>
+                            <td>11.0 hr</td>
+                            <td>330 hr (14 days)</td>
+                            <td>1×</td>
+                            <td>Baseline</td>
+                        </tr>
+                        <tr>
+                            <td><strong>Current (Hybrid)</strong></td>
+                            <td><strong>8.6 min</strong></td>
+                            <td><strong>4.3 hr</strong></td>
+                            <td><strong>77×</strong></td>
+                            <td><strong>✓ 32 GB RAM</strong></td>
+                        </tr>
+                        <tr>
+                            <td><strong>Future (+ Level 0)</strong></td>
+                            <td>8.6 min</td>
+                            <td><strong>1.2 hr</strong></td>
+                            <td><strong>287×</strong></td>
+                            <td>128 GB + 24 cores or MPI</td>
+                        </tr>
+                    </tbody>
+                </table>
+            </div>
+        </section>
+
+        
+        <section class="slide">
+            <h2>Slide 20: Roofline Model Analysis</h2>
+            <h3>(Performance Bottleneck Identification)</h3>
+            <div class="content">
+                <div class="content-grid">
+                    <div class="grid-item">
+                        <h4>Hardware Specifications:</h4>
+                        <ul>
+                            <li><strong>Theoretical Peak:</strong> 28 GFLOPS (single‑core)</li>
+                            <li><strong>Memory Bandwidth:</strong> 42.6 GB/s (DDR4)</li>
+                        </ul>
+                        <h4>Assembly Kernel Characteristics:</h4>
+                        <ul>
+                            <li><strong>Arithmetic Intensity:</strong> 8 FLOP/byte</li>
+                        </ul>
+                        <h4>Performance (6 threads):</h4>
+                        <ul>
+                            <li><strong>Achieved:</strong> 21.9 GFLOPS</li>
+                            <li><strong>Ceiling (memory‑bound):</strong> 32.4 GFLOPS</li>
+                            <li><strong>Efficiency:</strong> 68% of memory‑bound ceiling</li>
+                        </ul>
+                        <blockquote>
+                            <strong>Conclusion:</strong><br>
+                            Assembly is <strong>memory‑bound</strong> (not compute‑bound). Performance is limited by memory bandwidth.
+                        </blockquote>
+                    </div>
+                    <div class="grid-item" style="padding:12px;">
+                        <svg viewBox="0 0 600 320" width="100%" height="320" role="img" aria-label="Roofline chart">
+                            <line x1="50" y1="260" x2="560" y2="260" stroke="#333" stroke-width="2"/>
+                            <line x1="50" y1="260" x2="50" y2="40" stroke="#333" stroke-width="2"/>
+                            <text x="560" y="280" font-size="12" text-anchor="end">Arithmetic Intensity (FLOP/byte)</text>
+                            <text x="20" y="45" font-size="12" transform="rotate(-90 20,45)">GFLOPS</text>
+                            <line x1="50" y1="260" x2="390.0" y2="233.0" stroke="#1f77b4" stroke-width="3"/>
+                            <text x="395.0" y="225.0" font-size="12" text-anchor="start" fill="#1f77b4">
+                                Memory bound ceiling (32.4 GFLOPS)
+                            </text>
+                            <line x1="50" y1="120.0" x2="560" y2="120.0" stroke="#999" stroke-dasharray="6,4" stroke-width="2"/>
+                            <text x="555" y="114.0" font-size="12" text-anchor="end" fill="#666">
+                                Compute bound (168 GFLOPS)
+                            </text>
+                            <circle cx="390.0" cy="241.8" r="5"/>
+                            <text x="400.0" y="233.8" font-size="12">
+                                21.9 GFLOPS (68% of ceiling)
+                            </text>
+                            <polygon points="50,260 390.0,233.0 50,233.0" fill="#cce5ff" opacity="0.5"/>
+                        </svg>
+                    </div>
+                </div>
+            </div>
+        </section>
+        
+
+        <section class="slide">
+            <h2>Slide 21: Error Analysis</h2>
+            <h3>(Understanding Numerical Differences)</h3>
+            
+            <div class="content">
+                <h4>Source of Numerical Differences:</h4>
+                <ol>
+                    <li>
+                        <strong>Parallel Reduction (Different Order):</strong>
+                        <p><code>(a+b)+(c+d)</code> vs <code>((a+b)+c)+d</code>. Error bound: |sum_p - sum_s| ≤ ε_mach × N ≈ 2.4×10⁻¹²</p>
+                    </li>
+                    <li>
+                        <strong>SIMD Rounding:</strong>
+                        <p>FMA (fused multiply-add) reduces intermediate rounding. Net effect: ε ≈ 10⁻¹⁵ per operation.</p>
+                    </li>
+                    <li>
+                        <strong>LAPACK Pivoting (Deterministic):</strong>
+                        <p>Partial pivoting is deterministic; Growth factors < 100 for BEM matrices.</p>
+                    </li>
+                </ol>
+
+                <h4>Measured vs Expected:</h4>
+                <pre><code>Expected error (theory):  ε_mach × N ≈ 2.4×10⁻¹²
+Observed error (measured): <strong>3.2×10⁻⁹</strong>
+Ratio: 1,300× (Explained by √(N²) × ε_mach ≈ N × ε_mach)</code></pre>
+                
+                <blockquote>
+                    <strong>Conclusion:</strong> All errors are well within <strong>floating-point roundoff bounds</strong>.
+                </blockquote>
+            </div>
+        </section>
+
+        <section class="slide">
+            <h2>Slide 22: Comparison with Alternative Methods</h2>
+            <h3>(Why Not Other Approaches?)</h3>
+            
+            <div class="content">
+                <h4>Evaluation of Alternative Optimization Strategies:</h4>
+                <ul class="alternatives-list">
+                    <li>
+                        <h4>1. Fast Multipole Method (FMM)</h4>
+                        <p><span class="pro">✓ Reduces complexity to O(N log N)</span></p>
+                        <p><span class="con">❌ Introduces approximation error (5-10%). Our priority: Preserve BEM's 2-14% accuracy.</span></p>
+                    </li>
+                     <li>
+                        <h4>2. Hierarchical Matrices (H-matrices)</h4>
+                        <p><span class="pro">✓ Compress far-field interactions</span></p>
+                        <p><span class="con">❌ Complex implementation, approximation errors. Our approach: Direct + parallel (simpler, exact).</span></p>
+                    </li>
+                     <li>
+                        <h4>3. Iterative Solvers (GMRES, BiCGSTAB)</h4>
+                        <p><span class="pro">✓ Lower memory footprint O(N)</span></p>
+                        <p><span class="con">❌ Poor convergence for dense non-symmetric BEM. Preconditioning cost ≈ direct solve cost.</span></p>
+                    </li>
+                     <li>
+                        <h4>4. GPU Acceleration</h4>
+                        <p><span class="pro">✓ High compute throughput</span></p>
+                        <p><span class="con">❌ Memory limited (16-24 GB typical). N_max ≈ 15,000 (vs 36,500 CPU). Complex memory management.</span></p>
+                    </li>
+                     <li>
+                        <h4>5. Sparse Approximation</h4>
+                        <p><span class="con">❌ BEM matrices are genuinely dense (>95% non-zero). No exploitable sparsity.</span></p>
+                    </li>
+                </ul>
+
+                <blockquote class="callout secondary" style="margin-top: 10px;">
+                    <strong>Our Choice: Direct Dense LU + Shared-Memory Parallelism</strong>
+                    <br>✓ <strong>Exact accuracy</strong> (preserves BEM's 2-14% error), ✓ Predictable performance
+                </blockquote>
+            </div>
+        </section>
+
+        <section class="slide">
+            <h2>Slide 23: Future Work</h2>
+            <h3>(Roadmap for Further Optimization)</h3>
+            
+            <div class="content">
+                <div class="roadmap-container">
+                    <div class="roadmap-step">
+                        <h4>Short-Term (6-12 months)</h4>
+                        <ul>
+                            <li><strong>Level 0 Activation:</strong> RAM upgrade (128 GB) on 24-cores or MPI/ScaLAPACK. (<strong>5.3× additional speedup</strong>)</li>
+                            <li><strong>Out-of-Core Implementation:</strong> Disk-based storage for N > 50,000.</li>
+                            <li><strong>Mixed-Precision Arithmetic:</strong> Single-precision assembly (4× memory savings) + double-precision refinement (2x capacity increase).</li>
+                        </ul>
+                    </div>
+                    <div class="roadmap-step">
+                        <h4>Mid-Term (1-2 years)</h4>
+                        <ul>
+                            <li><strong>GPU Acceleration:</strong> CUDA/ROCm kernels for assembly. (Expected: 5-10× more speedup). Requires hybrid CPU-GPU memory management.</li>
+                        </ul>
+                    </div>
+                    <div class="roadmap-step">
+                        <h4>Long-Term (2-3 years)</h4>
+                        <ul>
+                            <li><strong>Adaptive Mesh Refinement:</strong> Variable resolution DEM. (Expected: 3-5× problem size increase).</li>
+                            <li><strong>Uncertainty Quantification:</strong> Monte Carlo simulations for probabilistic delineation.</li>
+                        </ul>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <section class="slide">
+            <h2>Slide 24: Section III Summary</h2>
+            <h3>(Key Takeaways)</h3>
+            
+            <div class="content">
+                <h4>Main Contributions (ผลงานสำคัญ)</h4>
+                <ul class="summary-list">
+                    <li>
+                        <span class="icon">🚀</span>
+                        <div>
+                            <strong>Four-Level Hierarchical Parallelization</strong><br>
+                            L0 (5.3× potential), L1 (4.2×), L2 (->6.7×), L3 (->10.9×), LAPACK (301×).
+                            Combined for a <strong>77× speedup</strong> (11.0 hours → <strong>8.6 minutes</strong> per layer).
+                        </div>
+                    </li>
+                    <li>
+                        <span class="icon">⚖️</span>
+                        <div>
+                            <strong>Balanced Hybrid Architecture</strong><br>
+                            Solved bottleneck migration (90.5% solve → 65.8% assembly / 23.2% solve).
+                        </div>
+                    </li>
+                    <li>
+                        <span class="icon">✅</span>
+                        <div>
+                            <strong>Numerical Accuracy Preservation</strong><br>
+                            All optimizations preserve accuracy (ε_rel < 3.2×10⁻⁹, <0.1% deviation).
+                        </div>
+                    </li>
+                    <li>
+                        <span class="icon">💻</span>
+                        <div>
+                            <strong>Practical Deployment</strong><br>
+                            Full watershed (M=30 layers / 31 contours) reduced from 14 days → <strong>4.3 hours</strong> on a 32 GB RAM workstation.
+                        </div>
+                    </li>
+                </ul>
+                <blockquote class="kpi-callout accent" style="margin-top: auto;">
+                    Impact: Transforms BEM from computationally prohibitive to <strong>operationally viable</strong>.
+                </blockquote>
+            </div>
+        </section>
+        
+        <section class="slide">
+            <h2>Slide 25: Next - Section IV</h2>
+            <h3>(Experimental Validation)</h3>
+            
+            <div class="content">
+                <h4>Coming Next: Section IV - Experimental Results (ส่วนต่อไป: ผลการทดลอง)</h4>
+                
+                <p><strong>What We Will Present:</strong></p>
+                
+                <ol>
+                    <li><strong>Hardware Specifications:</strong> System configuration and benchmark methodology.</li>
+                    <li><strong>Datasets:</strong> Dontako catchment characteristics (M=30 layers, N=31 contours), DEM resolution.</li>
+                    <li><strong>Performance Measurements:</strong> Timing breakdown, scaling efficiency (1-16 cores), Memory footprint vs N.</li>
+                    <li><strong>Accuracy Validation:</strong> Comparison with grid-based methods, Physical quantity verification.</li>
+                    <li><strong>Sensitivity Analysis:</strong> Effect of problem size (N), Impact of hardware variations, Portability across platforms.</li>
+                </ol>
+            </div>
+        </section>
+
+        <section class="slide title-slide">
+            <h1>Questions?</h1>
+            
+            <h3 style="margin-top: 30px;">Section III: Hybrid Parallel Implementation</h3>
+
+            <div class="content" style="max-width: 800px; margin: 30px auto; text-align: left; font-size: 1.1rem; line-height: 1.7;">
+                <strong>Key Points to Remember:</strong>
+                <ul>
+                    <li><strong>Four-level hierarchical parallelization</strong></li>
+                    <li><strong>77× speedup</strong> with preserved accuracy</li>
+                    <li><strong>11 hours → 8.6 minutes</strong> per elevation layer</li>
+                    <li><strong>M=30 layers</strong> = 31 contour lines (defined by elevation bands)</li>
+                    <li>Practical deployment on commodity hardware</li>
+                </ul>
+            </div>
+
+            <h1 style="color: var(--color-accent); margin-top: 50px;">ขอบคุณครับ / Thank you!</h1>
+        </section>
+
+        </div>
+
+    <script>
+        let currentSlide = 0;
+        const slides = document.querySelectorAll('.slide');
+        const totalSlides = slides.length;
+        const slideIndicator = document.getElementById('slide-indicator');
+
+        function showSlide(n) {
+            // Loop around
+            if (n >= totalSlides) {
+                currentSlide = 0;
+            } else if (n < 0) {
+                currentSlide = totalSlides - 1;
+            } else {
+                currentSlide = n;
+            }
+
+            // Hide all slides
+            slides.forEach(slide => {
+                slide.classList.remove('active');
+            });
+
+            // Show the current slide
+            slides[currentSlide].classList.add('active');
+            
+            // Update slide number
+            slideIndicator.textContent = `${currentSlide + 1} / ${totalSlides}`;
+        }
+
+        function changeSlide(n) {
+            showSlide(currentSlide + n);
+        }
+
+        // Keyboard navigation
+        document.addEventListener('keydown', function(event) {
+            if (event.key === 'ArrowRight' || event.key === ' ') {
+                changeSlide(1);
+            } else if (event.key === 'ArrowLeft') {
+                changeSlide(-1);
+            }
+        });
+
+        // Initial load
+        showSlide(currentSlide);
+    </script>
+
+<script>
+// === Auto-apply animations to common elements ===
+(function(){
+  function applyStagger(root){
+    const lists = root.querySelectorAll('.slide ul, .slide ol');
+    lists.forEach(ul => {
+      ul.classList.add('anim-stagger');
+      Array.from(ul.children).forEach((li, idx) => {
+        li.style.transitionDelay = (idx * 30) + 'ms';
+      });
+    });
+    const blocks = root.querySelectorAll('.slide .content > *:not(ul):not(ol), .slide .grid-item');
+    blocks.forEach((el, idx) => {
+      el.classList.add('anim-hidden');
+      el.style.transitionDelay = (idx * 30) + 'ms';
+    });
+  }
+
+  function observeSlides(){
+    const slides = document.querySelectorAll('.slide');
+    const io = new IntersectionObserver(entries => {
+      entries.forEach(e => {
+        if(e.isIntersecting){
+          const s = e.target;
+          s.querySelectorAll('.anim-hidden').forEach(el => el.classList.add('anim-in'));
+          s.querySelectorAll('.anim-stagger').forEach(el => el.classList.add('anim-in'));
+        }
+      });
+    }, {threshold: 0.45});
+    slides.forEach(s => io.observe(s));
+  }
+
+  document.addEventListener('DOMContentLoaded', function(){
+    applyStagger(document);
+    observeSlides();
+  });
+})();
+</script>
+</body>
+</html>

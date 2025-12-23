@@ -1,0 +1,626 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>BEM SWP Delineation Infographic</title>
+    <link href="https://fonts.googleapis.com/css2?family=Kanit:wght@300;400;600;700&display=swap" rel="stylesheet">
+    <style>
+        :root {
+            --font-main: 'Kanit', 'Segoe UI', 'Roboto', sans-serif;
+            --bg-dark: #0a2342;
+            --bg-slide: #1a3a60;
+            --bg-card: #0f2d50;
+            --text-light: #f0f0f0;
+            --text-medium: #a9c1d9;
+            --color-blue: #2ca5b5;
+            --color-highlight: #f8a531;
+            --color-bad: #e74c3c;
+            --color-good: #2ecc71;
+            --border-color: #3a5b80;
+        }
+
+        body {
+            font-family: var(--font-main);
+            background-color: var(--bg-dark);
+            color: var(--text-light);
+            margin: 0;
+            padding: 0;
+            line-height: 1.7;
+        }
+
+        .infographic-container {
+            width: 100%;
+            max-width: 1200px;
+            margin: 0 auto;
+            padding: 20px;
+            box-sizing: border-box;
+        }
+
+        header {
+            text-align: center;
+            padding: 20px;
+            border-bottom: 2px solid var(--color-blue);
+            margin-bottom: 30px;
+        }
+
+        header h1 {
+            font-size: 2.8rem;
+            color: var(--color-highlight);
+            margin: 0;
+            font-weight: 700;
+        }
+
+        header h2 {
+            font-size: 1.8rem;
+            color: var(--text-light);
+            margin: 0;
+            font-weight: 400;
+        }
+
+        .slide {
+            background-color: var(--bg-slide);
+            border: 1px solid var(--border-color);
+            border-radius: 15px;
+            padding: 30px;
+            margin-bottom: 30px;
+            box-shadow: 0 10px 30px rgba(0, 0, 0, 0.3);
+            display: flex;
+            flex-direction: column;
+            gap: 20px;
+        }
+
+        .slide h2 {
+            font-size: 2rem;
+            color: var(--color-blue);
+            margin: 0 0 15px 0;
+            padding-bottom: 10px;
+            border-bottom: 1px solid var(--border-color);
+            font-weight: 600;
+        }
+        
+        .slide h3 {
+            font-size: 1.5rem;
+            color: var(--color-highlight);
+            margin: 10px 0 5px 0;
+            font-weight: 600;
+        }
+
+        .flex-row {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 20px;
+        }
+
+        .flex-col {
+            flex: 1;
+            min-width: 300px;
+        }
+
+        .ascii-box {
+            background-color: var(--bg-card);
+            border: 1px solid var(--border-color);
+            border-radius: 8px;
+            font-family: 'Courier New', Courier, monospace;
+            white-space: pre;
+            padding: 20px;
+            font-size: 1.1rem;
+            line-height: 1.6;
+            box-shadow: 0 5px 15px rgba(0,0,0,0.2);
+            overflow-x: auto;
+        }
+        
+        .box-title {
+            font-size: 1.3rem;
+            font-family: var(--font-main);
+            color: var(--color-highlight);
+            font-weight: 600;
+            margin-bottom: 15px;
+            padding-bottom: 10px;
+            border-bottom: 1px solid var(--border-color);
+        }
+
+        .box-content {
+            font-size: 1.1rem;
+            font-family: var(--font-main);
+            color: var(--text-light);
+            line-height: 1.8;
+        }
+        
+        .box-content ul {
+            padding-left: 25px;
+            margin: 0;
+        }
+        
+        .box-content li {
+            margin-bottom: 10px;
+        }
+
+        .stat {
+            font-weight: 700;
+            font-size: 1.4rem;
+        }
+
+        .stat-bad {
+            color: var(--color-bad);
+            font-weight: 700;
+            font-size: 1.4rem;
+        }
+
+        .stat-good {
+            color: var(--color-good);
+            font-weight: 700;
+            font-size: 1.4rem;
+        }
+
+        .super-stat {
+            font-size: 4.5rem;
+            color: var(--color-good);
+            font-weight: 700;
+            display: block;
+            text-align: center;
+            margin: 20px 0;
+            text-shadow: 0 0 20px rgba(46, 204, 113, 0.5);
+        }
+        
+        .final-stat-small {
+            font-size: 1.8rem;
+            color: var(--color-good);
+            font-weight: 600;
+            text-align: center;
+            padding: 10px;
+            background-color: rgba(46, 204, 113, 0.1);
+            border-radius: 8px;
+        }
+
+        .arrow {
+            font-size: 2.5rem;
+            color: var(--color-blue);
+            text-align: center;
+            margin: -10px 0;
+        }
+
+        code {
+            background-color: var(--bg-dark);
+            border: 1px solid var(--border-color);
+            border-radius: 5px;
+            padding: 3px 8px;
+            font-family: 'Courier New', Courier, monospace;
+            font-size: 1.1rem;
+            color: var(--color-highlight);
+        }
+        
+        pre code {
+            display: block;
+            padding: 15px;
+            font-size: 1rem;
+            line-height: 1.6;
+            color: var(--text-light);
+        }
+
+        .comparison-table {
+            width: 100%;
+            border-collapse: collapse;
+            margin-top: 15px;
+        }
+        .comparison-table th, .comparison-table td {
+            border: 1px solid var(--border-color);
+            padding: 12px;
+            text-align: left;
+            font-size: 1.1rem;
+        }
+        .comparison-table th {
+            background-color: var(--bg-card);
+            color: var(--color-blue);
+            font-weight: 600;
+        }
+        .comparison-table td {
+            background-color: var(--bg-slide);
+        }
+        
+        .architecture-box {
+            background-color: var(--bg-card);
+            border: 1px solid var(--border-color);
+            border-radius: 8px;
+            padding: 20px;
+        }
+        
+        .level {
+            border: 1px dashed var(--border-color);
+            border-radius: 5px;
+            padding: 15px;
+            margin: 10px 0;
+            background-color: rgba(0,0,0,0.1);
+        }
+        
+        .level-0 { background-color: rgba(231, 76, 60, 0.1); border-color: var(--color-bad); }
+        .level-1 { margin-left: 20px; background-color: rgba(44, 165, 181, 0.1); }
+        .level-2 { margin-left: 40px; background-color: rgba(44, 165, 181, 0.2); }
+        .level-3 { margin-left: 60px; background-color: rgba(44, 165, 181, 0.3); }
+        .lapack { margin-top: 20px; background-color: rgba(248, 165, 49, 0.1); border-color: var(--color-highlight); }
+        
+        .level-title {
+            font-size: 1.3rem;
+            font-weight: 600;
+            margin-bottom: 5px;
+        }
+        .level-0 .level-title { color: var(--color-bad); }
+        .level-1 .level-title, .level-2 .level-title, .level-3 .level-title { color: var(--color-blue); }
+        .lapack .level-title { color: var(--color-highlight); }
+
+        .bottleneck-viz {
+            display: flex;
+            flex-direction: column;
+            gap: 15px;
+            margin-top: 15px;
+        }
+        .bn-stage {
+            background-color: var(--bg-card);
+            padding: 15px;
+            border-radius: 5px;
+        }
+        .bn-stage h4 {
+            font-size: 1.2rem;
+            color: var(--text-light);
+            margin: 0 0 10px 0;
+            font-weight: 600;
+        }
+        .bn-bar-container {
+            display: flex;
+            height: 40px;
+            border-radius: 5px;
+            overflow: hidden;
+            background-color: #000;
+        }
+        .bn-bar {
+            height: 100%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 0.9rem;
+            font-weight: 600;
+            color: #000;
+            overflow: hidden;
+            transition: width 0.5s ease;
+        }
+        .bn-assembly { background-color: var(--color-blue); }
+        .bn-inversion { background-color: var(--color-highlight); }
+        .bn-other { background-color: var(--text-medium); }
+        .bn-assembly-bottleneck {
+            background-color: var(--color-blue);
+            border: 3px solid var(--color-bad);
+            box-sizing: border-box; /* To include border in width */
+        }
+        
+    </style>
+</head>
+<body>
+
+    <div class="infographic-container">
+        
+        <header>
+            <h1>BEM Surface Water Path Delineation</h1>
+            <h2>การวิเคราะห์ประสิทธิภาพและการออกแบบสถาปัตยกรรมแบบขนาน (Parallel Architecture)</h2>
+        </header>
+
+        <section class="slide">
+            <h2>1. ปัญหาของวิธีการเดิม (Grid-Based Methods)</h2>
+            <div class="flex-row">
+                <div class="flex-col">
+                    <div class="box-content">
+                        วิธีการแบบ Grid-Based (เช่น D8, D-infinity) ที่ใช้กันทั่วไป มีข้อจำกัดร้ายแรง:
+                        <ul>
+                            <li><b>ความแม่นยำต่ำ:</b> แม้ DEM จะละเอียดขึ้น แต่ความแม่นยำไม่ดีขึ้น (Error 20-45%)</li>
+                            <li><b>ทิศทางจำกัด:</b> น้ำไหลได้แค่ 8 หรือ 16 ทิศทาง ไม่ต่อเนื่อง</li>
+                            <li><b>ข้อผิดพลาดสะสม:</b> ความผิดพลาดเล็กน้อยแพร่กระจายไปทั้งลุ่มน้ำ (Area Error > 40%)</li>
+                        </ul>
+                    </div>
+                </div>
+                <div class="flex-col">
+                    <h3>เปรียบเทียบความแม่นยำ (Position Error)</h3>
+                    <table class="comparison-table">
+                        <thead>
+                            <tr>
+                                <th>Method</th>
+                                <th>Position Error</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            <tr>
+                                <td>Grid-Based (D8, MFD)</td>
+                                <td><span class="stat-bad">20-45%</span></td>
+                            </tr>
+                            <tr>
+                                <td>BEM (Contour-Based)</td>
+                                <td><span class="stat-good">2-14%</span> (ดีกว่า 3-5 เท่า)</td>
+                            </tr>
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </section>
+
+        <section class="slide">
+            <h2>2. ข้อจำกัดร้ายแรงของ BEM (The "But...")</h2>
+            <p>ถึงแม้ BEM จะแม่นยำ แต่ก็มีข้อเสียร้ายแรงจนไม่สามารถนำมาใช้งานจริงได้:</p>
+            <div class="ascii-box">
+                <div class="box-title">ข้อเสียของ BEM แบบเดิม (Sequential)</div>
+                <div class="box-content">
+                    <ul>
+                        <li>⏱️ <span class="stat-bad">เวลาคำนวณนานมาก:</span> <span class="stat-bad">10.8 ชั่วโมง</span> ต่อ 1 ชั้นความสูง</li>
+                        <li>💾 <span class="stat-bad">ใช้หน่วยความจำเยอะ:</span> <span class="stat-bad">2.76 GB</span> ต่อ 1 ชั้น</li>
+                        <li>(ลุ่มน้ำ 30 ชั้น ต้องใช้ RAM <span class="stat-bad">82.8 GB</span> ซึ่งเกินมาตรฐานเครื่อง Workstation)</li>
+                        <li>🔢 <span class="stat-bad">Matrix แน่นทึบ 100%:</span> ไม่สามารถใช้เทคนิค Sparse Matrix ได้</li>
+                    </ul>
+                    <hr style="border-color: var(--border-color);">
+                    <h3 style="color:var(--color-bad); text-align: center; margin: 0;">❌ ไม่สามารถใช้งานจริงได้ (Not Practical) ❌</h3>
+                </div>
+            </div>
+        </section>
+
+        <section class="slide">
+            <h2>3. เป้าหมายของงานวิจัย: จาก "วัน" สู่ "ชั่วโมง"</h2>
+            <p>เป้าหมายหลักคือการทำให้ BEM ใช้งานได้จริง โดยลดเวลาคำนวณจาก **"ชั่วโมง"** ให้เหลือ **"นาที"** ด้วย Parallel Computing</p>
+            
+            <div class="ascii-box">
+                <div class="box-title">การเปลี่ยนแปลงที่ต้องการ (The Transformation)</div>
+                <div class="box-content" style="text-align: center;">
+                    <h3>ก่อนทำวิจัย (Sequential)</h3>
+                    <p style="font-size: 1.2rem;">10.8 ชม./ชั้น × 30 ชั้น = <span class="stat-bad">324 ชั่วโมง (≈ 13.5 วัน)</span></p>
+                    
+                    <h3>หลังทำวิจัย (Parallel)</h3>
+                    <p style="font-size: 1.2rem;">8.42 นาที/ชั้น × 30 ชั้น = <span class="stat-good">4.2 ชั่วโมง</span></p>
+                </div>
+            </div>
+            
+            <div>
+                <h3 style="text-align: center; font-size: 2rem;">ผลลัพธ์: เร็วขึ้น <span class="super-stat">77.13×</span></h3>
+            </div>
+        </section>
+
+        <section class="slide">
+            <h2>4. หลักการของ BEM: จากฟิสิกส์สู่สมการ</h2>
+            <div class="flex-row">
+                <div class="flex-col" style="text-align: center;">
+                    <h3>1. ฟิสิกส์</h3>
+                    <p>น้ำไหลจากที่สูงไปต่ำ อธิบายด้วยสมการ Laplace</p>
+                    <code>∇²h = 0</code>
+                    <p>(h = ความสูง, ∇² = Laplace Operator)</p>
+                </div>
+                <div class="arrow flex-col" style="flex: 0.2; text-align: center; font-size: 3rem; margin-top: 50px;">→</div>
+                <div class="flex-col" style="text-align: center;">
+                    <h3>2. คณิตศาสตร์</h3>
+                    <p>แปลงปัญหา 2D (พื้นที่) เป็น 1D (เส้นขอบ) ด้วย Green's Identity</p>
+                    <code>h(P) = ∫_Γ [...] dΓ(Q)</code>
+                    <p>(คำนวณเฉพาะบนเส้นชั้นความสูง)</p>
+                </div>
+                <div class="arrow flex-col" style="flex: 0.2; text-align: center; font-size: 3rem; margin-top: 50px;">→</div>
+                <div class="flex-col" style="text-align: center;">
+                    <h3>3. สมการสุดท้าย</h3>
+                    <p>แบ่งเส้นขอบเป็น N ส่วนย่อย ได้ระบบสมการ Matrix</p>
+                    <code>[A]{x} = {b}</code>
+                    <p>(A คือ N×N Dense Matrix)</p>
+                </div>
+            </div>
+        </section>
+
+        <section class="slide">
+            <h2>5. โครงสร้างการคำนวณสองระยะ (Two-Phase Bottleneck)</h2>
+            <p>การคำนวณ BEM (สำหรับ 1 ชั้น) มีคอขวด 2 ระยะที่แตกต่างกันโดยสิ้นเชิง:</p>
+            <div class="flex-row">
+                <div class="flex-col">
+                    <div class="ascii-box" style="height: 100%;">
+                        <div class="box-title">Phase 1: Matrix Assembly</div>
+                        <div class="box-content">
+                            <ul>
+                                <li><b>งาน:</b> สร้าง Matrix H และ G</li>
+                                <li><b>Complexity:</b> <span class="stat">O(N²)</span></li>
+                                <li><b>เวลา (เดิม):</b> 3,640 วินาที (9.3%)</li>
+                                <li><b>ลักษณะ:</b> <span class="stat-bad">Memory-bound</span> (ติดคอขวดที่ RAM)</li>
+                                <li><b>AI ต่ำ:</b> 8 FLOP/byte</li>
+                            </ul>
+                        </div>
+                    </div>
+                </div>
+                <div class="flex-col">
+                    <div class="ascii-box" style="height: 100%;">
+                        <div class="box-title">Phase 2: Matrix Inversion</div>
+                        <div class="box-content">
+                            <ul>
+                                <li><b>งาน:</b> แก้สมการ <code>Ax=b</code> (ด้วย LAPACK)</li>
+                                <li><b>Complexity:</b> <span class="stat">O(N³)</span></li>
+                                <li><b>เวลา (เดิม):</b> <span class="stat-bad">35,281 วินาที (90.6%)</span></li>
+                                <li><b>ลักษณะ:</b> <span class="stat-good">Compute-bound</span> (ติดคอขวดที่ CPU)</li>
+                                <li><b>AI สูง:</b> 50 FLOP/byte</li>
+                            </ul>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <section class="slide">
+            <h2>6. ข้อจำกัดด้านหน่วยความจำ (Memory Constraint)</h2>
+            <p>นี่คือเหตุผลว่าทำไมเราไม่สามารถประมวลผลทุกชั้นพร้อมกันได้ (Parallel Level 0)</p>
+            <h3>สูตรคำนวณ RAM ต่อชั้น: <code>M_layer = k × 8N² bytes</code></h3>
+            <div class="flex-row">
+                <div class="flex-col">
+                    <div class="box-content" style="background-color: var(--bg-card); border-radius: 8px; padding: 20px;">
+                        <h3 style="color:var(--color-blue); margin-top: 0;">การคำนวณ (N = 10,740):</h3>
+                        <code>M_layer = 3 × 8 × (10,740)²</code>
+                        <p><b>RAM ต่อ 1 ชั้น = <span class="stat-bad">2.76 GB</span></b></p>
+                    </div>
+                </div>
+                <div class="flex-col">
+                    <div class="box-content" style="background-color: var(--bg-card); border-radius: 8px; padding: 20px;">
+                        <h3 style="color:var(--color-bad); margin-top: 0;">ปัญหาสำหรับทั้งลุ่มน้ำ (M = 30):</h3>
+                        <code>M_total = 30 zones × 2.76 GB</code>
+                        <p><b>RAM ที่ต้องใช้ = <span class="stat-bad">82.8 GB</span></b></p>
+                    </div>
+                </div>
+            </div>
+            <div class="ascii-box" style="text-align: center;">
+                <p style="font-size: 1.3rem; margin: 0;">เครื่องทดสอบมี RAM: <span class="stat-good">32 GB</span>  |  ประมวลผลพร้อมกันได้สูงสุด: <span class="stat-bad">11 zones</span></p>
+                <hr style="border-color: var(--border-color);">
+                <p style="font-size: 1.3rem; margin: 0; color: var(--color-highlight);"><b>สรุป:</b> ปัจจุบันจึงต้องประมวลผลแบบทีละชั้น (Sequential Level 0)</p>
+            </div>
+        </section>
+
+        <section class="slide">
+            <h2>7. สถาปัตยกรรมแบบ Hybrid 4 ระดับ (Our Solution)</h2>
+            <p>เราออกแบบระบบ Hybrid ที่ผสาน 2 กลยุทธ์: <b>(1) Custom Optimization</b> สำหรับ Phase 1 และ <b>(2) LAPACK</b> สำหรับ Phase 2</p>
+            <div class="architecture-box">
+                <div class="level level-0">
+                    <div class="level-title">Level 0: Contour-Layer Task Parallelism</div>
+                    <div class="box-content">
+                        (M = 30 layers) | ศักยภาพ Speedup: 5.3×<br>
+                        <b>สถานะปัจจุบัน:</b> <span style="color: var(--color-bad);">Sequential</span> (เนื่องจาก RAM 32 GB จำกัด)
+                    </div>
+                </div>
+                
+                <div class="level level-1">
+                    <div class="level-title">Level 1: Row-Level OpenMP Parallelism</div>
+                    <div class="box-content">
+                        (P = 6 threads) | <b>Speedup: 5.37×</b>
+                    </div>
+                </div>
+
+                <div class="level level-2">
+                    <div class="level-title">Level 2: Cache-Aware Blocking</div>
+                    <div class="box-content">
+                        (Block size B = 32) | ลด L1 miss 42% → 8%<br>
+                        <b>Cumulative Speedup: 8.32×</b>
+                    </div>
+                </div>
+                
+                <div class="level level-3">
+                    <div class="level-title">Level 3: SIMD Vectorization (AVX2)</div>
+                    <div class="box-content">
+                        (4-way vectorization) | <b>Cumulative Speedup: 10.90×</b>
+                    </div>
+                </div>
+
+                <div class="level lapack">
+                    <div class="level-title">+ LAPACK Integration (สำหรับ Phase 2)</div>
+                    <div class="box-content">
+                        Multi-threaded (6T) | <b>Solver Speedup: 302.6×</b>
+                    </div>
+                </div>
+                
+                <hr style="border-color: var(--border-color); margin: 25px 0;">
+                
+                <div class="final-stat-small">
+                    Total System Speedup: 77.13×
+                </div>
+            </div>
+        </section>
+
+        <section class="slide">
+            <h2>8. ผลพิสูจน์: การย้ายคอขวด (Bottleneck Evolution)</h2>
+            <p>นี่คือหลักฐานว่าทำไมการทำ Hybrid Optimization (เพิ่มประสิทธิภาพทั้ง 2 ส่วน) จึงจำเป็น</p>
+            
+            <div class="bottleneck-viz">
+                <div class="bn-stage">
+                    <h4>1. Sequential Baseline (38,975 วินาที)</h4>
+                    <div class="bn-bar-container">
+                        <div class="bn-bar bn-assembly" style="width: 9.3%;">9.3%</div>
+                        <div class="bn-bar bn-inversion" style="width: 90.6%;"><b>90.6% (คอขวด)</b></div>
+                        <div class="bn-bar bn-other" style="width: 0.1%;"></div>
+                    </div>
+                </div>
+                
+                <div class="bn-stage">
+                    <h4>2. After LAPACK Only (3,810 วินาที) - Speedup 10.23×</h4>
+                    <div class="bn-bar-container">
+                        <div class="bn-bar bn-assembly-bottleneck" style="width: 95.5%;"><b>95.5% (คอขวดใหม่!)</b></div>
+                        <div class="bn-bar bn-inversion" style="width: 3.0%;">3.0%</div>
+                        <div class="bn-bar bn-other" style="width: 1.4%;"></div>
+                    </div>
+                </div>
+                
+                <div class="bn-stage">
+                    <h4>3. Final Hybrid (505 วินาที) - Speedup 77.13×</h4>
+                    <div class="bn-bar-container">
+                        <div class="bn-bar bn-assembly" style="width: 66.1%;"><b>66.1% (สมดุล)</b></div>
+                        <div class="bn-bar bn-inversion" style="width: 23.1%;"><b>23.1% (สมดุล)</b></div>
+                        <div class="bn-bar bn-other" style="width: 10.7%;">10.7%</div>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <section class="slide">
+            <h2>9. ผลพิสูจน์: ความถูกต้อง (Validation)</h2>
+            <p>การเพิ่มความเร็วต้องไม่ทำให้ความแม่นยำลดลง</p>
+            <div class="flex-row">
+                <div class="flex-col">
+                    <div class="ascii-box" style="height: 100%;">
+                        <div class="box-title">1. Amdahl's Law Validation</div>
+                        <div class="box-content">
+                            <p><b>Predicted Speedup:</b> 77.18×</p>
+                            <p><b>Measured Speedup:</b> 77.13×</p>
+                            <hr style="border-color: var(--border-color);">
+                            <p><b>Error:</b> <span class="stat-good">0.17%</span></p>
+                            <p>(✓ โมเดลทางทฤษฎีถูกต้องมาก)</p>
+                        </div>
+                    </div>
+                </div>
+                <div class="flex-col">
+                    <div class="ascii-box" style="height: 100%;">
+                        <div class="box-title">2. Numerical Accuracy Verification</div>
+                        <div class="box-content">
+                            <p><b>Relative Error (ε_rel):</b> <span class="stat-good">3.2×10⁻⁹</span></p>
+                            <p>(Threshold: < 10⁻⁶)</p>
+                            <p><b>Area Deviation:</b> <span class="stat-good">0.08%</span></p>
+                            <p>(Threshold: < 0.1%)</p>
+                            <hr style="border-color: var(--border-color);">
+                            <p>(✓ ความแม่นยำถูกรักษาไว้ทั้งหมด)</p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <section class="slide">
+            <h2>10. สรุปความสำเร็จ (Key Achievement)</h2>
+            <div class="ascii-box">
+                <div class="box-title">Key Achievement</div>
+                <div class="box-content">
+                    <ul>
+                        <li>✅ <span class="stat-good"><b>77.13× Speedup</b></span> (ต่อ 1 ชั้นความสูง)
+                            <ul>
+                                <li>จาก <span class="stat-bad">10.8 ชั่วโมง</span> → เหลือ <span class="stat-good">8.42 นาที</span></li>
+                            </ul>
+                        </li>
+                        <li>✅ <span class="stat-good"><b>ใช้งานได้จริง (Practical Deployment)</b></span>
+                            <ul>
+                                <li>ลุ่มน้ำเต็ม (30 ชั้น) จาก <span class="stat-bad">324 ชั่วโมง</span> → เหลือ <span class="stat-good">4.2 ชั่วโมง</span></li>
+                            </ul>
+                        </li>
+                        <li>✅ <span class="stat-good"><b>รักษาความแม่นยำ (Accuracy Preserved)</b></span>
+                            <ul>
+                                <li>Relative Error: 3.2×10⁻⁹ (ต่ำมาก)</li>
+                                <li>Area Deviation: 0.08% (ไม่มีนัยสำคัญ)</li>
+                            </ul>
+                        </li>
+                        <li>✅ <span class="stat-good"><b>พิสูจน์โมเดล (Amdahl's Law Validated)</b></span>
+                            <ul>
+                                <li>Prediction Error: 0.17% (แม่นยำ)</li>
+                            </ul>
+                        </li>
+                    </ul>
+                </div>
+            </div>
+            <h3>Scientific Contributions:</h3>
+            <ol>
+                <li>สร้าง <b>Hybrid 4-Level Parallelization</b> ที่ใช้ได้จริง</li>
+                <li>สร้าง <b>Memory-bounded Formulation</b> สำหรับการประเมินขนาดปัญหา</li>
+                <li>พิสูจน์การ <b>รักษาความแม่นยำ</b> ภายใต้การ Optimization สูงสุด</li>
+                <li>สร้าง Framework ที่ทำให้ BEM ใช้งานได้จริงในทางอุทกวิทยา (Operational Hydrology)</li>
+            </ol>
+        </section>
+
+    </div>
+
+</body>
+</html>

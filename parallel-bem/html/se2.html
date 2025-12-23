@@ -1,0 +1,892 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>The 2026 Developer's Compass – RMUTL-SE Edition</title>
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Kanit:wght@300;400;500;600;700&display=swap');
+
+        :root {
+            --primary-glow: #00c1ff;
+            --secondary-glow: #e040fb;
+            --accent-gold: #ffd95e;
+            --bg-dark: #050816;
+            --bg-medium: #14142b;
+            --bg-light: #242445;
+            --card-bg: rgba(20, 20, 50, 0.85);
+            --text-primary: #f0f0f5;
+            --text-secondary: #a0a0c8;
+            --danger: #ff4b6a;
+        }
+
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+        }
+
+        body {
+            font-family: 'Kanit', sans-serif;
+            min-height: 100vh;
+            background:
+                radial-gradient(circle at 10% 20%, rgba(0, 193, 255, 0.20), transparent 50%),
+                radial-gradient(circle at 90% 80%, rgba(224, 64, 251, 0.25), transparent 50%),
+                radial-gradient(circle at 50% 0%, rgba(255, 217, 94, 0.10), transparent 55%),
+                linear-gradient(135deg, #020617 0%, #020617 40%, #050816 100%);
+            color: var(--text-primary);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            padding: 20px;
+        }
+
+        .container {
+            width: 100%;
+            max-width: 960px;
+            background: var(--card-bg);
+            border-radius: 24px;
+            box-shadow:
+                0 20px 60px rgba(0, 0, 0, 0.85),
+                0 0 0 1px rgba(255, 255, 255, 0.04);
+            backdrop-filter: blur(18px);
+            overflow: hidden;
+            position: relative;
+        }
+
+        .neon-orbit {
+            position: absolute;
+            inset: 0;
+            pointer-events: none;
+            opacity: 0.15;
+            background:
+                radial-gradient(circle at 20% 0%, rgba(0, 193, 255, 0.8), transparent 50%),
+                radial-gradient(circle at 80% 100%, rgba(224, 64, 251, 0.7), transparent 55%);
+            mix-blend-mode: screen;
+        }
+
+        .screen {
+            padding: 32px 32px 40px;
+            position: relative;
+            z-index: 1;
+        }
+
+        @media (min-width: 768px) {
+            .screen {
+                padding: 40px 50px 50px;
+            }
+        }
+
+        .hidden {
+            display: none;
+        }
+
+        header {
+            text-align: center;
+            margin-bottom: 26px;
+        }
+
+        header .emoji-badge {
+            font-size: 3rem;
+            margin-bottom: 8px;
+            filter: drop-shadow(0 0 12px rgba(255, 217, 94, 0.8));
+        }
+
+        header h1 {
+            font-size: clamp(2rem, 3vw, 2.6rem);
+            font-weight: 700;
+            background: linear-gradient(90deg, var(--primary-glow), var(--accent-gold), var(--secondary-glow));
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            margin-bottom: 10px;
+        }
+
+        header h2 {
+            font-size: 1.1rem;
+            font-weight: 400;
+            color: var(--text-secondary);
+            margin-bottom: 10px;
+        }
+
+        header p {
+            font-size: 0.98rem;
+            color: var(--text-secondary);
+            max-width: 620px;
+            margin: 0 auto 8px;
+        }
+
+        .pill-row {
+            display: flex;
+            flex-wrap: wrap;
+            justify-content: center;
+            gap: 8px;
+            margin-top: 16px;
+        }
+
+        .pill {
+            font-size: 0.8rem;
+            padding: 4px 10px;
+            border-radius: 999px;
+            border: 1px solid rgba(255, 255, 255, 0.08);
+            background: rgba(10, 10, 30, 0.75);
+            color: var(--text-secondary);
+            display: inline-flex;
+            align-items: center;
+            gap: 4px;
+        }
+
+        .pill span {
+            font-size: 0.9rem;
+        }
+
+        .btn {
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            gap: 8px;
+            padding: 14px 24px;
+            border-radius: 999px;
+            border: none;
+            cursor: pointer;
+            font-size: 1rem;
+            font-weight: 600;
+            color: #020617;
+            background: linear-gradient(120deg, var(--primary-glow), var(--secondary-glow));
+            box-shadow:
+                0 15px 35px rgba(0, 193, 255, 0.45),
+                0 0 0 1px rgba(255, 255, 255, 0.05);
+            margin-top: 24px;
+            transition:
+                transform 0.18s ease,
+                box-shadow 0.18s ease,
+                filter 0.18s ease;
+        }
+
+        .btn:hover {
+            transform: translateY(-1px) scale(1.02);
+            filter: brightness(1.05);
+            box-shadow:
+                0 20px 50px rgba(0, 193, 255, 0.55),
+                0 0 0 1px rgba(255, 255, 255, 0.12);
+        }
+
+        .btn:active {
+            transform: translateY(0) scale(0.99);
+            box-shadow:
+                0 10px 30px rgba(0, 193, 255, 0.35),
+                0 0 0 1px rgba(255, 255, 255, 0.1);
+        }
+
+        .btn-secondary {
+            background: linear-gradient(120deg, #30304f, #26263e);
+            color: var(--text-primary);
+            box-shadow:
+                0 10px 30px rgba(0, 0, 0, 0.6),
+                0 0 0 1px rgba(255, 255, 255, 0.06);
+        }
+
+        .btn-secondary:hover {
+            filter: none;
+            background: linear-gradient(120deg, #3a3a5d, #2d2d48);
+        }
+
+        /* Quiz header */
+        #quiz-header {
+            margin-bottom: 20px;
+        }
+
+        #question-meta-row {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            gap: 10px;
+            margin-bottom: 8px;
+            flex-wrap: wrap;
+        }
+
+        #question-number {
+            font-size: 0.95rem;
+            font-weight: 500;
+            color: var(--primary-glow);
+        }
+
+        #question-tagline {
+            font-size: 0.85rem;
+            color: var(--text-secondary);
+        }
+
+        #progress-bar-container {
+            width: 100%;
+            height: 8px;
+            border-radius: 999px;
+            background: rgba(0, 0, 0, 0.4);
+            overflow: hidden;
+            margin-bottom: 12px;
+        }
+
+        #progress-bar {
+            height: 100%;
+            width: 0%;
+            background: linear-gradient(90deg, var(--primary-glow), var(--accent-gold), var(--secondary-glow));
+            transition: width 0.3s ease-out;
+        }
+
+        #question-text {
+            font-size: 1.2rem;
+            line-height: 1.5;
+            margin-top: 6px;
+            min-height: 54px;
+        }
+
+        #options-container {
+            margin-top: 24px;
+            display: grid;
+            grid-template-columns: 1fr;
+            gap: 14px;
+        }
+
+        @media (min-width: 768px) {
+            #options-container {
+                gap: 16px;
+            }
+        }
+
+        .option-btn {
+            width: 100%;
+            text-align: left;
+            border-radius: 18px;
+            border: 1px solid rgba(255, 255, 255, 0.08);
+            padding: 14px 16px;
+            font-size: 0.98rem;
+            background: radial-gradient(circle at 0% 0%, rgba(0, 193, 255, 0.18), transparent 65%),
+                        linear-gradient(135deg, rgba(15, 15, 40, 0.95), rgba(10, 10, 30, 0.98));
+            color: var(--text-primary);
+            cursor: pointer;
+            display: flex;
+            align-items: flex-start;
+            gap: 10px;
+            position: relative;
+            overflow: hidden;
+            transition:
+                transform 0.15s ease,
+                box-shadow 0.15s ease,
+                border-color 0.15s ease,
+                background 0.2s ease;
+        }
+
+        .option-btn span.bullet {
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            width: 22px;
+            height: 22px;
+            border-radius: 999px;
+            background: rgba(255, 255, 255, 0.04);
+            border: 1px solid rgba(255, 255, 255, 0.12);
+            font-size: 0.85rem;
+            flex-shrink: 0;
+            margin-top: 4px;
+        }
+
+        .option-btn span.text {
+            flex: 1;
+        }
+
+        .option-btn:hover {
+            transform: translateY(-2px);
+            border-color: var(--primary-glow);
+            box-shadow:
+                0 16px 40px rgba(0, 193, 255, 0.35),
+                0 0 0 1px rgba(255, 255, 255, 0.05);
+        }
+
+        .option-btn:active {
+            transform: translateY(0);
+            box-shadow:
+                0 8px 24px rgba(0, 193, 255, 0.25),
+                0 0 0 1px rgba(255, 255, 255, 0.05);
+        }
+
+        /* Results screen */
+        #results-screen header h1 {
+            font-size: 2.1rem;
+            margin-bottom: 6px;
+        }
+
+        #results-screen header h2 {
+            font-size: 1.1rem;
+            margin-bottom: 4px;
+        }
+
+        #results-screen header p {
+            font-size: 0.95rem;
+            margin-bottom: 6px;
+        }
+
+        #results-screen-note {
+            font-size: 0.8rem;
+            color: var(--text-secondary);
+            margin-bottom: 18px;
+        }
+
+        #results-bars {
+            margin-top: 10px;
+            margin-bottom: 28px;
+        }
+
+        .result-bar-wrapper {
+            margin-bottom: 10px;
+        }
+
+        .result-bar-wrapper label {
+            display: flex;
+            justify-content: space-between;
+            font-size: 0.95rem;
+            color: var(--text-secondary);
+            margin-bottom: 4px;
+        }
+
+        .result-bar-wrapper label .name {
+            font-weight: 500;
+        }
+
+        .result-bar-wrapper label .score {
+            font-size: 0.85rem;
+            opacity: 0.8;
+        }
+
+        .result-progress {
+            width: 100%;
+            height: 22px;
+            border-radius: 999px;
+            background: rgba(10, 10, 25, 0.9);
+            overflow: hidden;
+            border: 1px solid rgba(255, 255, 255, 0.06);
+        }
+
+        .result-progress-inner {
+            height: 100%;
+            width: 0%;
+            background: linear-gradient(90deg, var(--primary-glow), var(--secondary-glow));
+            text-align: right;
+            padding-right: 10px;
+            font-size: 0.8rem;
+            font-weight: 600;
+            line-height: 22px;
+            color: #020617;
+            white-space: nowrap;
+            transition: width 1s ease-out;
+        }
+
+        .result-bar-wrapper.top-match label .name {
+            color: var(--accent-gold);
+        }
+
+        .result-bar-wrapper.top-match .result-progress-inner {
+            background: linear-gradient(90deg, #ffe58f, #ff9f43);
+            color: #1f1300;
+        }
+
+        #results-layout {
+            display: grid;
+            grid-template-columns: 1fr;
+            gap: 18px;
+        }
+
+        @media (min-width: 860px) {
+            #results-layout {
+                grid-template-columns: minmax(0, 1.1fr) minmax(0, 1.4fr);
+                align-items: flex-start;
+            }
+        }
+
+        #results-analysis {
+            background: linear-gradient(150deg, rgba(20, 20, 50, 0.96), rgba(10, 10, 30, 0.98));
+            border-radius: 18px;
+            border-left: 4px solid var(--secondary-glow);
+            padding: 18px 20px 20px;
+        }
+
+        #analysis-title {
+            font-size: 1.3rem;
+            margin-bottom: 6px;
+        }
+
+        #analysis-description {
+            font-size: 0.95rem;
+            line-height: 1.65;
+            color: var(--text-primary);
+            margin-bottom: 10px;
+        }
+
+        #results-analysis strong {
+            color: var(--primary-glow);
+            font-weight: 500;
+        }
+
+        #results-analysis h4 {
+            font-size: 0.96rem;
+            margin-top: 8px;
+            margin-bottom: 4px;
+            color: var(--accent-gold);
+        }
+
+        #results-analysis ul {
+            margin-left: 18px;
+            margin-bottom: 8px;
+        }
+
+        #results-analysis li {
+            font-size: 0.9rem;
+            color: var(--text-secondary);
+            margin-bottom: 4px;
+        }
+
+        #results-analysis .tagline {
+            font-size: 0.82rem;
+            color: var(--text-secondary);
+            margin-bottom: 4px;
+        }
+
+        .results-footer-note {
+            font-size: 0.8rem;
+            color: var(--text-secondary);
+            margin-top: 4px;
+        }
+
+        .btn-row {
+            margin-top: 22px;
+            display: flex;
+            flex-wrap: wrap;
+            gap: 10px;
+            justify-content: center;
+        }
+
+        .badge-inline {
+            display: inline-flex;
+            align-items: center;
+            gap: 5px;
+            padding: 4px 9px;
+            border-radius: 999px;
+            background: rgba(255, 255, 255, 0.04);
+            border: 1px solid rgba(255, 255, 255, 0.07);
+            font-size: 0.78rem;
+            color: var(--text-secondary);
+        }
+
+        .danger-note {
+            color: var(--danger);
+        }
+
+        .muted {
+            color: var(--text-secondary);
+        }
+    </style>
+</head>
+<body>
+<div class="container">
+    <div class="neon-orbit"></div>
+
+    <!-- START SCREEN -->
+    <div id="start-screen" class="screen">
+        <header>
+            <div class="emoji-badge">🧭</div>
+            <h1>The 2026 Developer's Compass</h1>
+            <h2>Gamified Career Quiz for Software Engineering @ RMUTL</h2>
+            <p>
+                เกมคำถาม 40+ ข้อนี้ออกแบบมาเพื่อช่วยให้นักศึกษาสำรวจว่า
+                <strong>นิสัยการทำงาน + ความถนัด + แรงจูงใจ</strong> ของตัวเอง
+                ใกล้เคียงกับสายอาชีพใดในโลกซอฟต์แวร์ยุคใหม่
+            </p>
+            <p class="muted">
+                ไม่มีคำตอบถูก/ผิด มีแต่คำตอบที่ "ใช่สำหรับคุณ" ที่สุด
+                เลือกให้ตรงกับตัวเองจริงๆ ให้มากที่สุด
+            </p>
+
+            <div class="pill-row">
+                <div class="pill"><span>🎨</span><span>Frontend / UX</span></div>
+                <div class="pill"><span>🔩</span><span>Backend / API</span></div>
+                <div class="pill"><span>🚀</span><span>Platform / SRE</span></div>
+                <div class="pill"><span>🧠</span><span>Data & AI</span></div>
+                <div class="pill"><span>🛡️</span><span>Cybersecurity</span></div>
+                <div class="pill"><span>🎮</span><span>Niche (Game / AR / Blockchain)</span></div>
+            </div>
+
+            <button id="start-btn" class="btn">
+                <span>เริ่มเกมประเมิน (ประมาณ 10–15 นาที)</span>
+                <span>▶</span>
+            </button>
+        </header>
+    </div>
+
+    <!-- QUIZ SCREEN -->
+    <div id="quiz-screen" class="screen hidden">
+        <div id="quiz-header">
+            <div id="question-meta-row">
+                <div id="question-number">คำถาม 1 / 40</div>
+                <div id="question-tagline" class="muted">
+                    เลือกตัวเลือกที่ "เหมือนคุณที่สุด" ณ ตอนนี้
+                </div>
+            </div>
+            <div id="progress-bar-container">
+                <div id="progress-bar"></div>
+            </div>
+            <h2 id="question-text">...</h2>
+        </div>
+
+        <div id="options-container"></div>
+    </div>
+
+    <!-- RESULTS SCREEN -->
+    <div id="results-screen" class="screen hidden">
+        <header>
+            <div class="emoji-badge">🧬</div>
+            <h1>CLASS UNLOCKED</h1>
+            <h2>โปรไฟล์สายซอฟต์แวร์ของคุณ</h2>
+            <p>
+                แถบด้านล่างคือ “สเตตัส” แต่ละสายงาน ยิ่ง % สูง แปลว่ายิ่งตรงกับ
+                วิธีคิดและวิธีทำงานของคุณในตอนนี้
+            </p>
+            <p id="results-screen-note">
+                <span class="badge-inline">
+                    ⚠️ ไม่มีการเก็บคะแนนจริง ใช้เพื่อสะท้อนตัวเองและวางแผนการเรียนเท่านั้น
+                </span>
+            </p>
+        </header>
+
+        <div id="results-layout">
+            <div>
+                <div id="results-bars"></div>
+                <div class="results-footer-note">
+                    เคล็ดลับ: ถ้าคะแนน “ผสมหลายสาย” ไม่ใช่ปัญหาเลย
+                    เพราะในโลกจริง Full-Stack / Tech Lead มักเกิดจาก
+                    การผสมหลายโปรไฟล์เข้าด้วยกัน
+                </div>
+            </div>
+
+            <div id="results-analysis">
+                <h3 id="analysis-title">...</h3>
+                <p id="analysis-description">...</p>
+
+                <h4>1) Tech Stack / แนว Skill ที่ควรโฟกัส</h4>
+                <ul id="analysis-tech"></ul>
+
+                <h4>2) วิชาที่ควรโฟกัสในหลักสูตรวิศวกรรมซอฟต์แวร์</h4>
+                <p class="tagline">
+                    อ้างอิงจากหมวดวิชาเฉพาะและกลุ่มวิชาชีพเลือกของหลักสูตร
+                    วิศวกรรมซอฟต์แวร์ มทร.ล้านนา (ปรับปรุง พ.ศ. 2567)
+                </p>
+                <ul id="analysis-courses"></ul>
+
+                <h4>3) ทางเลือก / สายผสม & แผนต่อยอด</h4>
+                <ul id="analysis-next"></ul>
+            </div>
+        </div>
+
+        <div class="btn-row">
+            <button id="restart-btn" class="btn btn-secondary">
+                🔁 ทำแบบประเมินอีกครั้ง
+            </button>
+        </div>
+    </div>
+</div>
+
+<script>
+    // ===== 1. CAREER "CLASSES" =====
+    const careerClasses = {
+        frontend: { name: "🎨 Frontend / UX", score: 0 },
+        backend: { name: "🔩 Backend / API", score: 0 },
+        platform: { name: "🚀 Platform / SRE / DevOps", score: 0 },
+        data_ai: { name: "🧠 Data & AI", score: 0 },
+        security: { name: "🛡️ Cybersecurity", score: 0 },
+        niche: { name: "🎮 Niche: Game / AR / Blockchain / IoT", score: 0 }
+    };
+
+    // ===== 2. QUESTION BANK (40+ QUESTIONS) =====
+    const questions = [];
+
+    function addQuestion(questionText, options) {
+        questions.push({ question: questionText, options });
+    }
+
+    // Q1
+    addQuestion("เวลาเห็นโปรเจกต์มีปัญหา อะไรทำให้คุณหงุดหงิดมากกว่ากัน?", [
+        {
+            text: "หน้าเว็บหรือหน้าจอแอปจัด layout แปลก ๆ ปุ่มขยับไป 2–3 px หรือสีไม่เข้ากัน",
+            weights: [{ class: "frontend", points: 10 }]
+        },
+        {
+            text: "ทุกอย่างดูสวยดี แต่กดแล้วหมุนโหลดนาน API ตอบช้า / เซิร์ฟเวอร์ล่ม",
+            weights: [
+                { class: "backend", points: 7 },
+                { class: "platform", points: 5 }
+            ]
+        }
+    ]);
+
+    // Q2
+    addQuestion("เวลาทำฟีเจอร์เสร็จ สิ่งที่ทำให้คุณรู้สึก “ฟิน” ที่สุดคืออะไร?", [
+        {
+            text: "ได้เห็นผู้ใช้ลองคลิกจริง ๆ แล้วเขาบอกว่า “ใช้แล้วรู้สึกง่ายและสวยมาก”",
+            weights: [
+                { class: "frontend", points: 9 },
+                { class: "niche", points: 3 }
+            ]
+        },
+        {
+            text: "รู้ว่าข้างในมันเร็วขึ้น 10 เท่า ใช้ RAM น้อยลง และผ่านทุก test ใน CI/CD",
+            weights: [
+                { class: "backend", points: 7 },
+                { class: "platform", points: 6 }
+            ]
+        }
+    ]);
+
+    // Q3
+    addQuestion("ถ้าให้เลือกแก้ปัญหาใหญ่ 1 ปัญหา คุณเลือกแบบไหน?", [
+        {
+            text: "ออกแบบ flow และหน้าจอใหม่ ให้คนเข้าใจระบบได้ภายใน 10 วินาที",
+            weights: [{ class: "frontend", points: 10 }]
+        },
+        {
+            text: "ออกแบบโครงสร้างระบบใหม่ รองรับผู้ใช้เพิ่มจาก 1,000 เป็น 1,000,000 คน",
+            weights: [
+                { class: "backend", points: 7 },
+                { class: "platform", points: 7 }
+            ]
+        }
+    ]);
+
+    // Q4
+    addQuestion("เครื่องมือแบบไหนที่คุณรู้สึก “อยู่บ้าน” ที่สุด?", [
+        {
+            text: "Figma / Design tool + DevTools (Inspect element) + Storybook",
+            weights: [
+                { class: "frontend", points: 9 },
+                { class: "niche", points: 3 }
+            ]
+        },
+        {
+            text: "Terminal, Server logs, Docker, Postman, Monitoring Dashboard",
+            weights: [
+                { class: "backend", points: 5 },
+                { class: "platform", points: 7 },
+                { class: "security", points: 3 }
+            ]
+        }
+    ]);
+
+    // Q5
+    addQuestion("คำว่า “ข้อมูล (Data)” ทำให้คุณนึกถึงอะไรเป็นอย่างแรก?", [
+        {
+            text: "ตารางในฐานข้อมูล โครงสร้าง table / index / query ให้เร็วและปลอดภัย",
+            weights: [{ class: "backend", points: 9 }]
+        },
+        {
+            text: "กราฟ / โมเดล / การทำนาย เช่น อยากรู้ว่าผู้ใช้คนต่อไปจะคลิกอะไร",
+            weights: [{ class: "data_ai", points: 10 }]
+        }
+    ]);
+
+    // Q6
+    addQuestion("ถ้าคุณต้องทำงานเดิม ๆ รอบที่ 3 คุณมักจะ...", [
+        {
+            text: "ทำไปตามหน้าที่ เพราะไม่ได้ยากอะไร เน้นให้เสร็จเร็วที่สุด",
+            weights: [
+                { class: "frontend", points: 3 },
+                { class: "backend", points: 3 }
+            ]
+        },
+        {
+            text: "เริ่มคิดว่า “เราเขียนสคริปต์/automation ให้มันทำเองได้ไหม?” แล้วลงมือทำจริง",
+            weights: [
+                { class: "platform", points: 9 },
+                { class: "backend", points: 4 }
+            ]
+        }
+    ]);
+
+    // Q7
+    addQuestion("เวลามีเทคโนโลยีใหม่ออกมา คุณตื่นเต้นกับกลุ่มไหนมากกว่า?", [
+        {
+            text: "เฟรมเวิร์ก Frontend / Mobile ใหม่ ๆ (เช่น Next.js, React Native ฯลฯ)",
+            weights: [
+                { class: "frontend", points: 8 },
+                { class: "niche", points: 4 }
+            ]
+        },
+        {
+            text: "โมเดล AI ใหม่ ๆ / เครื่องมือ Data / LLM / Copilot / Vector DB",
+            weights: [{ class: "data_ai", points: 10 }]
+        }
+    ]);
+
+    // Q8
+    addQuestion("ปัญหาแบบไหน “ท้าทาย” กว่าในสายตาคุณ?", [
+        {
+            text: "หาสาเหตุว่า “ทำไมเซิร์ฟเวอร์นี้ถึงล่ม” หรือ “ทำไมระบบถึงช้าลงกะทันหัน”",
+            weights: [
+                { class: "platform", points: 8 },
+                { class: "security", points: 5 }
+            ]
+        },
+        {
+            text: "ออกแบบสถาปัตยกรรมข้อมูล/ระบบระยะยาว ให้รองรับฟีเจอร์ในอนาคต",
+            weights: [
+                { class: "backend", points: 7 },
+                { class: "data_ai", points: 5 }
+            ]
+        }
+    ]);
+
+    // Q9
+    addQuestion("เพื่อนส่งโปรแกรมที่เขาเขียนมาให้ลอง คุณจะ...", [
+        {
+            text: "ลองใช้งานตามปกติ แล้วรีวิวว่า UX ดีไหม เข้าใจง่ายหรือเปล่า",
+            weights: [{ class: "frontend", points: 8 }]
+        },
+        {
+            text: "ลองกรอกข้อมูลแปลก ๆ กดมั่ว ๆ หรือดัก request ดูว่ามันปลอดภัยแค่ไหน",
+            weights: [
+                { class: "security", points: 9 },
+                { class: "platform", points: 4 }
+            ]
+        }
+    ]);
+
+    // Q10
+    addQuestion("เมื่อเห็นหน้า Log in ของเว็บดัง ๆ คุณมักจะคิดอะไรขึ้นมาก่อน?", [
+        {
+            text: "สี ปุ่ม ฟอนต์ การเว้นระยะ และความรู้สึกตอนใช้งาน",
+            weights: [{ class: "frontend", points: 10 }]
+        },
+        {
+            text: "ระบบ auth ด้านหลังปลอดภัยแค่ไหน? เข้ารหัสยังไง? กัน brute force ไหม?",
+            weights: [
+                { class: "security", points: 9 },
+                { class: "backend", points: 3 }
+            ]
+        }
+    ]);
+
+    // Q11
+    addQuestion("ถ้ามีข้อมูลลูกค้า 1 ล้านเรคคอร์ด คุณอยากทำอะไรกับมันมากที่สุด?", [
+        {
+            text: "ออกแบบ schema / index / query ให้เก็บและดึงได้เร็ว ปลอดภัย และไม่พังง่าย",
+            weights: [{ class: "backend", points: 10 }]
+        },
+        {
+            text: "สร้าง pipeline วิเคราะห์และสร้างโมเดลเพื่อทำนายพฤติกรรมลูกค้าในอนาคต",
+            weights: [{ class: "data_ai", points: 10 }]
+        }
+    ]);
+
+    // Q12
+    addQuestion("คำว่า “เซิร์ฟเวอร์ล่มตอนตี 2” ทำให้คุณรู้สึกอย่างไร?", [
+        {
+            text: "หวังว่าจะไม่ใช่โค้ดของฉัน... ขอให้ทีมอื่นจัดการที 😂",
+            weights: [{ class: "frontend", points: 6 }]
+        },
+        {
+            text: "โห น่าสนใจ! อยากรู้ว่าล่มเพราะอะไร แล้วจะแก้/ป้องกันให้ดีกว่านี้ได้ยังไง",
+            weights: [{ class: "platform", points: 10 }]
+        }
+    ]);
+
+    // Q13
+    addQuestion("ถ้าต้องเลือก “คนที่คุณแคร์ที่สุด” ในระบบ คุณคิดถึงใครก่อน?", [
+        {
+            text: "ผู้ใช้ปลายทาง ที่อาจสับสน กดผิด หรืองงกับระบบ",
+            weights: [{ class: "frontend", points: 10 }]
+        },
+        {
+            text: "เซิร์ฟเวอร์ / ระบบเบื้องหลัง ที่กำลังรับโหลดหนัก ๆ แบบไม่หยุด",
+            weights: [
+                { class: "backend", points: 6 },
+                { class: "platform", points: 6 }
+            ]
+        }
+    ]);
+
+    // Q14
+    addQuestion("คุณชอบออกแบบอะไร?", [
+        {
+            text: "ส่วนติดต่อผู้ใช้ (UI) ที่คนอื่นเห็นแล้วอยากใช้",
+            weights: [
+                { class: "frontend", points: 10 },
+                { class: "niche", points: 3 }
+            ]
+        },
+        {
+            text: "API / service / microservice ที่คนอื่นเรียกใช้แล้วรู้สึกว่า “ออกแบบมาดีมาก”",
+            weights: [{ class: "backend", points: 10 }]
+        }
+    ]);
+
+    // Q15
+    addQuestion("เมื่อเห็นตัวเลขเยอะ ๆ (log, metric, data) คุณอยากทำอะไร?", [
+        {
+            text: "จัดระเบียบให้เข้าใจง่าย วาดกราฟ / dashboard ให้ทีมเห็นภาพรวมระบบ",
+            weights: [
+                { class: "platform", points: 6 },
+                { class: "data_ai", points: 5 }
+            ]
+        },
+        {
+            text: "ลองใช้มัน train โมเดล / ทดลองอัลกอริทึมเพื่อดึง insight ใหม่ ๆ",
+            weights: [{ class: "data_ai", points: 10 }]
+        }
+    ]);
+
+    // Q16
+    addQuestion("คุณชอบโปรเจกต์ที่โฟกัสบนอุปกรณ์อะไร?", [
+        {
+            text: "เว็บ/มือถือ ที่คนธรรมดาใช้ทุกวัน เช่น แอปจองคิว ร้านอาหาร ฯลฯ",
+            weights: [
+                { class: "frontend", points: 7 },
+                { class: "niche", points: 4 }
+            ]
+        },
+        {
+            text: "ระบบเบื้องหลัง / เซิร์ฟเวอร์ / IoT gateway / blockchain node ฯลฯ",
+            weights: [
+                { class: "backend", points: 7 },
+                { class: "niche", points: 4 }
+            ]
+        }
+    ]);
+
+    // Q17
+    addQuestion("การ Deploy โค้ดขึ้นระบบจริง ควรเป็นแบบไหนในมุมมองคุณ?", [
+        {
+            text: "กดปุ่มเดียวแล้วเสร็จ ดีสุดคือแทบไม่รู้ตัวว่ามี deploy (เน้นง่ายและเร็ว)",
+            weights: [
+                { class: "frontend", points: 4 },
+                { class: "backend", points: 5 }
+            ]
+        },
+        {
+            text: "มี pipeline ที่ชัดเจน ตรวจสอบอัตโนมัติ ปลอดภัย และ rollback ได้ทันที",
+            weights: [{ class: "platform", points: 10 }]
+        }
+    ]);
+
+    // Q18
+    addQuestion("วิชาที่คุณรู้สึก “เป็นเพื่อนสนิท” มากกว่ากันคือ?", [
+        {
+            text: "ศิลปะ / ออกแบบ / จิตวิทยาผู้ใช้ / การเล่าเรื่อง",
+            weights: [{ class: "frontend", points: 10 }]
+        },
+        {
+            text: "คณิตศาสตร์ / สถิติ / ตรรกศาสตร์ / โครงสร้างข้อมูล",
+            weights: [
+                { class: "backend", points: 5 },
+                { class: "data_ai", points: 8 }
+            ]
+        }
+    ]);
+
+    // Q19
+    addQuestion("ถ้ามีเวลาจำกัดใน sprint คุณจะเลือกทำอะไรก่อน?", [
+        {
+            text: "เพิ่ม

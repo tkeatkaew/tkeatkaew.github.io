@@ -1,0 +1,609 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Infographic: Scenario Analysis - 24 Cores & 128GB RAM (Corrected)</title>
+    <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+Thai:wght@400;700&family=Noto+Sans:wght@400;700;900&display=swap" rel="stylesheet">
+    
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.10/dist/katex.min.css" integrity="sha384-wcIxkf4k558AjM3Yz3BBFQUbk/zgIYC2R0QpeeYb+TwlBVMrlgLqwRjRtGZiK7ww" crossorigin="anonymous">
+    
+    <script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.10/dist/katex.min.js" integrity="sha384-hIoBPJpTUs74ddyc4bFZSM1TVlQDA60VBbJS0oA934VSz82sBx1X7kSx2ATBDIyd" crossorigin="anonymous"></script>
+    
+    <script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.10/dist/contrib/auto-render.min.js" integrity="sha384-43gviWU0YVjaDtb/GhzOouOXtZMP/7XUzwPTstBeZFe/+rCMvRwr4yROQP43s0Xk" crossorigin="anonymous"
+            onload="renderMathInElement(document.body, {
+                delimiters: [
+                    {left: '$$', right: '$$', display: true},
+                    {left: '$', right: '$', display: false}
+                ],
+                throwOnError: false
+            });"></script>
+    
+
+    <style>
+        :root {
+            --color-primary: #004a99; /* Academic Blue */
+            --color-secondary: #0073e6;
+            --color-accent: #ff6600;
+            --color-danger: #dc3545;
+            --color-success: #28a745;
+            --color-l0: #d9534f; /* Level 0 color */
+            --color-text: #333;
+            --color-bg: #f9f9f9;
+            --color-slide-bg: #ffffff;
+            --color-code-bg: #f8f8f8;
+            --color-border: #ddd;
+        }
+
+        body {
+            font-family: 'Noto Sans', 'Noto Sans Thai', sans-serif;
+            background-color: var(--color-bg);
+            color: var(--color-text);
+            padding: 30px;
+        }
+
+        .infographic-container {
+            max-width: 1400px;
+            margin: auto;
+            background: var(--color-slide-bg);
+            border: 1px solid var(--color-border);
+            border-radius: 10px;
+            box-shadow: 0 6px 18px rgba(0,0,0,0.07);
+            overflow: hidden;
+        }
+
+        header {
+            padding: 30px 40px;
+            background: linear-gradient(135deg, var(--color-primary) 0%, #4a0099 100%);
+            color: white;
+            border-bottom: 5px solid var(--color-accent);
+        }
+        header h1 {
+            font-size: 2.2rem;
+            margin: 0;
+            line-height: 1.2;
+        }
+        header p {
+            font-size: 1.2rem;
+            opacity: 0.9;
+            margin: 5px 0 0 0;
+        }
+
+        .section {
+            padding: 30px 40px;
+            border-bottom: 1px solid var(--color-border);
+        }
+        .section:last-child { border-bottom: none; }
+        
+        .section h2 {
+            font-size: 1.8rem;
+            font-weight: 700;
+            color: var(--color-primary);
+            margin: 0 0 20px 0;
+            border-bottom: 3px solid #eee;
+            padding-bottom: 10px;
+        }
+        .section h3 {
+            font-size: 1.4rem;
+            font-weight: 700;
+            color: #444;
+            margin: 20px 0 15px 0;
+        }
+        
+        .grid-2 {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 30px;
+            align-items: stretch; /* Make columns equal height */
+        }
+        
+        /* --- 1. Key Insight --- */
+        .insight-box {
+            background: #fff8f0;
+            border: 3px solid var(--color-accent);
+            border-radius: 8px;
+            padding: 20px;
+            grid-column: 1 / -1; /* Span full width */
+        }
+        .insight-box h2 {
+            color: var(--color-accent);
+            border-color: var(--color-accent);
+        }
+        
+        .core-partition-viz {
+            display: flex;
+            background: #333;
+            border-radius: 8px;
+            padding: 10px;
+            gap: 10px;
+        }
+        .core-group {
+            flex: 1;
+            border: 3px dashed rgba(255,255,255,0.5);
+            border-radius: 6px;
+            padding: 10px;
+        }
+        .core-group-title {
+            text-align: center;
+            font-weight: 700;
+            color: white;
+            font-size: 1rem;
+            margin-bottom: 10px;
+        }
+        .core-grid {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 5px;
+        }
+        .cpu-core {
+            height: 30px;
+            border-radius: 4px;
+            background: #555;
+            color: white;
+            font-size: 0.7rem;
+            font-weight: 700;
+            padding-top: 7px;
+            text-align: center;
+        }
+        
+        /* --- 2. Simulation --- */
+        .simulation-box {
+            border: 3px dashed var(--color-border);
+            border-radius: 8px;
+            padding: 20px;
+            display: flex;
+            flex-direction: column;
+            min-height: 500px;
+        }
+        .simulation-box h3 {
+            font-size: 1.4rem;
+            margin: 0 0 15px 0;
+            padding-bottom: 10px;
+            border-bottom: 2px solid;
+            text-align: center;
+        }
+        .simulation-box.current h3 {
+            color: var(--color-primary);
+            border-color: var(--color-primary);
+        }
+        .simulation-box.future h3 {
+            color: var(--color-success);
+            border-color: var(--color-success);
+        }
+        
+        .kpi-box {
+            text-align: center;
+            padding: 15px;
+            border-radius: 8px;
+            margin-bottom: 15px;
+        }
+        .kpi-box .kpi-title { font-size: 1rem; font-weight: 700; }
+        .kpi-box .kpi-value { font-size: 2.5rem; font-weight: 900; line-height: 1.1; }
+        
+        .kpi-box.current { background: #f0f8ff; color: var(--color-primary); }
+        .kpi-box.future { background: #f0fff4; color: var(--color-success); }
+
+        .cpu-cluster {
+            margin: 15px 0;
+            padding: 10px;
+            border: 2px solid #ccc;
+            border-radius: 8px;
+            background: var(--color-code-bg);
+        }
+        .worker-slot {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            background: #fff;
+            border: 1px solid #ccc;
+            padding: 8px;
+            border-radius: 4px;
+            margin-bottom: 8px;
+            transition: background-color 0.2s;
+        }
+        .worker-label {
+            font-family: 'Consolas', monospace;
+            font-weight: 700;
+            font-size: 0.9rem;
+            width: 100px;
+        }
+        .worker-progress-bar {
+            flex: 1;
+            height: 30px;
+            background: #eee;
+            border-radius: 3px;
+            position: relative;
+            overflow: hidden;
+        }
+        .worker-progress-fill {
+            position: absolute;
+            left: 0; top: 0;
+            height: 100%;
+            width: 0%;
+            transition: width 0.1s linear; /* Fast update */
+        }
+        .worker-slot .task-item {
+            position: absolute;
+            left: 5px; top: 4px;
+            z-index: 10;
+            width: 22px;
+            height: 22px;
+            line-height: 22px;
+            font-size: 0.7rem;
+            background: var(--color-l0);
+            color: white;
+            text-align: center;
+            border-radius: 2px;
+        }
+        
+        /* Strategy A: L1-L4 Parallel (6 cores on 1 task) */
+        .strategy-a .worker-progress-fill { background: var(--color-primary); }
+        .strategy-a .worker-slot.active { background: #e6f7ff; }
+        
+        /* Strategy C: Hybrid (4 groups of 6 cores) */
+        .strategy-c .worker-progress-fill { background: var(--color-success); }
+        .strategy-c .worker-slot.active { background: #e6fff0; }
+
+        /* Task Queue */
+        .task-queue-container {
+            flex-grow: 1; /* Take remaining space */
+            background: #fff;
+            border: 1px solid #ccc;
+            padding: 10px;
+            border-radius: 4px;
+            min-height: 100px;
+        }
+        .task-queue-label {
+            font-weight: 700;
+            margin-bottom: 5px;
+            font-size: 0.9rem;
+        }
+        .task-queue {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 4px;
+        }
+        .task-item-small {
+            width: 22px;
+            height: 22px;
+            background: var(--color-l0);
+            border-radius: 2px;
+            font-size: 0.7rem;
+            color: white;
+            text-align: center;
+            line-height: 22px;
+            font-family: 'Consolas', monospace;
+            transition: all 0.3s ease;
+            flex-shrink: 0;
+        }
+        
+        /* --- 3. Analysis --- */
+        blockquote {
+            background: #fdfdf0;
+            border-left: 5px solid var(--color-primary);
+            padding: 15px 20px;
+            margin: 15px 0;
+            font-size: 1.05rem;
+        }
+        
+        /* Responsive */
+        @media (max-width: 900px) {
+            .grid-2 {
+                grid-template-columns: 1fr;
+            }
+        }
+
+    </style>
+</head>
+<body>
+
+    <div class="infographic-container">
+        <header>
+            <h1>การวิเคราะห์สถานการณ์: 24 Cores & 128GB RAM (Corrected)</h1>
+            <p>วิเคราะห์กลยุทธ์ที่ดีที่สุดสำหรับเครื่อง 24 Cores, 128GB (อ้างอิงข้อมูลจริงจาก Part 1 & 2)</p>
+        </header>
+
+        <div class="section insight-box">
+            <h2>💡 การวิเคราะห์ประเด็นสำคัญ: Cores vs Memory Bandwidth</h2>
+            <p>
+                (อ้างอิง Part 2, Sec 14.3) เราพบว่า L1-L3 Assembly Phase (Method 3) ใช้ Memory Bandwidth ถึง <strong>69%</strong> ที่ 6 Cores
+            </p>
+            <p>
+                นี่คือ "คอขวดหน่วยความจำ" (Memory-Bound) การเพิ่ม Cores จาก 6 เป็น 24 เพื่อรุม Assembly Phase (L1-L3) *จะไม่ได้* ประโยชน์มากนัก เพราะ "ท่อส่งข้อมูล" (Memory Bandwidth) ใกล้จะเต็มแล้ว
+            </p>
+            <p>
+                <strong>กลยุทธ์ที่ดีที่สุด (Optimal Strategy):</strong> คือการ "แบ่ง" (Partition) 24 Cores ของเราออกเป็น <strong>4 กลุ่ม กลุ่มละ 6 Cores</strong>
+                และรัน <strong>4 Layers (L0) พร้อมกัน</strong> โดยแต่ละ Layer ใช้ 6 Cores (L1-L3+LAPACK) อย่างมีประสิทธิภาพสูงสุด (ที่ 77.13x speedup ภายใน)
+            </p>
+            
+            <div class="core-partition-viz">
+                <div class="core-group" style="border-color: #E6194B;">
+                    <div class="core-group-title">Worker 1 (รัน Layer z₁)</div>
+                    <div class="core-grid">
+                        <div class="cpu-core" style="background: #E6194B;">C0-C5</div>
+                    </div>
+                </div>
+                <div class="core-group" style="border-color: #3CB44B;">
+                    <div class="core-group-title">Worker 2 (รัน Layer z₂)</div>
+                    <div class="core-grid">
+                        <div class="cpu-core" style="background: #3CB44B;">C6-C11</div>
+                    </div>
+                </div>
+                <div class="core-group" style="border-color: #4363D8;">
+                    <div class="core-group-title">Worker 3 (รัน Layer z₃)</div>
+                    <div class="core-grid">
+                        <div class="cpu-core" style="background: #4363D8;">C12-C17</div>
+                    </div>
+                </div>
+                <div class="core-group" style="border-color: #F58231;">
+                    <div class="core-group-title">Worker 4 (รัน Layer z₄)</div>
+                    <div class="core-grid">
+                        <div class="cpu-core" style="background: #F58231;">C18-C23</div>
+                    </div>
+                </div>
+            </div>
+        </div>
+        <div class="section">
+            <h2>จำลองการประมวลผล (M=30 Layers)</h2>
+            <div class="grid-2">
+                
+                <div class="simulation-box current strategy-a">
+                    <h3>Current: 6 Cores, 32GB RAM</h3>
+                    <div class="kpi-box current">
+                        <div class="kpi-title">สถาปัตยกรรม</div>
+                        <div class="kpi-value">L0 Sequential<br>L1-L3+LAPACK (P=6)</div>
+                    </div>
+                    
+                    <p>(อ้างอิง Part 1, Sec 5.1) 6 Cores ทั้งหมด "รุม" ทำงาน 1 Layer ให้เสร็จ (ใช้ 0.84 นาที) เสร็จแล้วค่อยทำ Layer ถัดไป (เพราะ RAM 32GB ไม่พอ)</p>
+                    
+                    <div class="cpu-cluster">
+                        <div class="worker-slot active" id="worker-a">
+                            <div class="worker-label">All 6 Cores</div>
+                            <div class="worker-progress-bar"><div class="worker-progress-fill"></div></div>
+                        </div>
+                    </div>
+                    
+                    <div class="task-queue-container">
+                        <div class="task-queue-label">Layer Task Queue (M=30):</div>
+                        <div class="task-queue" id="task-queue-a">
+                            </div>
+                    </div>
+                    
+                    <div class="kpi-box current" style="margin-top: 15px;">
+                        <div class="kpi-title">Total Time (M=30)</div>
+                        <div class="kpi-value">25.3 Minutes</div>
+                    </div>
+                </div>
+                <div class="simulation-box future strategy-c">
+                    <h3>New: 24 Cores, 128GB RAM</h3>
+                    <div class="kpi-box future">
+                        <div class="kpi-title">สถาปัตยกรรม</div>
+                        <div class="kpi-value">Hybrid L0 (P=4) x L1-L3 (P=6)</div>
+                    </div>
+                    
+                    <p>(อ้างอิง Part 1, Sec 5.3) 128GB RAM พอสำหรับ M=30 (82.8GB) เราจึงมี "4 Workers" (Worker = 6 Cores) ทำงาน 4 Layers พร้อมกันแบบ Dynamic</p>
+                    
+                    <div class="cpu-cluster">
+                        <div class="worker-slot" id="worker-c-0">
+                            <div class="worker-label">Worker 1 (C0-C5)</div>
+                            <div class="worker-progress-bar"><div class="worker-progress-fill"></div></div>
+                        </div>
+                        <div class="worker-slot" id="worker-c-1">
+                            <div class="worker-label">Worker 2 (C6-C11)</div>
+                            <div class="worker-progress-bar"><div class="worker-progress-fill"></div></div>
+                        </div>
+                        <div class="worker-slot" id="worker-c-2">
+                            <div class="worker-label">Worker 3 (C12-C17)</div>
+                            <div class="worker-progress-bar"><div class="worker-progress-fill"></div></div>
+                        </div>
+                        <div class="worker-slot" id="worker-c-3">
+                            <div class="worker-label">Worker 4 (C18-C23)</div>
+                            <div class="worker-progress-bar"><div class="worker-progress-fill"></div></div>
+                        </div>
+                    </div>
+                    
+                    <div class="task-queue-container" style="height: 100px;">
+                        <div class="task-queue-label">Layer Task Queue (M=30):</div>
+                        <div class="task-queue" id="task-queue-c"></div>
+                    </div>
+                    
+                    <div class="kpi-box future" style="margin-top: 15px;">
+                        <div class="kpi-title">Total Time (M=30)</div>
+                        <div class="kpi-value">~7.1 Minutes</div>
+                    </div>
+                </div>
+                </div>
+        </div>
+        
+        <div class="section">
+            <h2>💡 การวิเคราะห์และข้อสรุป (24-Core Corrected)</h2>
+            
+            <h3>การคำนวณ Speedup (24-Core)</h3>
+            <p>เรามี 30 Layers (Tasks) และมี 4 "Workers" (ที่แบ่งมาจาก 24 Cores)</p>
+            <ul>
+                <li><strong>เวลา Sequential ทั้งหมด (M=30):</strong> $116,924\text{s}$ (32.5 ชั่วโมง)</li>
+                <li><strong>เวลาต่อ Task (1 Layer @ 6 Cores):</strong> $505.3\text{s} / 10 = 50.5\text{s}$</li>
+                <li><strong>จำนวน Workers (P_L0):</strong> $4 \text{ (24 Cores / 6 Cores per Task)}$</li>
+                <li><strong>จำนวน Tasks (M):</strong> 30</li>
+            </ul>
+            <p>
+                (อ้างอิง Part 1, Sec 6.3) L1 (OpenMP) มีประสิทธิภาพ <strong>89.5%</strong> เราจะใช้ค่านี้เป็นตัวแทนประสิทธิภาพของ L0 Dynamic Scheduling
+            </p>
+            
+            <blockquote>
+                <strong>การคำนวณเวลาใหม่ (Total Time):</strong>
+                <br>
+                $T = \frac{M \text{ Tasks} \times \text{Time/Task}}{P_{\text{L0}} \text{ Workers} \times \text{Efficiency}}$
+                <br>
+                $T = \frac{30 \times 50.5\text{s}}{4 \times 0.895} = \frac{1515}{3.58} \approx$ **423.2 วินาที**
+                <br>
+                (423.2 วินาที $\approx$ **7.1 นาที**)
+            </blockquote>
+            
+            <blockquote style="border-color: var(--color-success); background: #f8fff8;">
+                <strong>ข้อสรุป:</strong> การอัปเกรดเป็น 24 Cores / 128GB RAM (และใช้กลยุทธ์ Hybrid Partition 4x6) จะลดเวลาทำงานทั้งลุ่มน้ำ (M=30) จาก 32.5 ชั่วโมง เหลือเพียง **~7.1 นาที**
+                <br>
+                Speedup รวม (เทียบกับ Sequential): $116,924\text{s} / 423.2\text{s} \approx$ **276×**
+            </blockquote>
+
+        </div>
+    </div>
+    
+    <script>
+        // --- Simulation Logic ---
+        const M_LAYERS = 30;
+        const P_CORES_C = 4; // 4 Workers (6 cores each)
+        
+        // --- Strategy A (Current) ---
+        const taskQueueA = document.getElementById('task-queue-a');
+        const workerA_bar = document.getElementById('worker-a').querySelector('.worker-progress-fill');
+        let tasksRemainingA = M_LAYERS;
+        
+        function createTasksA() {
+            taskQueueA.innerHTML = '';
+            for (let i = 0; i < M_LAYERS; i++) {
+                const task = document.createElement('div');
+                task.className = 'task-item-small';
+                task.id = `task-a-${i}`;
+                task.innerText = `z${M_LAYERS - i}`;
+                taskQueueA.prepend(task);
+            }
+        }
+
+        async function runStrategyA() {
+            if (tasksRemainingA <= 0) {
+                tasksRemainingA = M_LAYERS;
+                createTasksA();
+                await new Promise(r => setTimeout(r, 1000));
+            }
+            
+            const task = taskQueueA.lastChild;
+            if (!task) return;
+            
+            const workerContent = workerA_bar.parentElement;
+            workerContent.appendChild(task);
+            
+            // This is our baseline time unit (0.84 mins)
+            // (25.3 min / 30 tasks) = 0.84 min/task
+            const duration = 840; // 0.84 seconds demo time
+            workerA_bar.style.transition = 'none';
+            workerA_bar.style.width = '0%';
+            await new Promise(r => setTimeout(r, 20));
+            workerA_bar.style.transition = `width ${duration}ms linear`;
+            workerA_bar.style.width = '100%';
+            
+            await new Promise(r => setTimeout(r, duration));
+            
+            workerContent.removeChild(task);
+            tasksRemainingA--;
+            
+            setTimeout(runStrategyA, 100); // Next task
+        }
+
+        // --- Strategy C (Future 24-Core) ---
+        const taskQueueC = document.getElementById('task-queue-c');
+        const workersC = [];
+        let tasksRemainingC = M_LAYERS;
+        let tasksCompletedC = 0;
+
+        function initStrategyC() {
+            for (let i = 0; i < P_CORES_C; i++) {
+                workersC.push({
+                    id: i,
+                    el: document.getElementById(`worker-c-${i}`),
+                    bar: document.getElementById(`worker-c-${i}`).querySelector('.worker-progress-fill'),
+                    isBusy: false
+                });
+            }
+            resetStrategyC();
+        }
+
+        function resetStrategyC() {
+            taskQueueC.innerHTML = '';
+            tasksRemainingC = M_LAYERS;
+            tasksCompletedC = 0;
+            
+            for (let i = 0; i < M_LAYERS; i++) {
+                const task = document.createElement('div');
+                task.className = 'task-item-small';
+                task.id = `task-c-${i}`;
+                task.innerText = `z${M_LAYERS - i}`;
+                taskQueueC.prepend(task);
+            }
+            
+            setTimeout(mainLoopC, 500);
+        }
+
+        function mainLoopC() {
+            if (tasksCompletedC >= M_LAYERS) {
+                setTimeout(resetStrategyC, 2000);
+                return;
+            }
+            for (let i = 0; i < P_CORES_C; i++) {
+                if (!workersC[i].isBusy && tasksRemainingC > 0) {
+                    assignTaskToWorkerC(workersC[i]);
+                }
+            }
+            requestAnimationFrame(mainLoopC);
+        }
+
+        function assignTaskToWorkerC(worker) {
+            worker.isBusy = true;
+            tasksRemainingC--;
+            
+            const taskEl = taskQueueC.lastChild;
+            if (!taskEl) {
+                worker.isBusy = false;
+                return;
+            }
+
+            worker.el.classList.remove('idle');
+            worker.el.querySelector('.worker-progress-bar').appendChild(taskEl);
+            
+            // (Part 1, Sec 6.3) L1 Efficiency = 89.5%
+            const imbalance = 1 / 0.895; // ~1.11x
+            const duration = 840 * imbalance; // (0.84s * imbalance)
+            
+            worker.bar.style.transition = 'none';
+            worker.bar.style.width = '0%';
+            void worker.bar.offsetWidth; 
+            worker.bar.style.transition = `width ${duration}ms linear`;
+            worker.bar.style.width = '100%';
+
+            setTimeout(() => {
+                completeTaskC(worker, taskEl);
+            }, duration);
+        }
+
+        function completeTaskC(worker, taskEl) {
+            worker.el.querySelector('.worker-progress-bar').removeChild(taskEl);
+            worker.bar.style.transition = 'none';
+            worker.bar.style.width = '0%';
+            worker.el.classList.add('idle');
+            tasksCompletedC++;
+            worker.isBusy = false;
+        }
+
+        // --- Initial Start ---
+        window.onload = () => {
+            // Run animations
+            createTasksA();
+            runStrategyA();
+            initStrategyC();
+            
+            // Render KaTeX
+            if (window.renderMathInElement) {
+                 window.renderMathInElement(document.body, {
+                    delimiters: [
+                        {left: "$$", right: "$$", display: true},
+                        {left: "$", right: "$", display: false}
+                    ],
+                    throwOnError: false
+                });
+            }
+        };
+
+    </script>
+
+</body>
+</html>

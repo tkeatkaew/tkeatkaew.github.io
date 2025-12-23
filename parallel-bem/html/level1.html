@@ -1,0 +1,525 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Infographic: Level 1 - OpenMP Parallelism (Corrected)</title>
+    <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+Thai:wght@400;700&family=Noto+Sans:wght@400;700;900&display=swap" rel="stylesheet">
+    <style>
+        :root {
+            --color-primary: #004a99; /* Academic Blue */
+            --color-secondary: #0073e6;
+            --color-accent: #ff6600; /* Accent Orange */
+            --color-danger: #dc3545;
+            --color-success: #28a745;
+            --color-text: #333;
+            --color-bg: #f4f7f6;
+            --color-slide-bg: #ffffff;
+            --color-code-bg: #f8f8f8;
+            --color-border: #ddd;
+            
+            /* Thread Colors */
+            --color-t0: #E6194B;
+            --color-t1: #3CB44B;
+            --color-t2: #FFE119;
+            --color-t3: #4363D8;
+            --color-t4: #F58231;
+            --color-t5: #911EB4;
+        }
+
+        body {
+            font-family: 'Noto Sans', 'Noto Sans Thai', sans-serif;
+            background-color: var(--color-bg);
+            color: var(--color-text);
+            padding: 30px;
+        }
+
+        .infographic-container {
+            max-width: 1400px;
+            margin: auto;
+            background: var(--color-slide-bg);
+            border: 1px solid var(--color-border);
+            border-radius: 10px;
+            box-shadow: 0 6px 18px rgba(0,0,0,0.07);
+        }
+
+        header {
+            padding: 20px 40px;
+            border-bottom: 2px solid var(--color-accent);
+        }
+        header h1 {
+            font-size: 2rem;
+            color: var(--color-primary);
+        }
+        header p {
+            font-size: 1.2rem;
+            color: #555;
+        }
+
+        .sequence-frames {
+            display: grid;
+            grid-template-columns: repeat(4, 1fr);
+            gap: 1px;
+            background-color: var(--color-border);
+            border-top: 1px solid var(--color-border);
+        }
+
+        .frame {
+            background: var(--color-slide-bg);
+            padding: 30px;
+            display: flex;
+            flex-direction: column;
+        }
+
+        .frame:not(:last-child) {
+            border-right: 1px solid var(--color-border);
+        }
+
+        .frame-title {
+            font-size: 1.3rem;
+            font-weight: 700;
+            color: var(--color-primary);
+            margin-bottom: 20px;
+            border-bottom: 2px solid #eee;
+            padding-bottom: 10px;
+        }
+        .frame-title .step {
+            display: inline-block;
+            background: var(--color-primary);
+            color: white;
+            border-radius: 50%;
+            width: 30px;
+            height: 30px;
+            line-height: 30px;
+            text-align: center;
+            font-size: 1rem;
+            margin-right: 10px;
+        }
+
+        .frame-content {
+            font-size: 0.95rem;
+            line-height: 1.6;
+            flex-grow: 1;
+        }
+        .frame-content p {
+            margin-bottom: 15px;
+        }
+        .frame-content code {
+            font-family: 'Consolas', monospace;
+            background: var(--color-code-bg);
+            padding: 2px 5px;
+            border-radius: 4px;
+            color: var(--color-danger);
+        }
+        pre {
+            background: var(--color-code-bg);
+            border: 1px solid #eee;
+            padding: 10px;
+            border-radius: 5px;
+            font-size: 0.85rem;
+            overflow-x: auto;
+        }
+        
+        .kpi-box {
+            border: 1px solid var(--color-border);
+            border-radius: 8px;
+            padding: 15px;
+            margin-top: 15px;
+            text-align: center;
+        }
+        .kpi-box .kpi-title {
+            font-size: 0.9rem;
+            font-weight: 700;
+            color: #555;
+            margin-bottom: 5px;
+        }
+        .kpi-box .kpi-value {
+            font-size: 2rem;
+            font-weight: 900;
+        }
+        .kpi-box .kpi-value.good { color: var(--color-success); }
+        .kpi-box .kpi-value.bad { color: var(--color-danger); }
+        .kpi-box .kpi-value.ok { color: var(--color-accent); }
+
+        /* --- Visualizations --- */
+
+        /* Frame 1: Matrix */
+        .matrix-viz {
+            display: flex;
+            gap: 10px;
+            justify-content: center;
+            margin-top: 20px;
+        }
+        .matrix {
+            width: 120px;
+            height: 120px;
+            border: 2px solid var(--color-primary);
+            background: linear-gradient(to right, #eee 1px, transparent 1px) 0 0 / 20px 20px,
+                        linear-gradient(to bottom, #eee 1px, transparent 1px) 0 0 / 20px 20px;
+            background-color: #fdfdfd;
+            position: relative;
+        }
+        .matrix-label {
+            position: absolute;
+            bottom: -25px;
+            width: 100%;
+            text-align: center;
+            font-weight: 700;
+            font-size: 1.1rem;
+        }
+        .matrix-dim {
+            position: absolute;
+            font-size: 0.9rem;
+            color: #777;
+        }
+        .dim-n { top: 50%; transform: translateY(-50%); left: -50px; }
+        .dim-m { left: 50%; transform: translateX(-50%); top: -25px; }
+
+        /* Frame 2: Sequential Viz */
+        .sequential-viz {
+            display: flex;
+            align-items: flex-start;
+            gap: 15px;
+            margin-top: 20px;
+        }
+        .cpu-icon {
+            flex-shrink: 0;
+            width: 50px;
+            height: 50px;
+            background: #aaa;
+            border: 2px solid #555;
+            border-radius: 4px;
+            text-align: center;
+            font-size: 0.8rem;
+            font-weight: 700;
+            color: white;
+            padding-top: 5px;
+        }
+        .matrix-fill-seq {
+            width: 100%;
+            height: 100px;
+            border: 2px solid #555;
+            background: #fdfdfd;
+            position: relative;
+            overflow: hidden;
+        }
+        .matrix-fill-seq .fill {
+            position: absolute;
+            left: 0;
+            top: 0;
+            width: 100%;
+            height: 30%; /* 30% filled */
+            background: var(--color-t0);
+            opacity: 0.6;
+            animation: fill-seq 4s linear infinite;
+        }
+        @keyframes fill-seq {
+            0% { height: 0%; }
+            100% { height: 100%; }
+        }
+
+        /* Frame 3: Parallel Viz */
+        .parallel-viz {
+            display: flex;
+            gap: 15px;
+            margin-top: 20px;
+        }
+        .cpu-cluster {
+            display: flex;
+            flex-direction: column;
+            gap: 5px;
+        }
+        .cpu-icon.t0 { background: var(--color-t0); }
+        .cpu-icon.t1 { background: var(--color-t1); }
+        .cpu-icon.t2 { background: var(--color-t2); }
+        .cpu-icon.t3 { background: var(--color-t3); }
+        .cpu-icon.t4 { background: var(--color-t4); }
+        .cpu-icon.t5 { background: var(--color-t5); }
+        
+        .matrix-fill-para {
+            width: 100%;
+            height: 315px; /* 50*6 + 5*5 */
+            border: 2px solid #555;
+            background: #fdfdfd;
+            position: relative;
+            display: flex;
+            flex-direction: column;
+        }
+        .matrix-chunk {
+            flex-grow: 1;
+            width: 100%;
+            position: relative;
+            overflow: hidden;
+        }
+        .matrix-chunk .fill {
+            position: absolute;
+            left: 0; top: 0;
+            height: 100%;
+            width: 0%;
+            opacity: 0.7;
+            animation: fill-para 1s linear infinite;
+        }
+        .matrix-chunk .fill.t0 { background: var(--color-t0); }
+        .matrix-chunk .fill.t1 { background: var(--color-t1); }
+        .matrix-chunk .fill.t2 { background: var(--color-t2); }
+        .matrix-chunk .fill.t3 { background: var(--color-t3); }
+        .matrix-chunk .fill.t4 { background: var(--color-t4); }
+        .matrix-chunk .fill.t5 { background: var(--color-t5); }
+        
+        @keyframes fill-para {
+            0% { width: 0%; }
+            100% { width: 100%; }
+        }
+
+        /* Frame 4: Cache Viz */
+        .cache-viz {
+            border: 1px solid var(--color-border);
+            border-radius: 8px;
+            padding: 15px;
+            background: #fdfdfd;
+            margin-top: 20px;
+        }
+        .cache-viz .cpu-core {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+        .cache {
+            width: 80px;
+            height: 80px;
+            background: #fff8e1;
+            border: 2px dashed var(--color-accent);
+            text-align: center;
+            padding-top: 15px;
+            font-size: 0.9rem;
+        }
+        .ram {
+            flex-grow: 1;
+            height: 80px;
+            background: #e3f2fd;
+            border: 2px dashed var(--color-secondary);
+            position: relative;
+            font-size: 0.8rem;
+            padding: 5px;
+        }
+        .cache-line {
+            width: 100%;
+            height: 15px;
+            background: #ffe0b2;
+            border: 1px solid var(--color-accent);
+            animation: cache-fill 2s steps(1, end) infinite;
+        }
+        .ram-access {
+            position: absolute;
+            width: 2px;
+            height: 100%;
+            background: var(--color-danger);
+            animation: ram-sweep 2s linear infinite;
+        }
+        .ram-access.a1 { left: 10%; }
+        .ram-access.a2 { left: 80%; animation-delay: 1s; }
+
+        .cache-miss-flash {
+            text-align: center;
+            font-size: 1.2rem;
+            font-weight: 900;
+            color: var(--color-danger);
+            animation: flash 2s linear infinite;
+            margin-top: 10px;
+        }
+        
+        @keyframes ram-sweep {
+            0% { opacity: 0; }
+            49% { opacity: 0; }
+            50% { opacity: 1; }
+            100% { opacity: 1; }
+        }
+        @keyframes cache-fill {
+            0% { width: 0%; }
+            50% { width: 100%; }
+            50.01% { width: 0%; } /* Evicted */
+            100% { width: 100%; }
+        }
+        @keyframes flash {
+            0% { opacity: 0; }
+            49% { opacity: 0; }
+            50% { opacity: 1; }
+            75% { opacity: 0; }
+            100% { opacity: 0; }
+        }
+
+        /* Responsive */
+        @media (max-width: 1200px) {
+            .sequence-frames {
+                grid-template-columns: repeat(2, 1fr);
+            }
+        }
+        @media (max-width: 768px) {
+            .sequence-frames {
+                grid-template-columns: 1fr;
+            }
+            .frame:not(:last-child) {
+                border-right: none;
+                border-bottom: 1px solid var(--color-border);
+            }
+        }
+
+    </style>
+</head>
+<body>
+
+    <div class="infographic-container">
+        <header>
+            <h1>SEQUENCE 3: Level 1 - Row-Level OpenMP Parallelism (Corrected)</h1>
+            <p>จำลองการทำงานของเฟส Assembly (Phase 1) และการเพิ่มประสิทธิภาพด้วย OpenMP</p>
+        </header>
+
+        <div class="sequence-frames">
+            
+            <div class="frame">
+                <div class="frame-title"><span class="step">1</span>Matrix Structure (Single Zone)</div>
+                <div class="frame-content">
+                    <p>
+                        (อ้างอิง Part 1, Sec 7.1) สำหรับการคำนวณ 1 "Zone" เราจำเป็นต้องสร้างเมทริกซ์ <code>H</code> และ <code>G</code>
+                        ขนาด N × N โดยที่ N คือจำนวน Boundary Segments ทั้งหมด
+                    </p>
+                    <p>
+                        ในเคสนี้ <strong>N ≈ 2,685</strong> หมายความว่าเราต้องคำนวณค่าทั้งหมด <strong>2 × (2,685)² ≈ 14.4 ล้าน</strong> element
+                    </p>
+                    <p>
+                        (อ้างอิง Part 1, Sec 6.2) <code>H[i][j]</code> และ <code>G[i][j]</code> แต่ละตัวคำนวณเป็นอิสระจากกัน (Embarrassingly Parallel)
+                    </p>
+
+                    <div class="matrix-viz">
+                        <div class="matrix">
+                            <span class="matrix-dim dim-n">N ≈ 2,685</span>
+                            <span class="matrix-dim dim-m">N ≈ 2,685</span>
+                            <span class="matrix-label">H Matrix</span>
+                        </div>
+                        <div class="matrix">
+                            <span class="matrix-label">G Matrix</span>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            <div class="frame">
+                <div class="frame-title"><span class="step">2</span>Sequential Processing (Before Level 1)</div>
+                <div class="frame-content">
+                    <p>
+                        ก่อนการทำ Parallel (Baseline) 1 CPU core (Thread 0) ต้องรับผิดชอบการคำนวณทั้ง 14.4 ล้าน element นี้
+                    </p>
+                    <p>
+                        Thread จะวน Loop <code>for (int i = 0; i < N; i++)</code> และคำนวณทีละแถว (Row) จนครบ
+                    </p>
+                    
+                    <div class="sequential-viz">
+                        <div class="cpu-icon" style="background: var(--color-t0);">Core 0</div>
+                        <div class="matrix-fill-seq">
+                            <div class="fill"></div>
+                        </div>
+                    </div>
+
+                    <div class="kpi-box">
+                        <div class="kpi-title">Assembly Time (Sequential)</div>
+                        <div class="kpi-value bad">3,640 s</div>
+                        (≈ 60.7 นาที)
+                    </div>
+                </div>
+            </div>
+            <div class="frame">
+                <div class="frame-title"><span class="step">3</span>Parallel Processing (After Level 1)</div>
+                <div class="frame-content">
+                    <p>
+                        (อ้างอิง Part 1, Sec 6.2) เราใช้ <code>#pragma omp parallel for</code> เพื่อแบ่ง <code>i</code>-loop (N≈2,685 แถว) ให้กับ Thread ทั้ง 6 (P=6)
+                    </p>
+                    <p>
+                        ด้วย <code>schedule(dynamic)</code> แต่ละ Thread ที่ว่างจะ "หยิบ" แถวต่อไปมาทำทันที (Load Balancing):
+                        <ul>
+                            <li><strong>Core 0:</strong> หยิบ Row 0, Row 6, Row 12...</li>
+                            <li><strong>Core 1:</strong> หยิบ Row 1, Row 7, Row 13...</li>
+                            <li>...</li>
+                        </ul>
+                    </p>
+                    
+                    <div class="parallel-viz">
+                        <div class="cpu-cluster">
+                            <div class="cpu-icon t0">Core 0</div>
+                            <div class="cpu-icon t1">Core 1</div>
+                            <div class="cpu-icon t2">Core 2</div>
+                            <div class="cpu-icon t3">Core 3</div>
+                            <div class="cpu-icon t4">Core 4</div>
+                            <div class="cpu-icon t5">Core 5</div>
+                        </div>
+                        <div class="matrix-fill-para">
+                            <div class="matrix-chunk"><div class="fill t0"></div></div>
+                            <div class="matrix-chunk"><div class="fill t1"></div></div>
+                            <div class="matrix-chunk"><div class="fill t2"></div></div>
+                            <div class="matrix-chunk"><div class="fill t3"></div></div>
+                            <div class="matrix-chunk"><div class="fill t4"></div></div>
+                            <div class="matrix-chunk"><div class="fill t5"></div></div>
+                        </div>
+                    </div>
+
+                    <div class="kpi-box">
+                        <div class="kpi-title">Assembly Time (Level 1, 6 Threads)</div>
+                        <div class="kpi-value good">678 s</div>
+                        (≈ 11.3 นาที)
+                    </div>
+                    <div class="kpi-box">
+                        <div class="kpi-title">Speedup & Efficiency</div>
+                        <div class="kpi-value ok">5.37× | 89.5%</div>
+                        (89.5% = 5.37 / 6)
+                    </div>
+                </div>
+            </div>
+            <div class="frame">
+                <div class="frame-title"><span class="step">4</span>Why Level 2 Needed? (Bottleneck)</div>
+                <div class="frame-content">
+                    <p>
+                        ทำไม Efficiency ถึงได้แค่ <strong>89.5%</strong>? ทำไมไม่ 100%? และจะเร็วกว่านี้ได้อย่างไร?
+                    </p>
+                    <p>
+                        (อ้างอิง Part 1, Sec 7.1) คำตอบคือ <strong>Cache Thrashing</strong> แม้เราจะขนานแถว (<code>i</code>-loop) แต่การทำงานภายใน <code>j</code>-loop ของแต่ละ Thread ยังคงไม่มีประสิทธิภาพ
+                    </p>
+                    <p>
+                        (อ้างอิง Part 1, Sec 7.1) เมทริกซ์ N=2,685 (ขนาด 57.6 MB) ใหญ่กว่า L2 Cache (256 KB) มาก การเข้าถึงข้อมูล <code>B[k][j]</code> จึงมีการ "กระโดด" ข้ามหน่วยความจำ
+                    </p>
+                    <pre>Stride = N × 8 bytes = 21,480 bytes</pre>
+                    <p>
+                        Cache Line มีขนาดแค่ 64 bytes ข้อมูลที่เพิ่งโหลดมาถูกเตะทิ้ง (Evict) ทันทีที่เข้าถึง <code>j</code> ถัดไป
+                    </p>
+                    
+                    <div class="cache-viz">
+                        <div class="cpu-core">
+                            <div class="cpu-icon t0">Core 0</div>
+                            <div class="cache">
+                                L2 Cache (256KB)
+                                <div class="cache-line"></div>
+                            </div>
+                            <div class="ram">
+                                RAM (57.6MB)
+                                <div class="ram-access a1" title="Access for j=0"></div>
+                                <div class="ram-access a2" title="Access for j=1 (21,480 bytes away)"></div>
+                            </div>
+                        </div>
+                        <div class="cache-miss-flash">
+                            CACHE MISS! (Evict)
+                        </div>
+                    </div>
+
+                    <div class="kpi-box">
+                        <div class="kpi-title">L2 Cache Misses (Method 1)</div>
+                        <div class="kpi-value bad">847 Million</div>
+                       
+                    </div>
+                    
+                    <p style="margin-top: 15px;">
+                        นี่คือเหตุผลที่ Level 1 ไม่เพียงพอ และเราต้องการ <strong>Level 2: Cache-Aware Blocking</strong> เพื่อแก้ปัญหานี้
+                    </p>
+                </div>
+            </div>
+            </div>
+    </div>
+
+</body>
+</html>

@@ -1,0 +1,574 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Infographic: SEQUENCE 2 - Level 0 Parallelism (Corrected)</title>
+    <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+Thai:wght@400;700&family=Noto+Sans:wght@400;700;900&display=swap" rel="stylesheet">
+    <style>
+        :root {
+            --color-primary: #004a99; /* Academic Blue */
+            --color-secondary: #0073e6;
+            --color-accent: #ff6600;
+            --color-danger: #dc3545;
+            --color-success: #28a745;
+            --color-l0: #d9534f; /* Level 0 color (current bottleneck) */
+            --color-text: #333;
+            --color-bg: #f4f7f6;
+            --color-slide-bg: #ffffff;
+            --color-code-bg: #f8f8f8;
+            --color-border: #ddd;
+        }
+
+        body {
+            font-family: 'Noto Sans', 'Noto Sans Thai', sans-serif;
+            background-color: var(--color-bg);
+            color: var(--color-text);
+            padding: 30px;
+        }
+
+        .infographic-container {
+            max-width: 1600px;
+            margin: auto;
+            background: var(--color-slide-bg);
+            border: 1px solid var(--color-border);
+            border-radius: 10px;
+            box-shadow: 0 6px 18px rgba(0,0,0,0.07);
+        }
+
+        header {
+            padding: 20px 40px;
+            border-bottom: 2px solid var(--color-l0);
+        }
+        header h1 {
+            font-size: 2rem;
+            color: var(--color-l0);
+        }
+        header p {
+            font-size: 1.2rem;
+            color: #555;
+        }
+
+        .sequence-frames {
+            display: grid;
+            grid-template-columns: 1fr 1.2fr 1.2fr; /* 3 frames */
+            gap: 1px;
+            background-color: var(--color-border);
+            border-top: 1px solid var(--color-border);
+        }
+
+        .frame {
+            background: var(--color-slide-bg);
+            padding: 30px;
+            display: flex;
+            flex-direction: column;
+            min-height: 700px; /* Set a min height for animations */
+        }
+
+        .frame:not(:last-child) {
+            border-right: 1px solid var(--color-border);
+        }
+
+        .frame-title {
+            font-size: 1.3rem;
+            font-weight: 700;
+            color: var(--color-primary);
+            margin-bottom: 20px;
+            border-bottom: 2px solid #eee;
+            padding-bottom: 10px;
+        }
+        .frame-title .step {
+            display: inline-block;
+            background: var(--color-primary);
+            color: white;
+            border-radius: 50%;
+            width: 30px;
+            height: 30px;
+            line-height: 30px;
+            text-align: center;
+            font-size: 1rem;
+            margin-right: 10px;
+        }
+
+        .frame-content {
+            font-size: 0.95rem;
+            line-height: 1.6;
+            flex-grow: 1;
+        }
+        .frame-content p {
+            margin-bottom: 15px;
+        }
+        
+        .kpi-box {
+            border: 1px solid var(--color-border);
+            border-radius: 8px;
+            padding: 15px;
+            margin-top: 15px;
+            text-align: center;
+            margin-top: auto; /* Push to bottom */
+        }
+        .kpi-box .kpi-title {
+            font-size: 0.9rem;
+            font-weight: 700;
+            color: #555;
+            margin-bottom: 5px;
+        }
+        .kpi-box .kpi-value {
+            font-size: 2.2rem;
+            font-weight: 900;
+        }
+        .kpi-box .kpi-value.good { color: var(--color-success); }
+        .kpi-box .kpi-value.bad { color: var(--color-l0); }
+        
+        /* --- Visualizations --- */
+
+        /* Frame 1: Watershed Structure */
+        .watershed-diagram {
+            display: flex; flex-direction: column; align-items: center;
+            margin: 15px 0; font-family: 'Consolas', monospace;
+        }
+        .watershed-diagram .hilltop { font-size: 1.1rem; margin-bottom: 5px; }
+        .watershed-diagram .contour-line {
+            width: 80%; text-align: center; padding: 3px;
+            color: #777; font-size: 0.8rem;
+        }
+        .watershed-diagram .elevation-layer {
+            width: 90%; background: #e6f2ff; border: 1px solid #b3d9ff;
+            text-align: center; padding: 8px; font-size: 0.9rem;
+            font-weight: bold; color: var(--color-primary);
+        }
+        blockquote {
+            background-color: #fdfdf0;
+            border-left: 5px solid var(--color-primary);
+            padding: 15px;
+            margin-top: 15px;
+            font-style: italic;
+        }
+
+        /* Frame 2 & 3: Processor Viz */
+        .processor-viz {
+            border: 2px dashed var(--color-border);
+            border-radius: 8px;
+            padding: 15px;
+            background: var(--color-code-bg);
+            flex-grow: 1;
+            display: flex;
+            flex-direction: column;
+        }
+        .processor-viz h4 {
+            font-size: 1.1rem;
+            margin: 0 0 10px 0;
+            border: none;
+            padding: 0;
+            text-align: center;
+        }
+        .task-queue-container {
+            background: #fff;
+            border: 1px solid #ccc;
+            padding: 10px;
+            border-radius: 4px;
+            min-height: 100px;
+        }
+        .task-queue-label {
+            font-weight: 700;
+            margin-bottom: 5px;
+            font-size: 0.9rem;
+        }
+        .task-queue {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 4px;
+        }
+        .task-item {
+            width: 18px;
+            height: 18px;
+            background: var(--color-l0);
+            border-radius: 2px;
+            font-size: 0.7rem;
+            color: white;
+            text-align: center;
+            transition: all 0.5s ease;
+        }
+        
+        .cpu-cluster {
+            margin: 20px 0;
+            padding: 10px;
+            border-top: 2px solid var(--color-border);
+            border-bottom: 2px solid var(--color-border);
+        }
+        .worker-slot {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            background: #fff;
+            border: 1px solid #ccc;
+            padding: 8px;
+            border-radius: 4px;
+            margin-bottom: 8px;
+        }
+        .worker-label {
+            font-family: 'Consolas', monospace;
+            font-weight: 700;
+            font-size: 0.9rem;
+            width: 60px;
+        }
+        .worker-progress-bar {
+            flex: 1;
+            height: 25px;
+            background: #eee;
+            border-radius: 3px;
+            position: relative;
+            overflow: hidden;
+        }
+        .worker-progress-fill {
+            position: absolute;
+            left: 0; top: 0;
+            height: 100%;
+            width: 0%;
+            background: var(--color-success);
+            transition: width 0.1s linear;
+        }
+        .worker-slot.sequential .worker-progress-fill {
+            background: var(--color-l0);
+        }
+        .worker-slot .task-item {
+            position: absolute;
+            left: 5px; top: 3px;
+            z-index: 10;
+        }
+        
+        /* Memory Bar */
+        .memory-bar-container {
+            margin-top: 15px;
+        }
+        .memory-bar {
+            width: 100%; height: 30px;
+            background: var(--color-success);
+            border: 2px solid #ccc;
+            border-radius: 4px;
+            position: relative;
+        }
+        .memory-bar .memory-fill {
+            width: 100%; /* Default to 100% available */
+            height: 100%;
+            background: var(--color-l0);
+            transform-origin: left;
+            transition: transform 1s ease-out;
+        }
+        .memory-label {
+            position: absolute;
+            left: 10px; top: 4px;
+            color: white; font-weight: 700;
+            font-size: 0.9rem;
+        }
+        .memory-label.required {
+            left: auto; right: 10px;
+            color: #333;
+        }
+        
+        /* Responsive */
+        @media (max-width: 900px) {
+            .sequence-frames {
+                grid-template-columns: 1fr;
+            }
+            .frame:not(:last-child) {
+                border-right: none;
+                border-bottom: 1px solid var(--color-border);
+            }
+        }
+
+    </style>
+</head>
+<body>
+
+    <div class="infographic-container">
+        <header>
+            <h1>SEQUENCE 2: Level 0 - Contour-Layer Parallelism (Corrected)</h1>
+            <p>จำลองการทำงานของ Layer ที่ถูกจำกัดด้วย Memory (Sequential) เทียบกับอนาคต (Parallel)</p>
+        </header>
+
+        <div class="sequence-frames">
+            
+            <div class="frame">
+                <div class="frame-title"><span class="step">1</span>Watershed Structure (M=30)</div>
+                <div class="frame-content">
+                    <p>
+                        (อ้างอิง Part 1, Sec 2) ปัญหาของเราคือลุ่มน้ำ Dontako ถูกแบ่งเป็น <strong>M=30 Elevation Layers (Zones)</strong> โดยใช้ <strong>N=31 Contour Lines</strong>
+                    </p>
+                    
+                    <div class="watershed-diagram">
+                        <div class="hilltop">🏔️ Hilltop (C₁)</div>
+                        <div class="elevation-layer">Zone z₁</div>
+                        <div class="contour-line">C₂</div>
+                        <div class="elevation-layer">Zone z₂</div>
+                        <div class="contour-line">C₃</div>
+                        <div class="elevation-layer">...</div>
+                        <div class="contour-line">C₃₀</div>
+                        <div class="elevation-layer">Zone z₃₀</div>
+                        <div class="contour-line">C₃₁</div>
+                        <div class="hilltop" style="margin-top: 5px;">🌊 Outlet</div>
+                    </div>
+                    
+                    <blockquote>
+                        (อ้างอิง Part 1, Sec 5.1) <strong>Computational Independence:</strong>
+                        <br>
+                        แต่ละ Layer <code>zₖ</code> (เช่น z₁, z₂, ...) สามารถคำนวณ BEM ได้อย่างอิสระจากกัน เพราะมี Boundary Condition (φ) ที่แน่นอนแล้ว
+                    </blockquote>
+                </div>
+            </div>
+            
+            <div class="frame">
+                <div class="frame-title"><span class="step">2</span>Sequential Processing (Current)</div>
+                <div class="frame-content">
+                    <p>
+                        (อ้างอิง Part 1, Sec 5.1) <strong>ทำไมต้อง Sequential?</strong>
+                        <ul>
+                            <li>1 Layer (Zone) ≈ <strong>2.76 GB</strong></li>
+                            <li>30 Layers (M=30) ≈ <strong>82.8 GB</strong></li>
+                        </ul>
+                    </p>
+                    <div class="memory-bar-container">
+                        <div class="memory-bar">
+                            <div class="memory-fill" style="transform: scaleX(0.386);"></div> <div class="memory-label">Available: 32 GB</div>
+                            <div class="memory-label required">Required: 82.8 GB</div>
+                        </div>
+                    </div>
+                    <p style="margin-top: 15px;">
+                        RAM 32 GB ของเราไม่สามารถประมวลผล 30 Layers พร้อมกันได้ เราจึงต้องทำทีละชั้น
+                    </p>
+                    
+                    <div class="processor-viz">
+                        <h4>Animation: <code>for (k=0; k<M; k++) // Sequential</code></h4>
+                        <div class="task-queue-container">
+                            <div class="task-queue-label">Layer Task Queue (M=30):</div>
+                            <div class="task-queue" id="seq-task-queue"></div>
+                        </div>
+                        <div class="cpu-cluster">
+                            <div class="worker-slot sequential">
+                                <div class="worker-label">Core 0</div>
+                                <div class="worker-progress-bar" id="seq-worker-bar">
+                                    <div class="worker-progress-fill"></div>
+                                </div>
+                            </div>
+                        </div>
+                        <div class="task-queue-container" style="min-height: 150px;">
+                            <div class="task-queue-label">Completed Layers:</div>
+                            <div class="task-queue" id="seq-completed-queue"></div>
+                        </div>
+                    </div>
+                    
+                    <div class="kpi-box">
+                        <div class="kpi-title">Total Time (M=30 Extrapolation)</div>
+                        <div class="kpi-value bad">32.5 Hours</div>
+                    </div>
+                </div>
+            </div>
+            <div class="frame">
+                <div class="frame-title"><span class="step">3</span>Future Parallel Processing (128 GB)</div>
+                <div class="frame-content">
+                    <p>
+                        (อ้างอิง Part 1, Sec 5.3) ถ้าเราอัปเกรด RAM เป็น <strong>128 GB</strong> เราจะสามารถปลดล็อก Level 0 ได้
+                    </p>
+                    <div class="memory-bar-container">
+                        <div class="memory-bar" style="background: var(--color-l0);">
+                            <div class="memory-fill" style="transform: scaleX(0.646); background: var(--color-success);"></div> <div class="memory-label">Available: 128 GB</div>
+                        </div>
+                    </div>
+                    <p style="margin-top: 15px;">
+                        (อ้างอิง Part 1, Sec 5.3) เราใช้ <strong>Dynamic Task Scheduling</strong> (เช่น <code>#pragma omp parallel for schedule(dynamic)</code>) 6 Cores (P=6) จะ "หยิบ" Layer งานชิ้นต่อไปจาก Queue ทันทีที่ว่าง
+                    </p>
+                    
+                    <div class="processor-viz">
+                        <h4>Animation: <code>#pragma omp parallel for (k)</code> (P=6)</h4>
+                        <div class="task-queue-container">
+                            <div class="task-queue-label">Layer Task Queue (M=30):</div>
+                            <div class="task-queue" id="para-task-queue"></div>
+                        </div>
+                        <div class="cpu-cluster">
+                            <div class="worker-slot" id="para-worker-0">
+                                <div class="worker-label">Core 0</div>
+                                <div class="worker-progress-bar"><div class="worker-progress-fill"></div></div>
+                            </div>
+                            <div class="worker-slot" id="para-worker-1">
+                                <div class="worker-label">Core 1</div>
+                                <div class="worker-progress-bar"><div class="worker-progress-fill"></div></div>
+                            </div>
+                            <div class="worker-slot" id="para-worker-2">
+                                <div class="worker-label">Core 2</div>
+                                <div class="worker-progress-bar"><div class="worker-progress-fill"></div></div>
+                            </div>
+                            <div class="worker-slot" id="para-worker-3">
+                                <div class="worker-label">Core 3</div>
+                                <div class="worker-progress-bar"><div class="worker-progress-fill"></div></div>
+                            </div>
+                            <div class="worker-slot" id="para-worker-4">
+                                <div class="worker-label">Core 4</div>
+                                <div class="worker-progress-bar"><div class="worker-progress-fill"></div></div>
+                            </div>
+                            <div class="worker-slot" id="para-worker-5">
+                                <div class="worker-label">Core 5</div>
+                                <div class="worker-progress-bar"><div class="worker-progress-fill"></div></div>
+                            </div>
+                        </div>
+                        <div class="task-queue-container" style="min-height: 50px;">
+                            <div class="task-queue-label">Completed Layers:</div>
+                            <div class="task-queue" id="para-completed-queue"></div>
+                        </div>
+                    </div>
+
+                    <div class="kpi-box">
+                        <div class="kpi-title">Total Time (M=30 Extrapolation)</div>
+                        <div class="kpi-value good">25.3 Minutes</div>
+                    </div>
+                </div>
+            </div>
+            </div>
+    </div>
+    
+    <script>
+        const M_LAYERS = 30;
+        const P_CORES = 6;
+        
+        const seqTaskQueue = document.getElementById('seq-task-queue');
+        const seqCompletedQueue = document.getElementById('seq-completed-queue');
+        const seqWorkerBar = document.getElementById('seq-worker-bar');
+        
+        const paraTaskQueue = document.getElementById('para-task-queue');
+        const paraCompletedQueue = document.getElementById('para-completed-queue');
+        const paraWorkers = [];
+        for (let i = 0; i < P_CORES; i++) {
+            paraWorkers.push({
+                slot: document.getElementById(`para-worker-${i}`),
+                bar: document.getElementById(`para-worker-${i}`).querySelector('.worker-progress-fill'),
+                isBusy: false
+            });
+        }
+
+        // --- Task Creation ---
+        function createTasks(queueElement) {
+            queueElement.innerHTML = '';
+            for (let i = 0; i < M_LAYERS; i++) {
+                const task = document.createElement('div');
+                task.className = 'task-item';
+                task.id = `task-${queueElement.id}-${i}`;
+                task.innerText = `z${i+1}`;
+                queueElement.appendChild(task);
+            }
+        }
+        
+        // --- Sequential Animation Logic ---
+        let seqTaskIndex = 0;
+        async function runSequentialProcessor() {
+            if (seqTaskIndex >= M_LAYERS) {
+                // Reset
+                seqTaskIndex = 0;
+                createTasks(seqTaskQueue);
+                seqCompletedQueue.innerHTML = '';
+                setTimeout(runSequentialProcessor, 1000);
+                return;
+            }
+            
+            const task = document.getElementById(`task-${seqTaskQueue.id}-${seqTaskIndex}`);
+            if (!task) return;
+
+            // Move task to worker
+            const workerContent = seqWorkerBar.parentElement;
+            workerContent.appendChild(task);
+            
+            // Animate progress bar
+            const fill = seqWorkerBar.querySelector('.worker-progress-fill');
+            fill.style.transition = 'none';
+            fill.style.width = '0%';
+            
+            await new Promise(r => setTimeout(r, 50)); // short delay to apply style
+            
+            fill.style.transition = 'width 0.5s linear';
+            fill.style.width = '100%';
+            
+            // Wait for processing
+            await new Promise(r => setTimeout(r, 500));
+            
+            // Move to completed
+            seqCompletedQueue.appendChild(task);
+            fill.style.transition = 'none';
+            fill.style.width = '0%';
+            
+            seqTaskIndex++;
+            setTimeout(runSequentialProcessor, 100); // Next task
+        }
+
+        // --- Parallel Animation Logic ---
+        let paraTaskIndex = 0;
+        let paraCompletedCount = 0;
+        
+        function runParallelProcessor() {
+            if (paraCompletedCount >= M_LAYERS) {
+                // Reset
+                paraTaskIndex = 0;
+                paraCompletedCount = 0;
+                createTasks(paraTaskQueue);
+                paraCompletedQueue.innerHTML = '';
+                paraWorkers.forEach(w => w.isBusy = false);
+                setTimeout(runParallelProcessor, 1000);
+                return;
+            }
+
+            // Find free workers and assign tasks
+            for (let i = 0; i < P_CORES; i++) {
+                if (!paraWorkers[i].isBusy && paraTaskIndex < M_LAYERS) {
+                    paraWorkers[i].isBusy = true;
+                    const task = document.getElementById(`task-${paraTaskQueue.id}-${paraTaskIndex}`);
+                    if (task) {
+                        processParallelTask(task, paraWorkers[i]);
+                        paraTaskIndex++;
+                    }
+                }
+            }
+            
+            setTimeout(runParallelProcessor, 100); // Keep checking for free workers
+        }
+
+        async function processParallelTask(task, worker) {
+            // Move task to worker
+            const workerContent = worker.bar.parentElement;
+            workerContent.appendChild(task);
+
+            // Animate progress bar
+            // (Part 1, Sec 5.3: Dynamic Scheduling) - use random time to simulate unequal layers
+            const processingTime = 500 + Math.random() * 500; // 0.5s to 1.0s
+            
+            worker.bar.style.transition = 'none';
+            worker.bar.style.width = '0%';
+            
+            await new Promise(r => setTimeout(r, 50));
+            
+            worker.bar.style.transition = `width ${processingTime}ms linear`;
+            worker.bar.style.width = '100%';
+            
+            await new Promise(r => setTimeout(r, processingTime));
+            
+            // Move to completed
+            paraCompletedQueue.appendChild(task);
+            worker.bar.style.transition = 'none';
+            worker.bar.style.width = '0%';
+            
+            paraCompletedCount++;
+            worker.isBusy = false; // Free up the worker
+        }
+
+
+        // --- Initial Start ---
+        function init() {
+            createTasks(seqTaskQueue);
+            createTasks(paraTaskQueue);
+            
+            runSequentialProcessor();
+            runParallelProcessor();
+        }
+        
+        window.onload = init;
+
+    </script>
+
+</body>
+</html>

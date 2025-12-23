@@ -1,0 +1,1711 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+  <meta charset="UTF-8" />
+  <title>The 2026 Developer's Compass v4</title>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <style>
+    @import url("https://fonts.googleapis.com/css2?family=Kanit:wght@300;400;500;600;700&display=swap");
+
+    :root {
+      --primary-glow: #00c1ff;
+      --secondary-glow: #e040fb;
+      --bg-dark: #0b1020;
+      --bg-soft: #181b2c;
+      --bg-soft-2: #232846;
+      --card-bg: rgba(24, 27, 44, 0.9);
+      --border-subtle: rgba(255, 255, 255, 0.06);
+      --text-primary: #f5f5ff;
+      --text-secondary: #a5a8c7;
+      --danger: #ff4d6a;
+      --success: #5be7a9;
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    body {
+      font-family: "Kanit", sans-serif;
+      background-color: var(--bg-dark);
+      color: var(--text-primary);
+      min-height: 100vh;
+      padding: 20px;
+      background-image:
+        radial-gradient(circle at 10% 20%, rgba(0, 193, 255, 0.13), transparent 40%),
+        radial-gradient(circle at 80% 80%, rgba(224, 64, 251, 0.16), transparent 45%);
+    }
+
+    .app-shell {
+      max-width: 1200px;
+      margin: 0 auto;
+      border-radius: 24px;
+      background: linear-gradient(135deg, rgba(19, 23, 41, 0.96), rgba(15, 18, 32, 0.96));
+      box-shadow: 0 20px 60px rgba(0, 0, 0, 0.7);
+      padding: 22px;
+      border: 1px solid rgba(255, 255, 255, 0.06);
+      backdrop-filter: blur(18px);
+      display: grid;
+      grid-template-columns: minmax(0, 360px) minmax(0, 1fr);
+      gap: 20px;
+    }
+
+    @media (max-width: 900px) {
+      .app-shell {
+        grid-template-columns: 1fr;
+      }
+    }
+
+    .card {
+      background: var(--card-bg);
+      border-radius: 20px;
+      padding: 20px 22px;
+      border: 1px solid var(--border-subtle);
+      box-shadow: 0 10px 30px rgba(0, 0, 0, 0.45);
+    }
+
+    .card + .card {
+      margin-top: 14px;
+    }
+
+    .left-panel-header h1 {
+      font-size: 1.9rem;
+      font-weight: 700;
+      margin-bottom: 4px;
+      background: linear-gradient(90deg, var(--primary-glow), var(--secondary-glow));
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .left-panel-header small {
+      display: inline-block;
+      padding: 2px 10px;
+      border-radius: 999px;
+      background: rgba(0, 193, 255, 0.1);
+      color: var(--primary-glow);
+      font-size: 0.85rem;
+      margin-bottom: 8px;
+    }
+
+    .left-panel-header p {
+      font-size: 0.95rem;
+      color: var(--text-secondary);
+      line-height: 1.5;
+    }
+
+    .student-form {
+      margin-top: 14px;
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 10px 14px;
+      font-size: 0.9rem;
+    }
+
+    .student-form .full-row {
+      grid-column: 1 / -1;
+    }
+
+    .field-label {
+      display: block;
+      margin-bottom: 4px;
+      color: var(--text-secondary);
+      font-size: 0.85rem;
+    }
+
+    .text-input,
+    .select-input {
+      width: 100%;
+      border-radius: 10px;
+      border: 1px solid rgba(255, 255, 255, 0.08);
+      background: rgba(9, 11, 21, 0.85);
+      color: var(--text-primary);
+      padding: 7px 10px;
+      font-family: inherit;
+      font-size: 0.9rem;
+      outline: none;
+      transition: border 0.2s, box-shadow 0.2s, background 0.2s;
+    }
+
+    .text-input:focus,
+    .select-input:focus {
+      border-color: var(--primary-glow);
+      box-shadow: 0 0 0 1px rgba(0, 193, 255, 0.3);
+      background: rgba(8, 10, 20, 0.95);
+    }
+
+    .hint {
+      font-size: 0.8rem;
+      color: var(--text-secondary);
+      margin-top: 4px;
+    }
+
+    .class-legend {
+      margin-top: 10px;
+      border-radius: 14px;
+      background: rgba(5, 7, 16, 0.8);
+      padding: 10px 12px;
+      border: 1px dashed rgba(255, 255, 255, 0.08);
+    }
+
+    .class-legend h3 {
+      font-size: 0.95rem;
+      margin-bottom: 6px;
+      color: var(--primary-glow);
+    }
+
+    .class-legend ul {
+      list-style: none;
+      font-size: 0.85rem;
+      color: var(--text-secondary);
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 4px 10px;
+    }
+
+    .class-legend li span {
+      font-weight: 600;
+      color: var(--text-primary);
+    }
+
+    @media (max-width: 900px) {
+      .class-legend ul {
+        grid-template-columns: 1fr;
+      }
+    }
+
+    .card-title-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      margin-bottom: 10px;
+    }
+
+    .card-title-row h2 {
+      font-size: 1.2rem;
+      font-weight: 600;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .badge-soft {
+      font-size: 0.75rem;
+      padding: 3px 8px;
+      border-radius: 999px;
+      border: 1px solid rgba(255, 255, 255, 0.1);
+      color: var(--text-secondary);
+    }
+
+    .progress-bar {
+      width: 100%;
+      height: 8px;
+      border-radius: 999px;
+      background: rgba(0, 0, 0, 0.4);
+      overflow: hidden;
+      margin-bottom: 10px;
+      position: relative;
+    }
+
+    .progress-fill {
+      height: 100%;
+      width: 0%;
+      background: linear-gradient(90deg, var(--primary-glow), var(--secondary-glow));
+      transition: width 0.25s ease-out;
+    }
+
+    .question-meta-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      font-size: 0.85rem;
+      color: var(--text-secondary);
+      margin-bottom: 6px;
+    }
+
+    .question-text {
+      font-size: 1.05rem;
+      font-weight: 500;
+      margin-bottom: 10px;
+      min-height: 48px;
+    }
+
+    .options-list {
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+
+    .option-btn {
+      width: 100%;
+      text-align: left;
+      border-radius: 12px;
+      border: 1px solid rgba(255, 255, 255, 0.12);
+      background: rgba(8, 10, 20, 0.95);
+      color: var(--text-primary);
+      padding: 10px 12px;
+      font-size: 0.92rem;
+      cursor: pointer;
+      font-family: inherit;
+      transition: background 0.18s, transform 0.1s, border 0.18s, box-shadow 0.18s;
+    }
+
+    .option-btn:hover {
+      background: rgba(26, 32, 64, 0.95);
+      transform: translateY(-1px);
+      box-shadow: 0 6px 14px rgba(0, 0, 0, 0.45);
+      border-color: rgba(0, 193, 255, 0.5);
+    }
+
+    .option-btn.selected {
+      border-color: var(--primary-glow);
+      background: radial-gradient(circle at 0 0, rgba(0, 193, 255, 0.2), rgba(8, 10, 20, 0.98));
+      box-shadow: 0 0 0 1px rgba(0, 193, 255, 0.3);
+    }
+
+    .quiz-footer-row {
+      margin-top: 12px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .quiz-footer-row small {
+      font-size: 0.8rem;
+      color: var(--text-secondary);
+    }
+
+    .btn,
+    .btn-secondary {
+      border-radius: 999px;
+      border: none;
+      padding: 7px 16px;
+      font-size: 0.85rem;
+      font-family: inherit;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      transition: background 0.2s, transform 0.1s, box-shadow 0.2s, opacity 0.15s;
+      white-space: nowrap;
+    }
+
+    .btn-primary {
+      background: linear-gradient(90deg, var(--primary-glow), var(--secondary-glow));
+      color: #050616;
+      font-weight: 600;
+      box-shadow: 0 8px 18px rgba(0, 0, 0, 0.6);
+      border-radius: 999px;
+      padding: 8px 18px;
+    }
+
+    .btn-primary:disabled {
+      opacity: 0.4;
+      cursor: not-allowed;
+      box-shadow: none;
+    }
+
+    .btn-primary:not(:disabled):hover {
+      transform: translateY(-1px);
+      box-shadow: 0 12px 26px rgba(0, 0, 0, 0.75);
+    }
+
+    .btn-secondary {
+      background: rgba(8, 10, 20, 0.95);
+      color: var(--text-secondary);
+      border: 1px solid rgba(255, 255, 255, 0.12);
+    }
+
+    .btn-secondary:hover {
+      background: rgba(25, 29, 54, 1);
+      color: var(--text-primary);
+      transform: translateY(-1px);
+    }
+
+    .btn-secondary.danger {
+      border-color: rgba(255, 77, 106, 0.5);
+      color: var(--danger);
+    }
+
+    .btn-secondary.danger:hover {
+      background: rgba(64, 9, 20, 0.9);
+    }
+
+    .results-card h2 {
+      font-size: 1.25rem;
+      margin-bottom: 6px;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .results-card h2 span {
+      font-size: 1.4rem;
+    }
+
+    .results-subtitle {
+      font-size: 0.85rem;
+      color: var(--text-secondary);
+      margin-bottom: 8px;
+    }
+
+    .student-summary {
+      border-radius: 10px;
+      background: rgba(6, 8, 18, 0.85);
+      border: 1px solid rgba(255, 255, 255, 0.08);
+      padding: 7px 10px;
+      font-size: 0.8rem;
+      color: var(--text-secondary);
+      margin-bottom: 10px;
+    }
+
+    .student-summary strong {
+      color: var(--text-primary);
+    }
+
+    .results-main-layout {
+      display: grid;
+      grid-template-columns: minmax(0, 1.2fr);
+      gap: 10px;
+    }
+
+    .top-class-title {
+      font-size: 1.05rem;
+      font-weight: 600;
+      margin-bottom: 4px;
+    }
+
+    .top-class-description {
+      font-size: 0.9rem;
+      color: var(--text-secondary);
+      line-height: 1.5;
+      margin-bottom: 10px;
+    }
+
+    .results-bars {
+      margin-top: 6px;
+      margin-bottom: 10px;
+    }
+
+    .result-row {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      font-size: 0.8rem;
+      margin-bottom: 6px;
+    }
+
+    .result-label {
+      width: 42%;
+      min-width: 150px;
+      color: var(--text-secondary);
+    }
+
+    .result-label strong {
+      color: var(--text-primary);
+    }
+
+    .result-bar {
+      flex: 1;
+      height: 16px;
+      border-radius: 999px;
+      background: rgba(0, 0, 0, 0.4);
+      overflow: hidden;
+      position: relative;
+    }
+
+    .result-bar-fill {
+      height: 100%;
+      width: 0%;
+      border-radius: 999px;
+      background: linear-gradient(90deg, var(--primary-glow), var(--secondary-glow));
+      transition: width 0.5s ease-out;
+    }
+
+    .result-percent {
+      position: absolute;
+      right: 5px;
+      top: 50%;
+      transform: translateY(-50%);
+      font-size: 0.7rem;
+      color: #050616;
+      font-weight: 600;
+    }
+
+    .result-row.top-class .result-bar-fill {
+      background: linear-gradient(90deg, #ffd95a, #ff8c3b);
+    }
+
+    .result-row.top-class .result-label strong {
+      color: #ffd95a;
+    }
+
+    .chips-row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+      margin-bottom: 10px;
+    }
+
+    .chip {
+      font-size: 0.75rem;
+      padding: 3px 8px;
+      border-radius: 999px;
+      border: 1px solid rgba(255, 255, 255, 0.12);
+      color: var(--text-secondary);
+      background: rgba(5, 7, 18, 0.9);
+    }
+
+    .course-plan-box {
+      margin-top: 8px;
+      border-radius: 12px;
+      border: 1px solid rgba(255, 255, 255, 0.08);
+      background: rgba(5, 7, 16, 0.9);
+      padding: 10px 12px;
+    }
+
+    .course-plan-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 8px;
+      margin-bottom: 6px;
+      font-size: 0.85rem;
+    }
+
+    .course-plan-header strong {
+      color: var(--primary-glow);
+    }
+
+    .course-plan-year {
+      margin-bottom: 6px;
+    }
+
+    .course-plan-year-title {
+      font-size: 0.8rem;
+      margin-bottom: 2px;
+      color: var(--text-secondary);
+    }
+
+    .course-plan-year.highlight .course-plan-year-title {
+      color: var(--success);
+      font-weight: 600;
+    }
+
+    .course-plan-year ul {
+      margin-left: 14px;
+      list-style: disc;
+      font-size: 0.8rem;
+      color: var(--text-secondary);
+    }
+
+    .json-section {
+      margin-top: 10px;
+    }
+
+    .json-section h3 {
+      font-size: 0.95rem;
+      margin-bottom: 4px;
+    }
+
+    .json-section p {
+      font-size: 0.8rem;
+      color: var(--text-secondary);
+      margin-bottom: 4px;
+    }
+
+    #json-output {
+      width: 100%;
+      min-height: 90px;
+      max-height: 200px;
+      border-radius: 10px;
+      border: 1px solid rgba(255, 255, 255, 0.1);
+      background: rgba(3, 5, 12, 0.95);
+      color: var(--text-secondary);
+      padding: 7px 9px;
+      font-family: "JetBrains Mono", "Fira Code", monospace;
+      font-size: 0.75rem;
+      resize: vertical;
+      margin-bottom: 6px;
+    }
+
+    .action-row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+    }
+
+    .hidden {
+      display: none !important;
+    }
+
+    .section-hidden {
+      display: none !important;
+    }
+
+    #results-card.results-expanded {
+      min-height: 360px;
+    }
+  </style>
+</head>
+<body>
+  <div class="app-shell">
+    <!-- LEFT PANEL -->
+    <aside>
+      <section class="card">
+        <div class="left-panel-header">
+          <small>Interactive Career Compass • Software Engineering 2026</small>
+          <h1>🧭 The 2026 Developer's Compass</h1>
+          <p>
+            แบบประเมินแนวเกมสำหรับนักศึกษา SE/CE เพื่อค้นหา “สาย” ที่เหมาะกับคุณ
+            พร้อมแนะนำรายวิชา (มีรหัสวิชา) ที่ควรโฟกัสในแต่ละชั้นปี
+          </p>
+        </div>
+
+        <form class="student-form" onsubmit="return false;">
+          <div class="full-row">
+            <label class="field-label" for="full-name">ชื่อ-นามสกุล</label>
+            <input id="full-name" class="text-input" type="text" placeholder="เช่น ธนิต เกษแก้ว" />
+          </div>
+          <div>
+            <label class="field-label" for="nickname">ชื่อเล่น</label>
+            <input id="nickname" class="text-input" type="text" placeholder="เช่น กัน" />
+          </div>
+          <div>
+            <label class="field-label" for="student-id">รหัสนักศึกษา</label>
+            <input id="student-id" class="text-input" type="text" placeholder="เช่น 66XXXXXXXX" />
+          </div>
+          <div>
+            <label class="field-label" for="year-level">ชั้นปี</label>
+            <select id="year-level" class="select-input">
+              <option value="">— ยังไม่ระบุ —</option>
+              <option value="1">ปี 1</option>
+              <option value="2">ปี 2</option>
+              <option value="3">ปี 3</option>
+              <option value="4">ปี 4</option>
+            </select>
+          </div>
+          <div class="full-row">
+            <p class="hint">
+              แนะนำให้กรอกข้อมูลก่อนเริ่ม เพื่อให้ผลลัพธ์ &amp; JSON แสดงข้อมูลประวัติได้ครบเวลา export หรือ capture ภาพ
+            </p>
+          </div>
+        </form>
+
+        <div class="class-legend">
+          <h3>คลาสหลักที่แบบประเมินจะช่วยจัดกลุ่ม</h3>
+          <ul>
+            <li><span>🎨 Frontend:</span> UI/UX, Web, Mobile, Design</li>
+            <li><span>🔩 Backend:</span> Logic, APIs, Database, System Design</li>
+            <li><span>🚀 Platform / SRE:</span> Infra, Cloud, DevOps, Reliability</li>
+            <li><span>🧠 AI / Data:</span> Data, ML, Analytics, MLOps</li>
+            <li><span>🛡️ Security:</span> Cybersecurity, Red/Blue Team, GRC</li>
+            <li><span>🎮 Niche:</span> Game, AR/VR, Blockchain, Creative Tech</li>
+          </ul>
+        </div>
+      </section>
+    </aside>
+
+    <!-- RIGHT PANEL -->
+    <main>
+      <!-- QUIZ CARD -->
+      <section id="quiz-card" class="card">
+        <div class="card-title-row">
+          <h2>🎯 แบบประเมินความถนัดสาย Dev</h2>
+          <span class="badge-soft">ตอบประมาณ 8–12 นาที • 40 ข้อ</span>
+        </div>
+
+        <div class="progress-bar">
+          <div id="progress-fill" class="progress-fill"></div>
+        </div>
+
+        <div class="question-meta-row">
+          <span id="question-number">คำถาม 1 / 40</span>
+          <span id="question-counter">1 / 40</span>
+        </div>
+
+        <div id="question-text" class="question-text">
+          ...
+        </div>
+
+        <div id="options-container" class="options-list">
+          <!-- options go here -->
+        </div>
+
+        <div class="quiz-footer-row">
+          <button id="prev-btn" type="button" class="btn-secondary">⬅ ย้อนกลับ</button>
+          <div style="display:flex;align-items:center;gap:10px;">
+            <small id="answered-hint">ตอบแล้ว 0 / 40 ข้อ</small>
+            <button id="next-btn" type="button" class="btn-primary">ถัดไป ➜</button>
+          </div>
+        </div>
+      </section>
+
+      <!-- RESULTS CARD -->
+      <section id="results-card" class="card results-card">
+        <h2><span>🧬</span> ผลลัพธ์เบื้องต้น – Developer Class</h2>
+        <p class="results-subtitle">
+          ระบบจะสรุปแนวโน้มให้แบบ real-time และเมื่อทำครบ 40 ข้อ การ์ดนี้จะขยายเต็มพื้นที่ด้านขวา
+        </p>
+
+        <div class="student-summary">
+          <div>
+            <strong>ชื่อเล่น:</strong> <span id="res-nickname">—</span>
+            &nbsp;•&nbsp;
+            <strong>ชื่อ-นามสกุล:</strong> <span id="res-fullname">—</span>
+          </div>
+          <div>
+            <strong>รหัส นศ.:</strong> <span id="res-student-id">—</span>
+            &nbsp;•&nbsp;
+            <strong>ชั้นปี:</strong> <span id="res-year-level">—</span>
+          </div>
+        </div>
+
+        <div class="results-main-layout">
+          <div>
+            <div class="top-class-title" id="top-class-title">ยังไม่มีผลลัพธ์ชัดเจน</div>
+            <div class="top-class-description" id="top-class-description">
+              เริ่มตอบคำถามทีละข้อ แล้วสังเกตว่ากราฟคะแนนแต่ละสายเปลี่ยนไปอย่างไร
+            </div>
+
+            <div class="chips-row">
+              <span class="chip">คะแนนเป็น “แนวโน้ม” ไม่ใช่การตัดสินถาวร</span>
+              <span class="chip">สามารถใช้ประกอบการเลือกวิชา / เส้นทางฝึกงาน / สหกิจ</span>
+            </div>
+
+            <h4 style="font-size:0.85rem;margin-bottom:4px;">สัดส่วนคะแนนแต่ละสาย (%)</h4>
+            <div id="results-bars" class="results-bars"></div>
+
+            <h4 style="font-size:0.85rem;margin:4px 0;">เทคโนโลยีที่ควรโฟกัสเป็นพิเศษ</h4>
+            <ul id="top-class-tech" style="font-size:0.8rem;color:var(--text-secondary);margin-left:16px;margin-bottom:8px;">
+              <li>ยังไม่มีสายที่เด่นชัด รอให้ตอบคำถามเพิ่มก่อน</li>
+            </ul>
+          </div>
+        </div>
+
+        <div class="course-plan-box">
+          <div class="course-plan-header">
+            <strong>แผนรายวิชาแนะนำ (ปี 1–4)</strong>
+            <span style="font-size:0.75rem;color:var(--text-secondary);">
+              ใช้ร่วมกับแผนการเรียนภาควิชา • มีรหัสวิชากำกับ
+            </span>
+          </div>
+          <div id="course-plan">
+            <p style="font-size:0.8rem;color:var(--text-secondary);">
+              เมื่อทำแบบประเมินครบ หรือมีแนวโน้มชัด ระบบจะแนะนำรายวิชาที่ควรโฟกัส เช่น
+              <strong>ENGSE200 วิศวกรรมซอฟต์แวร์เบื้องต้น</strong> และวิชาเลือกตามสายที่เหมาะกับคุณ
+            </p>
+          </div>
+        </div>
+
+        <div class="json-section">
+          <h3>JSON สำหรับส่งไป Backend / ทำสถิติ</h3>
+          <p>
+            สามารถนำ JSON ด้านล่างนี้ไปใช้กับ <code>POST /api/developers-compass</code> ของระบบภายหลัง
+          </p>
+          <textarea id="json-output" readonly>{}</textarea>
+          <div class="action-row">
+            <button id="copy-json-btn" type="button" class="btn-secondary">
+              📋 คัดลอก JSON
+            </button>
+            <button id="capture-btn" type="button" class="btn-secondary">
+              📸 Capture ผลลัพธ์เป็น PNG
+            </button>
+            <button id="restart-btn" type="button" class="btn-secondary danger hidden">
+              🔁 เริ่มทำแบบประเมินใหม่
+            </button>
+          </div>
+        </div>
+      </section>
+    </main>
+  </div>
+
+  <!-- html2canvas สำหรับ Capture เป็น PNG -->
+  <script src="https://cdn.jsdelivr.net/npm/html2canvas@1.4.1/dist/html2canvas.min.js"></script>
+
+  <script>
+    document.addEventListener("DOMContentLoaded", function () {
+      // ===== 1. CAREER CLASSES =====
+      const careerClasses = {
+        frontend: { key: "frontend", name: "🎨 Frontend / UI-UX", score: 0 },
+        backend: { key: "backend", name: "🔩 Backend / API & Database", score: 0 },
+        platform: { key: "platform", name: "🚀 Platform / DevOps / SRE", score: 0 },
+        data_ai: { key: "data_ai", name: "🧠 AI / Data / ML", score: 0 },
+        security: { key: "security", name: "🛡️ Cybersecurity", score: 0 },
+        niche: { key: "niche", name: "🎮 Niche (Game / AR-VR / Blockchain)", score: 0 },
+      };
+
+      // ===== 2. QUESTIONS (40) =====
+      const questions = [
+        {
+          id: 1,
+          text: "ถ้าเลือกได้ตอนนี้ คุณรู้สึกใกล้เคียงกับสายไหนมากที่สุด (แบบคร่าว ๆ)?",
+          options: [
+            { text: "Frontend / UI-UX (ชอบดีไซน์และประสบการณ์ผู้ใช้)", weights: [{ class: "frontend", points: 10 }] },
+            { text: "Backend / System (ชอบตรรกะ โครงสร้างระบบ และข้อมูล)", weights: [{ class: "backend", points: 10 }] },
+            { text: "Platform / DevOps / Cloud", weights: [{ class: "platform", points: 10 }] },
+            { text: "AI / Data / ML", weights: [{ class: "data_ai", points: 10 }] },
+            { text: "Cybersecurity", weights: [{ class: "security", points: 10 }] },
+            { text: "Game / AR-VR / Blockchain / อื่น ๆ", weights: [{ class: "niche", points: 10 }] },
+          ],
+        },
+        {
+          id: 2,
+          text: "อะไรทำให้คุณหงุดหงิดมากกว่ากัน?",
+          options: [
+            { text: "ปุ่มบนเว็บสีเพี้ยนไปนิดเดียว หรือขยับผิดตำแหน่งไป 2 px", weights: [{ class: "frontend", points: 10 }] },
+            { text: "ข้อมูลที่แสดงให้ผู้ใช้ช้าไป 2–3 วินาที", weights: [{ class: "backend", points: 7 }, { class: "platform", points: 3 }] },
+          ],
+        },
+        {
+          id: 3,
+          text: "คุณรู้สึก “ฟิน” ที่สุดเมื่อไหร่?",
+          options: [
+            { text: "ตอนที่ฟีเจอร์ใหม่ที่ตัวเองทำเสร็จ และคนใช้แล้วชอบ", weights: [{ class: "frontend", points: 5 }, { class: "backend", points: 5 }] },
+            { text: "ตอนที่หาบั๊กยาก ๆ เจอ หรือแก้ปัญหาที่ทุกคนติดมานานได้", weights: [{ class: "platform", points: 5 }, { class: "security", points: 7 }] },
+          ],
+        },
+        {
+          id: 4,
+          text: "ถ้าให้เลือกโฟกัสงานอย่างใดอย่างหนึ่ง คุณจะเลือกแบบไหน?",
+          options: [
+            { text: "ทำให้คนใช้งานง่าย สวย ลื่นไหล", weights: [{ class: "frontend", points: 10 }] },
+            { text: "ทำให้ระบบรับโหลดได้เยอะ ๆ ขยายได้ในอนาคต", weights: [{ class: "backend", points: 6 }, { class: "platform", points: 6 }] },
+          ],
+        },
+        {
+          id: 5,
+          text: "คุณสนุกกับการทำงานกับอะไรที่สุด?",
+          options: [
+            { text: "เครื่องมือออกแบบ UI, Component Library, Design System", weights: [{ class: "frontend", points: 10 }] },
+            { text: "หน้าจอดำ ๆ เช่น Terminal, Log, API, Database", weights: [{ class: "backend", points: 5 }, { class: "platform", points: 5 }, { class: "security", points: 3 }] },
+          ],
+        },
+        {
+          id: 6,
+          text: "คำว่า “ข้อมูล (Data)” ทำให้คุณนึกถึงอะไรก่อน?",
+          options: [
+            { text: "ตาราง / Database Schema / Index / Query", weights: [{ class: "backend", points: 10 }] },
+            { text: "กราฟ / สถิติ / โมเดลที่ใช้วิเคราะห์และพยากรณ์", weights: [{ class: "data_ai", points: 10 }] },
+          ],
+        },
+        {
+          id: 7,
+          text: "เมื่อคุณต้องทำงานซ้ำ ๆ เป็นครั้งที่ 3 คุณมักจะ…",
+          options: [
+            { text: "ทำต่อไป เพราะก็ไม่ได้ยากอะไร", weights: [{ class: "frontend", points: 3 }] },
+            { text: "หยุดแล้วหาวิธีเขียนสคริปต์/เครื่องมือให้มันทำงานอัตโนมัติ", weights: [{ class: "platform", points: 8 }, { class: "backend", points: 4 }] },
+          ],
+        },
+        {
+          id: 8,
+          text: "คุณตื่นเต้นกับเทคโนโลยีกลุ่มไหนมากกว่ากัน?",
+          options: [
+            { text: "React, Next.js, Tailwind CSS, Flutter", weights: [{ class: "frontend", points: 10 }] },
+            { text: "Docker, Kubernetes, Terraform, CI/CD", weights: [{ class: "platform", points: 10 }] },
+          ],
+        },
+        {
+          id: 9,
+          text: "ปัญหาแบบไหนที่ “ท้าทาย” กว่ากันในสายตาคุณ?",
+          options: [
+            { text: "ปัญหาเชิงรูปธรรม เช่น ทำไมเซิร์ฟเวอร์ล่ม? ทำไม latency สูง?", weights: [{ class: "platform", points: 8 }, { class: "security", points: 4 }] },
+            { text: "ปัญหาเชิงนามธรรม เช่น สถาปัตยกรรมแบบไหนเหมาะกับระบบขนาดใหญ่?", weights: [{ class: "backend", points: 8 }, { class: "data_ai", points: 4 }] },
+          ],
+        },
+        {
+          id: 10,
+          text: "เพื่อนส่งโปรแกรมมาให้ลอง คุณมักจะ…",
+          options: [
+            { text: "ลองใช้ตามที่เขาบอกว่าทำอะไรได้บ้าง สนใจ UX เป็นหลัก", weights: [{ class: "frontend", points: 7 }] },
+            { text: "ลองใส่ค่าประหลาด ๆ หรือกดมั่ว ๆ ดูว่ามันจะพังยังไง", weights: [{ class: "security", points: 8 }, { class: "platform", points: 4 }] },
+          ],
+        },
+        {
+          id: 11,
+          text: "เมื่อเห็นหน้า Login ของเว็บดัง ๆ คุณมักจะคิดว่า…",
+          options: [
+            { text: "ดีไซน์สวย ฟอนต์อ่านง่าย ปุ่มชัดเจน", weights: [{ class: "frontend", points: 10 }] },
+            { text: "ช่องกรอกนี้ปลอดภัยไหม? ถ้าลอง SQL Injection จะเกิดอะไรขึ้น?", weights: [{ class: "security", points: 10 }, { class: "backend", points: 3 }] },
+          ],
+        },
+        {
+          id: 12,
+          text: "มีข้อมูลลูกค้า 1 ล้านเรคอร์ด คุณอยากทำอะไรกับมันมากกว่ากัน?",
+          options: [
+            { text: "ออกแบบโครงสร้างฐานข้อมูลให้เก็บ/เรียกใช้ได้เร็วและปลอดภัย", weights: [{ class: "backend", points: 10 }] },
+            { text: "วิเคราะห์และทำนายพฤติกรรมลูกค้า เช่น ใครจะซื้ออะไรต่อไป", weights: [{ class: "data_ai", points: 10 }] },
+          ],
+        },
+        {
+          id: 13,
+          text: "คำว่า “เซิร์ฟเวอร์ล่มตอนตี 2” ทำให้คุณรู้สึกอย่างไร?",
+          options: [
+            { text: "น่ากลัว ขอให้ไม่ใช่โค้ดเราพอ", weights: [{ class: "frontend", points: 5 }] },
+            { text: "ท้าทาย อยากรู้สาเหตุและออกแบบให้ไม่เกิดอีก", weights: [{ class: "platform", points: 10 }] },
+          ],
+        },
+        {
+          id: 14,
+          text: "คุณแคร์อะไรมากกว่ากัน (ถ้าต้องเลือกอย่างหนึ่ง)?",
+          options: [
+            { text: "ผู้ใช้: อยากให้เขาไม่งง ไม่หลงทาง ใช้งานแล้วรู้สึกดี", weights: [{ class: "frontend", points: 10 }] },
+            { text: "ระบบ: อยากให้เสถียร โหลดเยอะก็ไม่ล่ม", weights: [{ class: "platform", points: 7 }, { class: "backend", points: 5 }] },
+          ],
+        },
+        {
+          id: 15,
+          text: "คำไหนทำให้คุณตื่นเต้นกว่า?",
+          options: [
+            { text: "“Next.js ใหม่มีฟีเจอร์ App Router เท่มาก”", weights: [{ class: "frontend", points: 10 }] },
+            { text: "“Kubernetes cluster ใหม่รองรับ auto-scaling ขั้นเทพ”", weights: [{ class: "platform", points: 10 }] },
+          ],
+        },
+        {
+          id: 16,
+          text: "งานแบบไหนเรียกว่า “สมบูรณ์แบบ” ในมุมมองคุณ?",
+          options: [
+            { text: "UI สวย ใช้งานลื่น ไม่มีจุดสะดุด", weights: [{ class: "frontend", points: 10 }] },
+            { text: "โค้ดสะอาด มี test ครบ และ deploy ได้อัตโนมัติ", weights: [{ class: "backend", points: 6 }, { class: "platform", points: 6 }] },
+          ],
+        },
+        {
+          id: 17,
+          text: "คุณชอบสร้างอะไรเป็นหลัก?",
+          options: [
+            { text: "หน้าจอ / ส่วนติดต่อผู้ใช้ (UI Components)", weights: [{ class: "frontend", points: 10 }] },
+            { text: "API ที่ให้คนอื่นเรียกใช้ และจัดการตรรกะเบื้องหลัง", weights: [{ class: "backend", points: 10 }] },
+          ],
+        },
+        {
+          id: 18,
+          text: "เมื่อเห็นตัวเลขเยอะ ๆ ในไฟล์ CSV คุณอยาก…",
+          options: [
+            { text: "จัดรูปแบบ เก็บเข้าฐานข้อมูล หรือทำ laporan ง่าย ๆ", weights: [{ class: "backend", points: 5 }, { class: "frontend", points: 3 }] },
+            { text: "เอาไปทำ Data Cleaning / Feature Engineering / เทรนโมเดล", weights: [{ class: "data_ai", points: 10 }] },
+          ],
+        },
+        {
+          id: 19,
+          text: "คุณสนใจการเขียนโปรแกรมที่รันบนอะไรที่สุด?",
+          options: [
+            { text: "เว็บและมือถือ (Web / Mobile ที่คนใช้งานเยอะ)", weights: [{ class: "frontend", points: 6 }, { class: "niche", points: 4 }] },
+            { text: "โลกเสมือน / เกม / Blockchain / IoT", weights: [{ class: "niche", points: 10 }] },
+          ],
+        },
+        {
+          id: 20,
+          text: "การ Deploy โค้ดขึ้น Production ควรเป็นอย่างไรในมุมมองคุณ?",
+          options: [
+            { text: "ง่ายและเร็วที่สุด คลิกไม่กี่ทีแล้วเสร็จ", weights: [{ class: "frontend", points: 4 }, { class: "backend", points: 4 }] },
+            { text: "มีกระบวนการชัดเจน อัตโนมัติ และปลอดภัย แม้จะซับซ้อนหน่อย", weights: [{ class: "platform", points: 10 }] },
+          ],
+        },
+        {
+          id: 21,
+          text: "วิชากลุ่มไหนที่คุณรู้สึก “ถนัด / enjoy” มากกว่า?",
+          options: [
+            { text: "ศิลปะ / การออกแบบ / จิตวิทยา / HCI", weights: [{ class: "frontend", points: 10 }] },
+            { text: "คณิตศาสตร์ / สถิติ / ตรรกศาสตร์", weights: [{ class: "backend", points: 4 }, { class: "data_ai", points: 8 }] },
+          ],
+        },
+        {
+          id: 22,
+          text: "ถ้ามีเวลาจำกัด คุณจะทำอะไรก่อน?",
+          options: [
+            { text: "เพิ่มฟีเจอร์ใหม่ที่ลูกค้าร้องขอ", weights: [{ class: "frontend", points: 5 }, { class: "backend", points: 5 }] },
+            { text: "อุดช่องโหว่ความปลอดภัยที่เพิ่งค้นพบ", weights: [{ class: "security", points: 10 }, { class: "platform", points: 4 }] },
+          ],
+        },
+        {
+          id: 23,
+          text: "ระบบแบบไหนที่คุณรู้สึกว่า “เท่มาก”?",
+          options: [
+            { text: "เกม/โลกเสมือนที่มีระบบฟิสิกส์และกราฟิกซับซ้อน", weights: [{ class: "niche", points: 10 }] },
+            { text: "ระบบข้อมูลระดับองค์กรที่สรุปยอดขายและสถิติต่าง ๆ ได้ในไม่กี่วินาที", weights: [{ class: "backend", points: 5 }, { class: "data_ai", points: 7 }] },
+          ],
+        },
+        {
+          id: 24,
+          text: "AI ทำให้คุณนึกถึงอะไรเป็นหลัก?",
+          options: [
+            { text: "โมเดล / อัลกอริทึม / คณิตศาสตร์เบื้องหลัง", weights: [{ class: "data_ai", points: 10 }] },
+            { text: "ฟีเจอร์ใหม่ ๆ ที่ใช้ AI ช่วยให้ผู้ใช้สะดวกขึ้น", weights: [{ class: "frontend", points: 5 }, { class: "backend", points: 5 }] },
+          ],
+        },
+        {
+          id: 25,
+          text: "เลือก “ความจริงของอาชีพ” ได้หนึ่งข้อ:",
+          options: [
+            { text: "พร้อมทำงานหนักช่วงก่อนเกม/โปรดักต์ปล่อย เพราะรักในสิ่งที่สร้าง", weights: [{ class: "niche", points: 10 }] },
+            { text: "พร้อมเข้าเวร On-call ตอนกลางคืน เพราะอยากดูแลระบบใหญ่ ๆ", weights: [{ class: "platform", points: 10 }] },
+          ],
+        },
+        {
+          id: 26,
+          text: "งาน “ML + Engineering” ในปี 2026 หมายถึงอะไรสำหรับคุณ?",
+          options: [
+            { text: "วิจัยและสร้างโมเดลใหม่ ๆ (เช่น Research / Data Scientist)", weights: [{ class: "data_ai", points: 10 }] },
+            { text: "นำโมเดลสำเร็จรูปมา deploy ให้ใช้ในระบบจริง (ML Engineer)", weights: [{ class: "data_ai", points: 7 }, { class: "backend", points: 5 }] },
+          ],
+        },
+        {
+          id: 27,
+          text: "ถ้าต้องเลือกทำ Mobile App สักแพลตฟอร์มหนึ่งก่อน",
+          options: [
+            { text: "iOS (โฟกัสคุณภาพ & design เป็นหลัก)", weights: [{ class: "frontend", points: 6 }, { class: "niche", points: 4 }] },
+            { text: "Android (ผู้ใช้เยอะ อุปกรณ์หลากหลาย ท้าทายเรื่อง fragmentation)", weights: [{ class: "frontend", points: 4 }, { class: "niche", points: 6 }] },
+          ],
+        },
+        {
+          id: 28,
+          text: "คุณชอบงานที่ต้องสื่อสารกับอะไรบ่อยกว่ากัน?",
+          options: [
+            { text: "คน (User, Stakeholder, Designer, ทีมงาน)", weights: [{ class: "frontend", points: 8 }, { class: "niche", points: 3 }] },
+            { text: "เครื่อง (Server, Database, CLI, Script)", weights: [{ class: "backend", points: 5 }, { class: "platform", points: 5 }] },
+          ],
+        },
+        {
+          id: 29,
+          text: "คุณมอง AI Assistant (เช่น Copilot, ChatGPT) เป็น…",
+          options: [
+            { text: "เพื่อนร่วมงานที่เก่ง แต่ต้องคอยตรวจโค้ดให้มัน", weights: [{ class: "backend", points: 4 }, { class: "platform", points: 4 }, { class: "security", points: 3 }] },
+            { text: "เครื่องมือที่ช่วยให้ทำงานเสร็จเร็วขึ้น โดยไม่ต้องคิดมาก", weights: [{ class: "frontend", points: 6 }] },
+          ],
+        },
+        {
+          id: 30,
+          text: "อาชีพสาย Cybersecurity ในมุมมองของคุณคือ…",
+          options: [
+            { text: "สามารถอ่าน log / policy / เอกสารเยอะ ๆ ได้ และคุยเรื่อง compliance", weights: [{ class: "security", points: 7 }, { class: "platform", points: 3 }] },
+            { text: "สายที่เน้นเจาะระบบ ทดสอบ และป้องกันภัยไซเบอร์", weights: [{ class: "security", points: 10 }] },
+          ],
+        },
+        {
+          id: 31,
+          text: "คุณให้ความสำคัญกับอะไรเพิ่มขึ้นเมื่อระบบใหญ่ขึ้น?",
+          options: [
+            { text: "ลองเทคโนโลยีใหม่ ๆ ที่เสี่ยงหน่อยแต่ล้ำสมัย", weights: [{ class: "data_ai", points: 6 }, { class: "niche", points: 5 }] },
+            { text: "ความเสถียรและความน่าเชื่อถือ แม้ใช้เทคโนโลยีเดิม", weights: [{ class: "platform", points: 9 }, { class: "backend", points: 5 }] },
+          ],
+        },
+        {
+          id: 32,
+          text: "สุดท้าย ถ้าให้เลือก “สิ่งที่อยากสร้าง” มากที่สุด",
+          options: [
+            { text: "ประสบการณ์ผู้ใช้ที่ลื่นไหลและสวยงาม", weights: [{ class: "frontend", points: 10 }, { class: "niche", points: 3 }] },
+            { text: "ระบบที่มีประสิทธิภาพและขยายได้", weights: [{ class: "backend", points: 8 }, { class: "platform", points: 8 }] },
+            { text: "ความฉลาดที่สามารถเรียนรู้และทำนายอนาคตได้", weights: [{ class: "data_ai", points: 10 }] },
+          ],
+        },
+        {
+          id: 33,
+          text: "ในโปรเจ็กต์กลุ่ม คุณมักจะกลายเป็นคนแบบไหนโดยธรรมชาติ?",
+          options: [
+            { text: "คนจัด layout / prototype / ทำ slide / คุยกับลูกค้า", weights: [{ class: "frontend", points: 8 }, { class: "niche", points: 3 }] },
+            { text: "คนวางโครงสร้างระบบ เขียน API จัดการฐานข้อมูล", weights: [{ class: "backend", points: 8 }] },
+          ],
+        },
+        {
+          id: 34,
+          text: "ถ้าโปรดักชันมีบั๊ก critical โผล่ขึ้นมา คุณจะ…",
+          options: [
+            { text: "พยายาม reproduce บนเครื่องตัวเอง และอ่าน log ลึก ๆ", weights: [{ class: "backend", points: 6 }, { class: "platform", points: 6 }] },
+            { text: "ลองคิดว่าเรื่องนี้จะกระทบความปลอดภัยหรือไม่ และหาจุดป้องกัน", weights: [{ class: "security", points: 8 }, { class: "platform", points: 4 }] },
+          ],
+        },
+        {
+          id: 35,
+          text: "เวลาเจอเอกสาร/คู่มือยาว ๆ คุณ…",
+          options: [
+            { text: "ชอบมีภาพ/ตัวอย่างโค้ด/diagram ประกอบ ทำให้อ่านง่าย", weights: [{ class: "frontend", points: 6 }, { class: "backend", points: 4 }] },
+            { text: "โอเคกับการอ่าน spec ยาว ๆ เพื่อเข้าใจรายละเอียดทั้งหมด", weights: [{ class: "platform", points: 5 }, { class: "security", points: 5 }] },
+          ],
+        },
+        {
+          id: 36,
+          text: "ถ้าไปแข่ง Hackathon คุณอยากทำโจทย์แบบไหน?",
+          options: [
+            { text: "สร้างเว็บ/แอปที่ UX ดี ๆ demo แล้วว้าว", weights: [{ class: "frontend", points: 8 }, { class: "niche", points: 4 }] },
+            { text: "โจทย์ด้าน Data / AI / Optimization", weights: [{ class: "data_ai", points: 10 }] },
+          ],
+        },
+        {
+          id: 37,
+          text: "คุณมักเรียนรู้เทคโนโลยีใหม่ ๆ ยังไง?",
+          options: [
+            { text: "ดูคลิป / อ่านบทความ แล้วลองสร้างโปรเจ็กต์ของตัวเอง", weights: [{ class: "frontend", points: 4 }, { class: "niche", points: 4 }, { class: "backend", points: 4 }] },
+            { text: "อ่านเอกสารอย่างเป็นทางการ (official docs) และ spec", weights: [{ class: "platform", points: 5 }, { class: "security", points: 4 }, { class: "data_ai", points: 3 }] },
+          ],
+        },
+        {
+          id: 38,
+          text: "ความรู้สึกของคุณต่อวิชาคณิต/สถิติในมหาวิทยาลัยคือ…",
+          options: [
+            { text: "ไม่ค่อยชอบ แต่พอทนได้ถ้ามีตัวอย่างในชีวิตจริง", weights: [{ class: "frontend", points: 4 }, { class: "backend", points: 4 }] },
+            { text: "รู้สึกสนุก/ท้าทาย ชอบแก้โจทย์และพิสูจน์", weights: [{ class: "data_ai", points: 8 }, { class: "security", points: 4 }] },
+          ],
+        },
+        {
+          id: 39,
+          text: "คุณอยากสร้างผลกระทบในระดับไหนมากกว่า?",
+          options: [
+            { text: "ทำผลิตภัณฑ์ที่ผู้ใช้จำนวนไม่มาก แต่ตรงกลุ่มและมีความสุขมาก", weights: [{ class: "niche", points: 8 }, { class: "frontend", points: 4 }] },
+            { text: "ทำระบบหลังบ้านที่อาจไม่มีใครเห็น แต่รองรับผู้ใช้จำนวนมหาศาล", weights: [{ class: "backend", points: 6 }, { class: "platform", points: 6 }] },
+          ],
+        },
+        {
+          id: 40,
+          text: "รูปแบบการทำงานที่คุณรู้สึกเหมาะที่สุดคือ…",
+          options: [
+            { text: "ทำงาน remote / hybrid ยืดหยุ่น โฟกัสงานที่จับต้องได้", weights: [{ class: "frontend", points: 4 }, { class: "backend", points: 4 }, { class: "data_ai", points: 3 }] },
+            { text: "อยู่ใกล้เครื่อง/ห้อง server / war room / SOC / lab", weights: [{ class: "platform", points: 5 }, { class: "security", points: 5 }, { class: "niche", points: 3 }] },
+          ],
+        },
+      ];
+
+      const totalQuestions = questions.length;
+
+      // ===== 3. RESULTS META =====
+      const resultsMeta = {
+        frontend: {
+          title: "🎨 คลาสหลักของคุณคือ Frontend / UI-UX Developer",
+          description:
+            "คุณให้ความสำคัญกับประสบการณ์ผู้ใช้ ความสวยงาม และการสื่อสารกับคนมากกว่ากับเครื่อง คุณมีเซนส์ด้านการออกแบบและเข้าใจว่าผู้ใช้ต้องการอะไร เหมาะกับงาน Frontend, UX Engineer, Product Engineer และสามารถต่อยอดไป Mobile / Creative Tech ได้ดี",
+          tech: [
+            "HTML, CSS, JavaScript, TypeScript",
+            "React, Next.js, Vue หรือ Flutter",
+            "Design System, Figma, UX Writing",
+            "Web Performance, Accessibility (a11y)",
+          ],
+        },
+        backend: {
+          title: "🔩 คลาสหลักของคุณคือ Backend / System Developer",
+          description:
+            "คุณคิดเป็นระบบ ชอบตรรกะ การออกแบบ API และฐานข้อมูล คุณสนใจให้ข้อมูลถูกต้องและระบบรองรับการเติบโต เหมาะกับการเป็น Backend Engineer, System Analyst, Full-stack ที่เน้นด้านหลังบ้าน และต่อยอดไป ML Engineer หรือ Solution Architect ได้ดี",
+          tech: [
+            "ภาษาเช่น Node.js, Python, Java, Go",
+            "REST / GraphQL API, Authentication",
+            "SQL / NoSQL, Database Design",
+            "System Design, Caching, Message Queue",
+          ],
+        },
+        platform: {
+          title: "🚀 คลาสหลักของคุณคือ Platform / DevOps / SRE Engineer",
+          description:
+            "คุณสนใจความเสถียร ประสิทธิภาพ และการทำงานอัตโนมัติ ชอบทำงานกับ Cloud, Container, CI/CD และ Monitoring เหมาะกับสาย Platform Engineer, Site Reliability Engineer (SRE), Cloud Engineer และ Infra Automation ต่าง ๆ",
+          tech: [
+            "Linux, Git, Shell Script",
+            "Docker, Kubernetes, Container Orchestration",
+            "CI/CD (GitHub Actions, GitLab CI, Jenkins)",
+            "Monitoring (Prometheus, Grafana, ELK), Cloud (AWS/GCP/Azure)",
+          ],
+        },
+        data_ai: {
+          title: "🧠 คลาสหลักของคุณคือ AI / Data / ML Engineer",
+          description:
+            "คุณชอบมองข้อมูลเป็นภาพรวม ชอบสถิติ โมเดล และการหาความสัมพันธ์ที่ซ่อนอยู่ เหมาะกับ Data Scientist, Data Engineer, ML Engineer และสามารถต่อยอดไปด้าน Research หรือ Applied AI ได้",
+          tech: [
+            "Python, NumPy, Pandas, SQL",
+            "Scikit-learn, TensorFlow, PyTorch",
+            "Machine Learning, Feature Engineering",
+            "MLOps, Data Pipeline, Dashboard / BI",
+          ],
+        },
+        security: {
+          title: "🛡️ คลาสหลักของคุณคือ Cybersecurity Engineer",
+          description:
+            "คุณคิดแบบคนร้ายเพื่อป้องกันคนดี ชอบหาช่องโหว่ ทดสอบด้านความปลอดภัย และอ่าน log / policy ได้ละเอียด เหมาะกับสาย Penetration Tester, Security Engineer, SOC, GRC และ Security Architect ในอนาคต",
+          tech: [
+            "Network Security, OS Hardening",
+            "Web Security, OWASP Top 10",
+            "Security Tools (Burp Suite, Metasploit ฯลฯ)",
+            "Cloud Security, SIEM, Incident Response",
+          ],
+        },
+        niche: {
+          title: "🎮 คลาสหลักของคุณคือ Frontier / Niche Specialist",
+          description:
+            "คุณมี passion เฉพาะทาง ชอบสร้างประสบการณ์ใหม่ ๆ เช่น เกม โลกเสมือน หรือระบบบน Blockchain แม้งานเหล่านี้จะมีความเสี่ยงสูง แต่ก็ให้ผลตอบแทนทางใจมาก เหมาะกับ Game Dev, AR/VR Dev, Creative Coder และ Blockchain Engineer",
+          tech: [
+            "C#, C++, Unity, Unreal Engine",
+            "Shader, Physics, Gameplay Programming",
+            "Solidity, Rust (Blockchain / Smart Contract)",
+            "AR/VR SDK, Interaction Design เชิงประสบการณ์",
+          ],
+        },
+      };
+
+      // ===== 4. COURSE PLAN (Year 1–4, with codes) =====
+      const coursePlanByClass = {
+        frontend: {
+          title: "สาย Frontend / UI-UX",
+          years: {
+            1: [
+              "ENGSE101 การเขียนโปรแกรมคอมพิวเตอร์เบื้องต้น",
+              "ENGSE110 พื้นฐานเทคโนโลยีสารสนเทศ",
+              "ENGSE120 พื้นฐานการพัฒนาเว็บ",
+            ],
+            2: [
+              "ENGSE200 วิศวกรรมซอฟต์แวร์เบื้องต้น",
+              "ENGSE230 การพัฒนาเว็บเชิงลึก",
+              "ENGSE240 ปฏิสัมพันธ์ระหว่างมนุษย์กับคอมพิวเตอร์",
+            ],
+            3: [
+              "ENGSE330 การพัฒนาเว็บด้วยเฟรมเวิร์กสมัยใหม่ (เช่น React/Next.js)",
+              "ENGSE340 การออกแบบส่วนติดต่อผู้ใช้ขั้นสูง",
+              "ENGSE360 โครงงานวิศวกรรมซอฟต์แวร์ 1 (เน้น Frontend)",
+            ],
+            4: [
+              "ENGSE430 การทดสอบการใช้งานและประสบการณ์ผู้ใช้",
+              "ENGSE470 หัวข้อพิเศษด้าน Frontend / UX",
+              "ENGSE460 โครงงานวิศวกรรมซอฟต์แวร์ 2",
+            ],
+          },
+        },
+        backend: {
+          title: "สาย Backend / System",
+          years: {
+            1: [
+              "ENGSE101 การเขียนโปรแกรมคอมพิวเตอร์เบื้องต้น",
+              "ENGSE130 โครงสร้างข้อมูลและอัลกอริทึม",
+            ],
+            2: [
+              "ENGSE200 วิศวกรรมซอฟต์แวร์เบื้องต้น",
+              "ENGSE210 ระบบฐานข้อมูล",
+              "ENGSE220 การวิเคราะห์และออกแบบระบบ",
+            ],
+            3: [
+              "ENGSE310 การพัฒนาเว็บเชิงบริการและ API",
+              "ENGSE320 การออกแบบสถาปัตยกรรมซอฟต์แวร์",
+              "ENGSE360 โครงงานวิศวกรรมซอฟต์แวร์ 1 (เน้น Backend)",
+            ],
+            4: [
+              "ENGSE410 สถาปัตยกรรมระบบขนาดใหญ่และ Cloud",
+              "ENGSE420 หัวข้อพิเศษด้าน Backend และ System Design",
+              "ENGSE460 โครงงานวิศวกรรมซอฟต์แวร์ 2",
+            ],
+          },
+        },
+        platform: {
+          title: "สาย Platform / DevOps / SRE",
+          years: {
+            1: [
+              "ENGSE101 การเขียนโปรแกรมคอมพิวเตอร์เบื้องต้น",
+              "ENGSE150 ระบบปฏิบัติการเบื้องต้น",
+            ],
+            2: [
+              "ENGSE200 วิศวกรรมซอฟต์แวร์เบื้องต้น",
+              "ENGSE250 เครือข่ายคอมพิวเตอร์",
+              "ENGSE260 ระบบปฏิบัติการและการจัดการทรัพยากร",
+            ],
+            3: [
+              "ENGSE350 การประมวลผลแบบ Cloud และ Virtualization",
+              "ENGSE352 การพัฒนาและปฏิบัติการซอฟต์แวร์ (DevOps)",
+              "ENGSE360 โครงงานวิศวกรรมซอฟต์แวร์ 1 (เน้น Infra/Deploy)",
+            ],
+            4: [
+              "ENGSE450 ความน่าเชื่อถือของระบบและการเฝ้าระวัง (SRE)",
+              "ENGSE452 หัวข้อพิเศษด้าน Platform Engineering",
+              "ENGSE460 โครงงานวิศวกรรมซอฟต์แวร์ 2",
+            ],
+          },
+        },
+        data_ai: {
+          title: "สาย AI / Data / Machine Learning",
+          years: {
+            1: [
+              "ENGSE101 การเขียนโปรแกรมคอมพิวเตอร์เบื้องต้น",
+              "ENGSE140 คณิตศาสตร์สำหรับวิศวกรรมซอฟต์แวร์",
+            ],
+            2: [
+              "ENGSE200 วิศวกรรมซอฟต์แวร์เบื้องต้น",
+              "ENGSE210 ระบบฐานข้อมูล",
+              "ENGSE230 สถิติสำหรับวิศวกรซอฟต์แวร์",
+            ],
+            3: [
+              "ENGSE330 การวิเคราะห์ข้อมูลและการทำเหมืองข้อมูล",
+              "ENGSE332 ปัญญาประดิษฐ์และการเรียนรู้ของเครื่อง",
+              "ENGSE360 โครงงานวิศวกรรมซอฟต์แวร์ 1 (เน้น Data/AI)",
+            ],
+            4: [
+              "ENGSE430 MLOps และระบบ AI ในระดับผลิตจริง",
+              "ENGSE432 หัวข้อพิเศษด้าน Data Science/AI",
+              "ENGSE460 โครงงานวิศวกรรมซอฟต์แวร์ 2",
+            ],
+          },
+        },
+        security: {
+          title: "สาย Cybersecurity",
+          years: {
+            1: [
+              "ENGSE101 การเขียนโปรแกรมคอมพิวเตอร์เบื้องต้น",
+              "ENGSE150 ระบบปฏิบัติการเบื้องต้น",
+            ],
+            2: [
+              "ENGSE200 วิศวกรรมซอฟต์แวร์เบื้องต้น",
+              "ENGSE250 เครือข่ายคอมพิวเตอร์",
+              "ENGSE270 พื้นฐานความปลอดภัยสารสนเทศ",
+            ],
+            3: [
+              "ENGSE370 การรักษาความปลอดภัยระบบเครือข่ายและเว็บ",
+              "ENGSE372 การทดสอบเจาะระบบ (Penetration Testing)",
+              "ENGSE360 โครงงานวิศวกรรมซอฟต์แวร์ 1 (เน้น Security)",
+            ],
+            4: [
+              "ENGSE470 การบริหารความมั่นคงปลอดภัยสารสนเทศและ GRC",
+              "ENGSE472 หัวข้อพิเศษด้าน Cybersecurity",
+              "ENGSE460 โครงงานวิศวกรรมซอฟต์แวร์ 2",
+            ],
+          },
+        },
+        niche: {
+          title: "สาย Game / AR-VR / Blockchain / Creative Tech",
+          years: {
+            1: [
+              "ENGSE101 การเขียนโปรแกรมคอมพิวเตอร์เบื้องต้น",
+              "ENGSE135 พื้นฐานกราฟิกคอมพิวเตอร์",
+            ],
+            2: [
+              "ENGSE200 วิศวกรรมซอฟต์แวร์เบื้องต้น",
+              "ENGSE230 การพัฒนาเกมเบื้องต้น",
+              "ENGSE232 พื้นฐานเทคโนโลยี AR/VR หรือ Blockchain (ถ้ามีในหลักสูตร)",
+            ],
+            3: [
+              "ENGSE330 การพัฒนาเกมขั้นสูงหรือ Interactive Media",
+              "ENGSE332 การประมวลผลกราฟิกและฟิสิกส์สำหรับเกม",
+              "ENGSE360 โครงงานวิศวกรรมซอฟต์แวร์ 1 (เน้น Game/VR/Blockchain)",
+            ],
+            4: [
+              "ENGSE430 หัวข้อพิเศษด้าน Game / AR-VR / Blockchain",
+              "ENGSE460 โครงงานวิศวกรรมซอฟต์แวร์ 2",
+            ],
+          },
+        },
+      };
+
+      // ===== 5. DOM ELEMENTS =====
+      const quizCard = document.getElementById("quiz-card");
+      const resultsCard = document.getElementById("results-card");
+
+      const questionTextEl = document.getElementById("question-text");
+      const questionNumberEl = document.getElementById("question-number");
+      const questionCounterEl = document.getElementById("question-counter");
+      const optionsContainerEl = document.getElementById("options-container");
+      const progressFillEl = document.getElementById("progress-fill");
+      const answeredHintEl = document.getElementById("answered-hint");
+
+      const prevBtn = document.getElementById("prev-btn");
+      const nextBtn = document.getElementById("next-btn");
+
+      const topClassTitleEl = document.getElementById("top-class-title");
+      const topClassDescriptionEl = document.getElementById("top-class-description");
+      const topClassTechEl = document.getElementById("top-class-tech");
+      const resultsBarsEl = document.getElementById("results-bars");
+      const coursePlanEl = document.getElementById("course-plan");
+
+      const jsonOutputEl = document.getElementById("json-output");
+      const copyJsonBtn = document.getElementById("copy-json-btn");
+      const captureBtn = document.getElementById("capture-btn");
+      const restartBtn = document.getElementById("restart-btn");
+
+      const nicknameInput = document.getElementById("nickname");
+      const fullNameInput = document.getElementById("full-name");
+      const studentIdInput = document.getElementById("student-id");
+      const yearLevelInput = document.getElementById("year-level");
+
+      const resNicknameEl = document.getElementById("res-nickname");
+      const resFullNameEl = document.getElementById("res-fullname");
+      const resStudentIdEl = document.getElementById("res-student-id");
+      const resYearLevelEl = document.getElementById("res-year-level");
+
+      // ===== 6. STATE =====
+      let currentQuestionIndex = 0;
+      const userAnswers = new Array(totalQuestions).fill(null); // { optionIndex }
+      let isFinished = false;
+
+      // ===== 7. HELPERS =====
+      function getStudentInfo() {
+        return {
+          fullName: fullNameInput.value.trim(),
+          nickname: nicknameInput.value.trim(),
+          studentId: studentIdInput.value.trim(),
+          yearLevel: yearLevelInput.value.trim(),
+        };
+      }
+
+      function updateStudentSummary() {
+        const info = getStudentInfo();
+        resNicknameEl.textContent = info.nickname || "—";
+        resFullNameEl.textContent = info.fullName || "—";
+        resStudentIdEl.textContent = info.studentId || "—";
+        resYearLevelEl.textContent = info.yearLevel ? `ปี ${info.yearLevel}` : "—";
+      }
+
+      function resetScores() {
+        Object.keys(careerClasses).forEach((key) => {
+          careerClasses[key].score = 0;
+        });
+      }
+
+      function recomputeScores() {
+        resetScores();
+        userAnswers.forEach((answer, index) => {
+          if (answer === null) return;
+          const q = questions[index];
+          const opt = q.options[answer.optionIndex];
+          if (!opt || !opt.weights) return;
+          opt.weights.forEach((w) => {
+            const target = careerClasses[w.class];
+            if (target) {
+              target.score += w.points;
+            }
+          });
+        });
+      }
+
+      function getSortedClasses() {
+        return Object.entries(careerClasses).sort(([, a], [, b]) => b.score - a.score);
+      }
+
+      function getAnsweredCount() {
+        return userAnswers.filter((a) => a !== null).length;
+      }
+
+      // ===== 8. RENDER QUESTION =====
+      function renderQuestion() {
+        const q = questions[currentQuestionIndex];
+        questionTextEl.textContent = q.text;
+        const numberLabel = `คำถาม ${currentQuestionIndex + 1} / ${totalQuestions}`;
+        questionNumberEl.textContent = numberLabel;
+        questionCounterEl.textContent = `${currentQuestionIndex + 1} / ${totalQuestions}`;
+
+        optionsContainerEl.innerHTML = "";
+        q.options.forEach((opt, idx) => {
+          const btn = document.createElement("button");
+          btn.type = "button";
+          btn.className = "option-btn";
+          btn.textContent = opt.text;
+          if (
+            userAnswers[currentQuestionIndex] &&
+            userAnswers[currentQuestionIndex].optionIndex === idx
+          ) {
+            btn.classList.add("selected");
+          }
+          btn.addEventListener("click", () => selectOption(idx));
+          optionsContainerEl.appendChild(btn);
+        });
+
+        updateProgress();
+        updateNavButtons();
+        answeredHintEl.textContent = `ตอบแล้ว ${getAnsweredCount()} / ${totalQuestions} ข้อ`;
+      }
+
+      function selectOption(optionIndex) {
+        userAnswers[currentQuestionIndex] = { optionIndex };
+        // highlight
+        const buttons = optionsContainerEl.querySelectorAll(".option-btn");
+        buttons.forEach((b, i) => {
+          if (i === optionIndex) b.classList.add("selected");
+          else b.classList.remove("selected");
+        });
+        updateNavButtons();
+        updateResultsPreview(); // realtime update
+      }
+
+      function updateProgress() {
+        const answered = getAnsweredCount();
+        const progress = (answered / totalQuestions) * 100;
+        progressFillEl.style.width = `${progress}%`;
+      }
+
+      function updateNavButtons() {
+        prevBtn.disabled = currentQuestionIndex === 0;
+        const answer = userAnswers[currentQuestionIndex];
+        nextBtn.disabled = !answer;
+        if (currentQuestionIndex === totalQuestions - 1) {
+          nextBtn.textContent = "ดูผลลัพธ์ ➜";
+        } else {
+          nextBtn.textContent = "ถัดไป ➜";
+        }
+      }
+
+      // ===== 9. RESULTS PREVIEW =====
+      function updateResultsPreview() {
+        recomputeScores();
+        updateStudentSummary();
+
+        const sorted = getSortedClasses();
+        const totalPositive = sorted.reduce(
+          (sum, [, v]) => sum + (v.score > 0 ? v.score : 0),
+          0
+        );
+
+        resultsBarsEl.innerHTML = "";
+
+        let topKey = null;
+        let topScore = 0;
+
+        if (sorted.length > 0) {
+          topKey = sorted[0][0];
+          topScore = sorted[0][1].score;
+        }
+
+        sorted.forEach(([key, value]) => {
+          const row = document.createElement("div");
+          row.className = "result-row";
+          if (value.score === topScore && topScore > 0) {
+            row.classList.add("top-class");
+          }
+
+          const label = document.createElement("div");
+          label.className = "result-label";
+          label.innerHTML = `<strong>${value.name}</strong>`;
+
+          const bar = document.createElement("div");
+          bar.className = "result-bar";
+
+          const fill = document.createElement("div");
+          fill.className = "result-bar-fill";
+
+          let percent = 0;
+          if (totalPositive > 0 && value.score > 0) {
+            percent = Math.round((value.score / totalPositive) * 100);
+          }
+          fill.style.width = percent + "%";
+
+          const percentLabel = document.createElement("div");
+          percentLabel.className = "result-percent";
+          if (percent > 0) {
+            percentLabel.textContent = percent + "%";
+          }
+
+          bar.appendChild(fill);
+          bar.appendChild(percentLabel);
+          row.appendChild(label);
+          row.appendChild(bar);
+          resultsBarsEl.appendChild(row);
+        });
+
+        if (!topKey || topScore === 0) {
+          topClassTitleEl.textContent = "ยังไม่มีผลลัพธ์ชัดเจน";
+          topClassDescriptionEl.textContent =
+            "เริ่มตอบคำถามมากขึ้นเพื่อให้ระบบช่วยจับแนวโน้มความถนัดของคุณในแต่ละสายงานซอฟต์แวร์";
+          topClassTechEl.innerHTML =
+            "<li>เมื่อมีสายที่เด่น ระบบจะแนะนำเทคโนโลยีหลักที่ควรโฟกัสให้โดยอัตโนมัติ</li>";
+          // keep course plan as-is
+          return;
+        }
+
+        const meta = resultsMeta[topKey];
+        if (meta) {
+          topClassTitleEl.textContent = meta.title;
+          topClassDescriptionEl.textContent = meta.description;
+          topClassTechEl.innerHTML = "";
+          meta.tech.forEach((t) => {
+            const li = document.createElement("li");
+            li.textContent = t;
+            topClassTechEl.appendChild(li);
+          });
+        }
+
+        const info = getStudentInfo();
+        const yr = info.yearLevel ? parseInt(info.yearLevel, 10) : null;
+        updateCoursePlan(topKey, yr);
+
+        updateJson(topKey);
+      }
+
+      function updateCoursePlan(topKey, yearLevel) {
+        const plan = coursePlanByClass[topKey];
+        if (!plan) {
+          coursePlanEl.innerHTML =
+            '<p style="font-size:0.8rem;color:var(--text-secondary);">ยังไม่มีข้อมูลแผนรายวิชาสำหรับสายนี้</p>';
+          return;
+        }
+
+        const yr = yearLevel && !Number.isNaN(yearLevel) ? yearLevel : null;
+
+        let html = `<p style="font-size:0.8rem;color:var(--text-secondary);margin-bottom:6px;">
+          <strong>${plan.title}</strong> • ด้านล่างเป็นรายวิชาที่ควรโฟกัสในแต่ละชั้นปี 
+          (ใช้ร่วมกับแผนการเรียนหลักของภาควิชา)
+        </p>`;
+
+        Object.entries(plan.years).forEach(([year, subjects]) => {
+          const highlightClass =
+            yr && parseInt(year, 10) === yr ? "course-plan-year highlight" : "course-plan-year";
+          html += `<div class="${highlightClass}">`;
+          html += `<div class="course-plan-year-title">ปี ${year}</div>`;
+          html += "<ul>";
+          subjects.forEach((subj) => {
+            html += `<li>${subj}</li>`;
+          });
+          html += "</ul></div>";
+        });
+
+        coursePlanEl.innerHTML = html;
+      }
+
+      function buildResultPayload(topKey) {
+        const info = getStudentInfo();
+        const sorted = getSortedClasses();
+        const scoresObj = {};
+        sorted.forEach(([k, v]) => {
+          scoresObj[k] = v.score;
+        });
+
+        const answersForPayload = userAnswers.map((a, idx) => {
+          const q = questions[idx];
+          if (!a) {
+            return {
+              questionId: q.id,
+              questionIndex: idx + 1,
+              questionText: q.text,
+              optionIndex: null,
+              optionText: null,
+            };
+          }
+          const opt = q.options[a.optionIndex];
+          return {
+            questionId: q.id,
+            questionIndex: idx + 1,
+            questionText: q.text,
+            optionIndex: a.optionIndex,
+            optionText: opt ? opt.text : null,
+          };
+        });
+
+        return {
+          meta: {
+            version: "2026-v4",
+            generatedAt: new Date().toISOString(),
+          },
+          student: {
+            fullName: info.fullName || null,
+            nickname: info.nickname || null,
+            studentId: info.studentId || null,
+            yearLevel: info.yearLevel || null,
+          },
+          result: {
+            topClassKey: topKey,
+            topClassName: resultsMeta[topKey]?.title || null,
+            scores: scoresObj,
+          },
+          answers: answersForPayload,
+        };
+      }
+
+      function updateJson(topKey) {
+        const payload = buildResultPayload(topKey);
+        jsonOutputEl.value = JSON.stringify(payload, null, 2);
+      }
+
+      // ===== 10. FINISH / RESTART =====
+      function finishQuiz() {
+        isFinished = true;
+        quizCard.classList.add("section-hidden");
+        resultsCard.classList.add("results-expanded");
+        restartBtn.classList.remove("hidden");
+        resultsCard.scrollIntoView({ behavior: "smooth", block: "start" });
+        updateResultsPreview(); // ensure final
+      }
+
+      function restartQuiz() {
+        isFinished = false;
+        currentQuestionIndex = 0;
+        for (let i = 0; i < userAnswers.length; i++) {
+          userAnswers[i] = null;
+        }
+        resetScores();
+        quizCard.classList.remove("section-hidden");
+        resultsCard.classList.remove("results-expanded");
+        restartBtn.classList.add("hidden");
+        jsonOutputEl.value = "{}";
+        topClassTitleEl.textContent = "ยังไม่มีผลลัพธ์ชัดเจน";
+        topClassDescriptionEl.textContent =
+          "เริ่มตอบคำถามทีละข้อ แล้วสังเกตว่ากราฟคะแนนแต่ละสายเปลี่ยนไปอย่างไร";
+        topClassTechEl.innerHTML =
+          "<li>เมื่อมีสายที่เด่น ระบบจะแนะนำเทคโนโลยีหลักที่ควรโฟกัสให้โดยอัตโนมัติ</li>";
+        coursePlanEl.innerHTML =
+          '<p style="font-size:0.8rem;color:var(--text-secondary);">เมื่อทำแบบประเมินครบ หรือมีแนวโน้มชัด ระบบจะแนะนำรายวิชาที่ควรโฟกัส เช่น <strong>ENGSE200 วิศวกรรมซอฟต์แวร์เบื้องต้น</strong> และวิชาเลือกตามสาย</p>';
+
+        renderQuestion();
+        updateResultsPreview();
+      }
+
+      // ===== 11. NAVIGATION HANDLERS =====
+      prevBtn.addEventListener("click", function () {
+        if (currentQuestionIndex === 0) return;
+        currentQuestionIndex--;
+        renderQuestion();
+        updateResultsPreview();
+      });
+
+      nextBtn.addEventListener("click", function () {
+        const answer = userAnswers[currentQuestionIndex];
+        if (!answer) return;
+        if (currentQuestionIndex === totalQuestions - 1) {
+          finishQuiz();
+        } else {
+          currentQuestionIndex++;
+          renderQuestion();
+          updateResultsPreview();
+        }
+      });
+
+      // ===== 12. COPY JSON =====
+      copyJsonBtn.addEventListener("click", function () {
+        const text = jsonOutputEl.value;
+        if (!text) return;
+        if (navigator.clipboard && navigator.clipboard.writeText) {
+          navigator.clipboard.writeText(text).then(
+            () => {
+              copyJsonBtn.textContent = "✅ คัดลอกแล้ว";
+              setTimeout(() => {
+                copyJsonBtn.textContent = "📋 คัดลอก JSON";
+              }, 1500);
+            },
+            () => {
+              alert("ไม่สามารถคัดลอกอัตโนมัติได้ กรุณาเลือกข้อความแล้วคัดลอกเอง");
+            }
+          );
+        } else {
+          alert("ไม่รองรับ clipboard API กรุณาเลือกข้อความแล้วคัดลอกเอง");
+        }
+      });
+
+      // ===== 13. CAPTURE PNG =====
+      captureBtn.addEventListener("click", function () {
+        const target = resultsCard;
+        if (!window.html2canvas || !target) {
+          alert("ไม่สามารถใช้ฟังก์ชัน Capture ได้ (html2canvas โหลดไม่สำเร็จ)");
+          return;
+        }
+        const info = getStudentInfo();
+        const baseName =
+          (info.studentId && info.studentId.trim()) ||
+          (info.nickname && info.nickname.trim()) ||
+          "developer_compass";
+        html2canvas(target, { scale: 2 }).then((canvas) => {
+          const link = document.createElement("a");
+          link.download = baseName + "_result.png";
+          link.href = canvas.toDataURL("image/png");
+          link.click();
+        });
+      });
+
+      restartBtn.addEventListener("click", restartQuiz);
+
+      // ===== 14. INIT =====
+      renderQuestion();
+      updateResultsPreview();
+    });
+  </script>
+</body>
+</html>

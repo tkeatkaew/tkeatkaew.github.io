@@ -1,0 +1,496 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Infographic: 4-Level Hybrid Parallelization</title>
+    
+    <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+Thai:wght@400;700&family=Noto+Sans:wght@400;700;900&display=swap" rel="stylesheet">
+    
+    <style>
+        :root {
+            --color-primary: #004a99; /* Academic Blue */
+            --color-l0: #d9534f; /* Level 0 - Red */
+            --color-l1: #0073e6; /* Level 1 - Blue */
+            --color-l2: #F58231; /* Level 2 - Orange */
+            --color-l3: #911EB4; /* Level 3 - Purple */
+            --color-lapack: #ffb400; /* LAPACK - Gold */
+            --color-success: #28a745;
+            --color-danger: #dc3545; /* Added for consistency */
+            --color-text: #333;
+            --color-bg: #f4f7f6;
+            --color-slide-bg: #ffffff;
+            --color-border: #ddd;
+        }
+
+        body {
+            font-family: 'Noto Sans', 'Noto Sans Thai', sans-serif;
+            background-color: var(--color-bg);
+            color: var(--color-text);
+            padding: 30px;
+        }
+
+        .infographic-container {
+            max-width: 1200px;
+            margin: auto;
+            background: var(--color-slide-bg);
+            border: 1px solid var(--color-border);
+            border-radius: 10px;
+            box-shadow: 0 6px 18px rgba(0,0,0,0.07);
+            overflow: hidden;
+        }
+
+        header {
+            padding: 30px 40px;
+            background: var(--color-primary);
+            color: white;
+            border-bottom: 5px solid var(--color-lapack);
+        }
+        header h1 {
+            font-size: 2.2rem;
+            margin: 0;
+            line-height: 1.2;
+        }
+        header p {
+            font-size: 1.2rem;
+            opacity: 0.9;
+            margin: 5px 0 0 0;
+        }
+        
+        /* --- Summary KPI Section --- */
+        .kpi-summary {
+            display: flex;
+            justify-content: space-around;
+            align-items: center;
+            padding: 30px 40px;
+            background: var(--color-bg);
+            border-bottom: 1px solid var(--color-border);
+            flex-wrap: wrap; /* Added for responsiveness */
+        }
+        .kpi-box {
+            text-align: center;
+            padding: 15px;
+        }
+        .kpi-box .kpi-title {
+            font-size: 1.1rem;
+            font-weight: 700;
+            color: #555;
+        }
+        .kpi-box .kpi-value {
+            font-size: 3rem;
+            font-weight: 900;
+            line-height: 1.1;
+        }
+        .kpi-box .kpi-sub {
+            font-size: 1rem;
+            font-weight: 700;
+        }
+        .kpi-box .kpi-value.before { color: var(--color-danger); }
+        .kpi-box .kpi-value.after { color: var(--color-success); }
+        
+        .speedup-arrow {
+            font-size: 4rem;
+            font-weight: 900;
+            color: var(--color-success);
+            transform: scale(0.8);
+            opacity: 0;
+            animation: pop-in 0.6s ease-out forwards 0.5s;
+            margin: -10px; /* Adjust spacing */
+        }
+        
+        @keyframes pop-in {
+            0% { transform: scale(0.8); opacity: 0; }
+            100% { transform: scale(1); opacity: 1; }
+        }
+
+        /* --- Hierarchy Section --- */
+        .hierarchy-container {
+            padding: 40px;
+        }
+        
+        .level-box {
+            border: 3px dashed var(--color-border);
+            border-radius: 8px;
+            padding: 20px;
+            margin-top: 20px;
+            background: white;
+            transition: all 0.6s ease-out;
+            opacity: 0;
+            transform: translateY(20px);
+            animation: fadeInDown 0.8s ease-out forwards;
+        }
+        .level-box h2 {
+            font-size: 1.5rem;
+            margin: 0 0 15px 0;
+            padding-bottom: 10px;
+            border-bottom: 2px solid;
+            display: flex;
+            justify-content: space-between;
+        }
+        .level-box h2 .level-id {
+            font-size: 1.8rem;
+            font-weight: 900;
+        }
+        
+        .level-content {
+            display: grid;
+            grid-template-columns: 1fr 2fr;
+            gap: 20px;
+            align-items: flex-start; /* Changed to flex-start */
+        }
+        .level-box ul {
+            padding-left: 20px;
+            margin-top: 0; /* Reset margin */
+        }
+        .level-box li {
+            margin-bottom: 8px;
+            font-size: 0.95rem;
+        }
+        
+        /* Level-specific styling */
+        .level-box.level-0 { border-color: var(--color-l0); background: #fff8f8; animation-delay: 0.2s; }
+        .level-box.level-0 h2 { color: var(--color-l0); border-color: var(--color-l0); }
+        
+        .level-box.level-1 { border-color: var(--color-l1); background: #f0f8ff; animation-delay: 0.7s; margin-left: 20px; }
+        .level-box.level-1 h2 { color: var(--color-l1); border-color: var(--color-l1); }
+        
+        .level-box.level-2 { border-color: var(--color-l2); background: #fff8f0; animation-delay: 1.2s; margin-left: 40px; }
+        .level-box.level-2 h2 { color: var(--color-l2); border-color: var(--color-l2); }
+        
+        .level-box.level-3 { border-color: var(--color-l3); background: #f8f0ff; animation-delay: 1.7s; margin-left: 60px; }
+        .level-box.level-3 h2 { color: var(--color-l3); border-color: var(--color-l3); }
+        
+        .level-box.lapack-box { border-color: var(--color-lapack); background: #fffff0; animation-delay: 2.2s; border-style: solid; }
+        .level-box.lapack-box h2 { color: var(--color-lapack); border-color: var(--color-lapack); }
+        
+        @keyframes fadeInDown {
+            0% { opacity: 0; transform: translateY(20px); }
+            100% { opacity: 1; transform: translateY(0); }
+        }
+        
+        /* --- Visual Helpers --- */
+        .viz {
+            border: 1px solid var(--color-border);
+            border-radius: 8px;
+            background: var(--color-bg);
+            padding: 15px;
+            height: 100%;
+            box-sizing: border-box; /* Ensure padding doesn't break layout */
+        }
+        
+        /* L0 Viz: Mountain */
+        .watershed-viz-container {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            font-family: 'Consolas', monospace;
+        }
+        .watershed-triangle {
+            width: 200px;
+            height: 180px;
+            clip-path: polygon(50% 0%, 100% 100%, 0% 100%);
+            background: linear-gradient(to bottom, #e0f0ff, #c0d0e0);
+            display: flex;
+            flex-direction: column;
+            justify-content: flex-start;
+        }
+        .zone-layer {
+            flex-grow: 1;
+            border-bottom: 1px solid rgba(0,0,0,0.2);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-weight: 700;
+            color: #555;
+            font-size: 0.7rem;
+        }
+        
+        /* L1 Viz: Matrix Split */
+        .matrix-split-viz {
+            display: flex;
+            flex-direction: column;
+            gap: 2px;
+        }
+        .matrix-row-chunk {
+            flex-grow: 1;
+            padding: 5px;
+            border-radius: 2px;
+            font-weight: 700;
+            color: white;
+            font-size: 0.8rem;
+            text-align: center;
+        }
+        
+        /* L2 Viz: Cache Access */
+        .cache-access-viz {
+            display: flex;
+            flex-direction: column;
+            gap: 10px;
+        }
+        .cache-access-viz .access-type {
+            font-weight: 700;
+            text-align: center;
+        }
+        .cache-access-viz .matrix-grid {
+            display: grid;
+            grid-template-columns: repeat(6, 1fr);
+            gap: 2px;
+        }
+        .cache-access-viz .cell {
+            height: 10px;
+            background: #eee;
+            border: 1px solid #ccc;
+        }
+        /* Thrashing animation */
+        .thrash .cell:nth-child(1) { animation: thrash 2s infinite 0.1s; }
+        .thrash .cell:nth-child(8) { animation: thrash 2s infinite 0.3s; }
+        .thrash .cell:nth-child(15) { animation: thrash 2s infinite 0.5s; }
+        @keyframes thrash { 0%, 100% { background: #eee; } 50% { background: var(--color-danger); } }
+        /* Blocking animation */
+        .block .cell:nth-child(1), .block .cell:nth-child(2),
+        .block .cell:nth-child(7), .block .cell:nth-child(8) {
+            animation: block-hit 1s infinite;
+        }
+        @keyframes block-hit { 0% { background: var(--color-l2); } 100% { background: var(--color-l2); } }
+        
+        /* L3 Viz: Scalar vs Vector */
+        .simd-viz {
+            display: flex;
+            flex-direction: column;
+            gap: 10px;
+            font-family: 'Consolas', monospace;
+            text-align: center;
+        }
+        .simd-viz .simd-op {
+            display: flex;
+            justify-content: center;
+            gap: 2px;
+        }
+        .simd-viz .simd-op .data {
+            padding: 5px;
+            border: 1px solid;
+            font-size: 0.8rem;
+        }
+        .simd-viz .scalar .data {
+            background: #f0f0f0;
+            border-color: #aaa;
+            animation: scalar-pulse 2s infinite;
+        }
+        /* Updated L3 Viz colors */
+        .simd-viz .vector .data {
+            background: var(--color-l3);
+            border-color: #5a007d;
+            color: white;
+            animation: vector-pulse 0.5s infinite;
+        }
+        @keyframes scalar-pulse {
+            0% { opacity: 1; } 25% { opacity: 1; }
+            30% { opacity: 0.3; } 100% { opacity: 0.3; }
+        }
+        @keyframes vector-pulse {
+            0%, 100% { transform: scale(1); }
+            50% { transform: scale(1.1); }
+        }
+
+        /* Responsive */
+        @media (max-width: 900px) {
+            .level-content {
+                grid-template-columns: 1fr; /* Stack on mobile */
+            }
+            .viz {
+                height: 200px; /* Fixed height for viz on mobile */
+            }
+        }
+        
+    </style>
+</head>
+<body>
+
+    <div class="infographic-container">
+        <header>
+            <h1>สรุปสถาปัตยกรรม 4-Level Hybrid</h1>
+            <p>Infographic สรุปการเพิ่มประสิทธิภาพแบบ Drill-Down (ข้อมูลถูกต้องตามเอกสารวิจัย)</p>
+        </header>
+
+        <div class="kpi-summary">
+            <div class="kpi-box">
+                <div class="kpi-title">BEFORE (Sequential)</div>
+                <div class="kpi-value before">10.8 Hours</div>
+                <div class="kpi-sub">(38,974.7 วินาที)</div>
+            </div>
+            <div class="speedup-arrow">&rarr;</div>
+            <div class="kpi-box">
+                <div class="kpi-title">AFTER (Hybrid Parallel)</div>
+                <div class="kpi-value after">8.4 Minutes</div>
+                <div class="kpi-sub">(505.3 วินาที)</div>
+            </div>
+            <div class="speedup-arrow">
+                <span style="font-size: 3rem; display: block;">=</span>
+            </div>
+            <div class="kpi-box">
+                <div class="kpi-title">OVERALL SPEEDUP</div>
+                <div class="kpi-value after">77.13×</div>
+                <div class="kpi-sub">(Benchmark 10 Zones)</div>
+            </div>
+        </div>
+        <div class="hierarchy-container">
+            
+            <div class="level-box level-0">
+                <h2>
+                    <span>Level 0: Sequential Zone Processing</span>
+                    <span class="level-id">L0</span>
+                </h2>
+                <div class="level-content">
+                    <div class="viz watershed-viz-container">
+                        <div class="watershed-triangle">
+                            <div class="zone-layer">z₁ (C₁-C₂)</div>
+                            <div class="zone-layer">z₂ (C₂-C₃)</div>
+                            <div class="zone-layer">...</div>
+                            <div class="zone-layer">z₁₀ (C₁₀-C₁₁)</div>
+                        </div>
+                        <span style="font-weight: 700; margin-top: 5px;">"Zone" = Elevation Layer</span>
+                    </div>
+                    <div>
+                        <h4>การทำงาน:</h4>
+                        <ul>
+                            <li>ประมวลผล <strong>M=10 Layers (Zones)</strong> ที่แยกกัน (Benchmark Dataset)</li>
+                            <li>แต่ละ Layer เป็น BEM domain ที่ <strong>computationally independent</strong></li>
+                        </ul>
+                        <h4>สถานะปัจจุบัน (คอขวด):</h4>
+                        <ul>
+                            <li>ใช้ RAM <strong>~2.76 GB per zone</strong></li>
+                            <li>10 zones พร้อมกันต้องการ <strong>27.6 GB</strong> (พอดีกับเครื่อง 32 GB)</li>
+                            <li>จึงถูกบังคับให้ทำงานแบบ <strong>Sequential</strong> (ทีละ Layer) เพื่อประหยัด RAM</li>
+                            <li><strong>Potential Speedup (ที่ถูกล็อกไว้): 8-9×</strong> (ถ้ามี RAM 128GB+ เพื่อรัน 10 zones พร้อมกัน)</li>
+                        </ul>
+                    </div>
+                </div>
+                <div class="level-box level-1">
+                    <h2>
+                        <span>Level 1: Row-Level OpenMP</span>
+                        <span class="level-id">L1</span>
+                    </h2>
+                    <div class="level-content">
+                        <div class="viz matrix-split-viz">
+                            <div class="matrix-row-chunk" style="background: #E6194B;">Core 0 (Rows 0-447)</div>
+                            <div class="matrix-row-chunk" style="background: #3CB44B;">Core 1 (Rows 448-...)</div>
+                            <div class="matrix-row-chunk" style="background: #FFE119; color: #333;">Core 2 (...)</div>
+                            <div class="matrix-row-chunk" style="background: #4363D8;">Core 3 (...)</div>
+                            <div class="matrix-row-chunk" style="background: #F58231;">Core 4 (...)</div>
+                            <div class="matrix-row-chunk" style="background: #911EB4;">Core 5 (Rows ...-2684)</div>
+                        </div>
+                        <div>
+                            <h4>การทำงาน (ภายใน 1 Layer, N≈2,685):</h4>
+                            <ul>
+                                <li>ใช้ <code>#pragma omp parallel for</code> กับ <strong>P=6 threads</strong> (Physical Cores)</li>
+                                <li>แบ่ง N≈2,685 แถว ของ Matrix Assembly (O(N²)) ให้ 6 cores ทำงานพร้อมกัน</li>
+                                <li>ใช้ <code>schedule(dynamic)</code> เพื่อทำ Load Balancing</li>
+                            </ul>
+                            <h4>ผลลัพธ์ (Assembly Phase):</h4>
+                            <ul>
+                                <li><strong>Speedup: 5.37×</strong> (เทียบกับ 1 thread)</li>
+                                <li><strong>Efficiency: 89.5%</strong> (5.37 / 6) — ถือว่าสูงมาก</li>
+                                <li><strong>Bandwidth: ~18.5 GB/s</strong> (43% of theoretical) — ยังไม่ "ท่อตัน"</li>
+                            </ul>
+                        </div>
+                    </div>
+                    <div class="level-box level-2">
+                        <h2>
+                            <span>Level 2: Cache-Aware Blocking</span>
+                            <span class="level-id">L2</span>
+                        </h2>
+                        <div class="level-content">
+                            <div class="viz cache-access-viz">
+                                <div class="access-type" style="color: var(--color-danger);">Before (Cache Thrashing)</div>
+                                <div class="matrix-grid thrash">
+                                    <script>for(let i=0; i<36; i++) document.write('<div class="cell"></div>');</script>
+                                </div>
+                                <div class="access-type" style="color: var(--color-l2); margin-top: 10px;">After (Blocking B=32)</div>
+                                <div class="matrix-grid block">
+                                    <script>for(let i=0; i<36; i++) document.write('<div class="cell"></div>');</script>
+                                </div>
+                            </div>
+                            <div>
+                                <h4>การทำงาน (ภายใน 1 Thread):</h4>
+                                <ul>
+                                    <li>Matrix (N=2,685) มีขนาด 57.6 MB ซึ่งใหญ่กว่า L2 Cache (256 KB) มาก</li>
+                                    <li>เปลี่ยนการเข้าถึงข้อมูลเป็น "Tile" (บล็อก) ขนาด <strong>B=32</strong></li>
+                                    <li>ขนาด 3 บล็อกพอดีกับ Cache: 3 * (32*32) * 8 bytes = <strong>24.6 KB</strong> &lt; 256 KB (L2)</li>
+                                </ul>
+                                <h4>ผลลัพธ์ (Assembly Phase):</h4>
+                                <ul>
+                                    <li><strong>L2 cache misses: ลดลง 63%</strong> (จาก 847M เหลือ 312M)</li>
+                                    <li>Memory Bandwidth: ใช้งานเพิ่มขึ้น 47% (ดีขึ้น)</li>
+                                    <li><strong>Incremental Speedup: 1.55×</strong> (เทียบกับ L1)</li>
+                                    <li><strong>Cumulative Assembly Speedup: 8.32×</strong></li>
+                                </ul>
+                            </div>
+                        </div>
+                        <div class="level-box level-3">
+                            <h2>
+                                <span>Level 3: SIMD Vectorization</span>
+                                <span class="level-id">L3</span>
+                            </h2>
+                            <div class="level-content">
+                                <div class="viz simd-viz">
+                                    <div style="font-weight: 700;">Scalar (1 รอบ / 1 คำสั่ง)</div>
+                                    <div class="simd-op scalar">
+                                        <div class="data">d0</div><div class="data">d1</div><div class="data">d2</div><div class="data">d3</div>
+                                    </div>
+                                    <div style="font-weight: 700; margin-top: 10px;">Vector (AVX2: 4 รอบ / 1 คำสั่ง)</div>
+                                    <div class="simd-op vector">
+                                        <div class="data">[d0 d1 d2 d3]</div>
+                                    </div>
+                                </div>
+                                <div>
+                                    <h4>การทำงาน (ภายใน 1 Tile):</h4>
+                                    <ul>
+                                        <li>ใช้ <strong>AVX2 (SIMD)</strong> และ <strong>FMA (Fused Multiply-Add)</strong></li>
+                                        <li>ประมวลผล <strong>4 <code>double</code></strong> พร้อมกันใน 1 instruction</li>
+                                        <li><code>_mm256_fmadd_pd(a, b, sum)</code></li>
+                                    </ul>
+                                    <h4>ผลลัพธ์ (Assembly Phase):</h4>
+                                    <ul>
+                                        <li><strong>Incremental Speedup: 1.31×</strong> (เทียบกับ L2)</li>
+                                        <li><strong>Cumulative Assembly Speedup: 10.90×</strong></li>
+                                        <li><strong>คอขวด (ทำไมไม่ 4×?):</strong> ถูกจำกัดด้วย Memory Bandwidth (47%) และฟังก์ชัน <code>log()</code>, <code>sqrt()</code> (28%) ที่ Vectorize ไม่ได้</li>
+                                    </ul>
+                                </div>
+                            </div>
+                        </div>
+                        </div>
+                </div>
+            </div>
+            
+            <div class="level-box lapack-box">
+                <h2>
+                    <span>Phase 2: LAPACK Integration (LU Solve)</span>
+                    <span class="level-id" style="color: var(--color-lapack);">SOLVE</span>
+                </h2>
+                <div class="level-content">
+                    <div class="viz" style="text-align: center; padding-top: 50px;">
+                        <span style="font-size: 5rem;">🚀</span>
+                        <h3 style="color: var(--color-lapack); margin: 0;">303.6× SPEEDUP</h3>
+                        <span style="font-size: 1.5rem; font-weight: 700;">(Phase 2: Inversion)</span>
+                    </div>
+                    <div>
+                        <h4>การทำงาน (Phase 2: Compute-Bound):</h4>
+                        <ul>
+                            <li>Phase 1 (Assembly) คือ O(N²) - 9.3% ของเวลา</li>
+                            <li>Phase 2 (Inversion) คือ O(N³) - <strong>90.7% ของเวลา (คอขวดหลัก)</strong></li>
+                            <li>เปลี่ยนจาก Custom Inverter เป็น <strong>LAPACK (dgetrf + dgetri)</strong></li>
+                            <li>LAPACK ภายในใช้ Multi-threaded OpenBLAS ที่ Optimize สูงสุด</li>
+                        </ul>
+                        <h4>ผลลัพธ์ (Inversion Phase):</h4>
+                        <ul>
+                            <li>เวลา Solve ลดจาก 35,281 วินาที &rarr; <strong>~116 วินาที</strong></li>
+                            <li><strong>นี่คือตัวเร่ง Speedup ที่ใหญ่ที่สุด (303.6×)</strong> ที่ทำให้ Speedup รวม (Hybrid) พุ่งไปถึง 77.13×</li>
+                        </ul>
+                    </div>
+                </div>
+            </div>
+            </div>
+    </div>
+
+</body>
+</html>

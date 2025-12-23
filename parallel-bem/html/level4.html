@@ -1,0 +1,457 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Infographic: SEQUENCE 6 - Animated Thread Management</title>
+    <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+Thai:wght@400;700&family=Noto+Sans:wght@400;700;900&display=swap" rel="stylesheet">
+    <style>
+        :root {
+            --color-primary: #004a99; /* Academic Blue */
+            --color-secondary: #0073e6; /* Assembly / L1-L3 */
+            --color-accent: #ff6600; /* LAPACK / Solve */
+            --color-danger: #dc3545;
+            --color-success: #28a745;
+            --color-text: #333;
+            --color-bg: #f4f7f6;
+            --color-slide-bg: #ffffff;
+            --color-code-bg: #f8f8f8;
+            --color-border: #ddd;
+            
+            /* Thread Colors */
+            --color-t0: #E6194B; --color-t1: #3CB44B;
+            --color-t2: #FFE119; --color-t3: #4363D8;
+            --color-t4: #F58231; --color-t5: #911EB4;
+        }
+
+        body {
+            font-family: 'Noto Sans', 'Noto Sans Thai', sans-serif;
+            background-color: var(--color-bg);
+            color: var(--color-text);
+            padding: 30px;
+        }
+
+        .infographic-container {
+            max-width: 1400px;
+            margin: auto;
+            background: var(--color-slide-bg);
+            border: 1px solid var(--color-border);
+            border-radius: 10px;
+            box-shadow: 0 6px 18px rgba(0,0,0,0.07);
+        }
+
+        header {
+            padding: 20px 40px;
+            border-bottom: 2px solid var(--color-accent);
+        }
+        header h1 {
+            font-size: 2rem;
+            color: var(--color-primary);
+        }
+        header p {
+            font-size: 1.2rem;
+            color: #555;
+        }
+
+        .sequence-frames {
+            display: grid;
+            grid-template-columns: repeat(2, 1fr); /* 2 frames */
+            gap: 1px;
+            background-color: var(--color-border);
+            border-top: 1px solid var(--color-border);
+        }
+
+        .frame {
+            background: var(--color-slide-bg);
+            padding: 30px;
+            display: flex;
+            flex-direction: column;
+            min-height: 600px; /* Set a min height for animations */
+        }
+
+        .frame:not(:last-child) {
+            border-right: 1px solid var(--color-border);
+        }
+
+        .frame-title {
+            font-size: 1.3rem;
+            font-weight: 700;
+            color: var(--color-primary);
+            margin-bottom: 20px;
+            border-bottom: 2px solid #eee;
+            padding-bottom: 10px;
+        }
+        .frame-title .step {
+            display: inline-block;
+            background: var(--color-primary);
+            color: white;
+            border-radius: 50%;
+            width: 30px;
+            height: 30px;
+            line-height: 30px;
+            text-align: center;
+            font-size: 1rem;
+            margin-right: 10px;
+        }
+
+        .frame-content {
+            font-size: 0.95rem;
+            line-height: 1.6;
+            flex-grow: 1;
+        }
+        .frame-content p {
+            margin-bottom: 15px;
+        }
+        
+        /* --- Visualizations --- */
+
+        /* Frame 1: Two-Phase Architecture */
+        .phase-comparison {
+            display: flex;
+            flex-direction: column;
+            gap: 20px;
+            flex-grow: 1;
+        }
+        .phase-card {
+            flex: 1;
+            border: 3px solid;
+            border-radius: 8px;
+            padding: 20px;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+        }
+        .phase-card.assembly {
+            border-color: var(--color-secondary);
+            background: #f0f8ff;
+        }
+        .phase-card.solve {
+            border-color: var(--color-accent);
+            background: #fff8f0;
+        }
+        .phase-card h4 {
+            font-size: 1.3rem;
+            margin: 0 0 10px 0;
+            border: none;
+            padding: 0;
+            text-align: center;
+        }
+        .phase-card.assembly h4 { color: var(--color-secondary); }
+        .phase-card.solve h4 { color: var(--color-accent); }
+        
+        .icon-animation-area {
+            font-size: 4rem;
+            margin: 20px 0;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 20px;
+            width: 100%;
+        }
+        
+        /* Animation for Assembly (Memory Bound) */
+        .icon-animation-area .cpu-icon {
+            animation: pulse 1.5s infinite;
+        }
+        .icon-animation-area .ram-icon {
+            position: relative;
+        }
+        .ram-icon::after {
+            content: 'WAIT...';
+            position: absolute;
+            top: 0;
+            right: -10px;
+            font-size: 1rem;
+            font-weight: 700;
+            color: var(--color-danger);
+            background: white;
+            padding: 2px 5px;
+            border-radius: 4px;
+            border: 1px solid var(--color-danger);
+            animation: flash 1.5s infinite;
+        }
+
+        /* Animation for Solve (Compute Bound) */
+        .icon-animation-area .gear-icon {
+            animation: spin 2s linear infinite;
+        }
+
+        @keyframes pulse {
+            0%, 100% { transform: scale(1); }
+            50% { transform: scale(1.1); }
+        }
+        @keyframes flash {
+            0%, 100% { opacity: 0; }
+            50% { opacity: 1; }
+        }
+        @keyframes spin {
+            0% { transform: rotate(0deg); }
+            100% { transform: rotate(360deg); }
+        }
+
+        /* Frame 2: Thread Management */
+        #orchestrator-viz {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            gap: 15px;
+            transition: all 0.5s ease;
+        }
+        
+        #phase-indicator {
+            font-size: 1.5rem;
+            font-weight: 900;
+            padding: 10px 20px;
+            border-radius: 8px;
+            transition: all 0.5s ease;
+        }
+        
+        .controller-panel {
+            display: flex;
+            gap: 20px;
+            width: 100%;
+        }
+        
+        .controller {
+            flex: 1;
+            border: 3px dashed var(--color-border);
+            border-radius: 8px;
+            padding: 15px;
+            text-align: center;
+            transition: all 0.5s ease;
+        }
+        .controller h4 {
+            font-size: 1.1rem;
+            margin: 0 0 10px 0;
+            border: none;
+            padding: 0;
+        }
+        .controller pre {
+            font-size: 0.8rem;
+            text-align: left;
+            margin: 0;
+        }
+
+        .cpu-cluster {
+            display: flex;
+            gap: 8px;
+            width: 100%;
+            padding: 10px;
+            background: var(--color-code-bg);
+            border: 1px solid var(--color-border);
+            border-radius: 8px;
+        }
+        .cpu-core {
+            flex: 1;
+            height: 60px;
+            border-radius: 4px;
+            text-align: center;
+            font-size: 0.8rem;
+            font-weight: 700;
+            color: white;
+            padding-top: 15px;
+            transition: all 0.5s ease;
+            position: relative;
+            overflow: hidden;
+        }
+        .cpu-core::before { /* Activity indicator */
+            content: '';
+            position: absolute;
+            top: 0;
+            left: -100%;
+            width: 100%;
+            height: 100%;
+            background: rgba(255,255,255,0.3);
+            animation: work-pulse 1s infinite linear;
+        }
+        
+        /* State 1: Assembly Phase */
+        #orchestrator-viz.phase-assembly {
+            background: #f0f8ff;
+        }
+        #orchestrator-viz.phase-assembly #phase-indicator {
+            color: var(--color-secondary);
+            background: #d6eaff;
+        }
+        #orchestrator-viz.phase-assembly .omp-controller {
+            border-style: solid;
+            border-color: var(--color-secondary);
+            box-shadow: 0 0 20px rgba(0, 115, 230, 0.5);
+            transform: scale(1.05);
+        }
+        #orchestrator-viz.phase-assembly .blas-controller {
+            opacity: 0.4;
+            filter: grayscale(80%);
+        }
+        #orchestrator-viz.phase-assembly .cpu-core { background: var(--color-secondary); }
+        #orchestrator-viz.phase-assembly .cpu-core::before { animation-play-state: running; }
+
+        /* State 2: Solve Phase */
+        #orchestrator-viz.phase-solve {
+            background: #fff8f0;
+        }
+        #orchestrator-viz.phase-solve #phase-indicator {
+            color: var(--color-accent);
+            background: #ffead6;
+        }
+        #orchestrator-viz.phase-solve .omp-controller {
+            opacity: 0.4;
+            filter: grayscale(80%);
+        }
+        #orchestrator-viz.phase-solve .blas-controller {
+            border-style: solid;
+            border-color: var(--color-accent);
+            box-shadow: 0 0 20px rgba(255, 102, 0, 0.5);
+            transform: scale(1.05);
+        }
+        #orchestrator-viz.phase-solve .cpu-core { background: var(--color-accent); }
+        #orchestrator-viz.phase-solve .cpu-core::before { animation-play-state: running; }
+        
+        @keyframes work-pulse {
+            0% { left: -100%; }
+            100% { left: 100%; }
+        }
+        
+
+        /* Responsive */
+        @media (max-width: 900px) {
+            .sequence-frames {
+                grid-template-columns: 1fr;
+            }
+            .frame:not(:last-child) {
+                border-right: none;
+                border-bottom: 1px solid var(--color-border);
+            }
+        }
+    </style>
+</head>
+<body>
+
+    <div class="infographic-container">
+        <header>
+            <h1>SEQUENCE 6: Animated Thread Management</h1>
+            <p>สถาปัตยกรรม 2-Phase และกลยุทธ์การสลับการควบคุม Thread (Animated Version)</p>
+        </header>
+
+        <div class="sequence-frames">
+            
+            <div class="frame">
+                <div class="frame-title"><span class="step">1</span>Two-Phase Architecture (The Problem)</div>
+                <div class="frame-content">
+                    <p>
+                        กลยุทธ์ Hybrid ของเราจำเป็นเพราะปัญหา 2 Phase มีลักษณะตรงข้ามกัน:
+                    </p>
+
+                    <div class="phase-comparison">
+                        <div class="phase-card assembly">
+                            <h4>Phase 1: Assembly (Memory-Bound)</h4>
+                            <div class="icon-animation-area">
+                                <span class="cpu-icon">💻</span>
+                                <span style="font-size: 2rem; color: var(--color-danger);">&harr;</span>
+                                <span class="ram-icon">💾</span>
+                            </div>
+                            <p>
+                                <strong>ปัญหา:</strong> CPU 💻 ต้องรอข้อมูลจาก RAM 💾 ตลอดเวลา (8 FLOP/byte)
+                                <br>
+                                <strong>ลักษณะงาน:</strong> "Embarrassingly Parallel" เราสามารถแบ่งแถว (Rows) ให้ Cores ทำงานอิสระได้
+                                <br>
+                                <strong>กลยุทธ์:</strong> เราต้องเขียน Code (L1-L3) เพื่อจัดการ Cache (L2 Blocking) และ SIMD (L3) ด้วยตัวเอง
+                            </p>
+                        </div>
+                        
+                        <div class="phase-card solve">
+                            <h4>Phase 2: LU Solve (Compute-Bound)</h4>
+                            <div class="icon-animation-area">
+                                <span class="gear-icon">⚙️</span>
+                                <span class="gear-icon" style="animation-delay: -0.5s;">⚙️</span>
+                                <span class="gear-icon" style="animation-delay: -1s;">⚙️</span>
+                            </div>
+                            <p>
+                                <strong>ปัญหา:</strong> CPU ⚙️ ต้องคำนวณหนักมาก (O(N³)) ไม่ได้รอ Memory (50 FLOP/byte)
+                                <br>
+                                <strong>ลักษณะงาน:</strong> "Complex Parallelism" การแบ่งงานมีความซับซ้อนสูง (BLAS-3 DGEMM)
+                                <br>
+                                <strong>กลยุทธ์:</strong> เรา "ไม่" เขียนเอง เราเรียกใช้ Library (LAPACK) ที่ Optimize มาแล้วหลายสิบปี
+                            </p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            
+            <div class="frame">
+                <div class="frame-title"><span class="step">2</span>Thread Management (The Solution)</div>
+                <div class="frame-content">
+                    <p>
+                        นี่คือ Animation Loop (5 วินาที) ที่แสดงการ "สลับ" การควบคุม 6 Cores (P=6) ภายใน Loop ที่ประมวลผล 1 Layer (อ้างอิง Algorithm 1, Slide 13)
+                    </p>
+                    
+                    <div id="orchestrator-viz" class="phase-assembly">
+                        
+                        <div id="phase-indicator">PHASE 1: ASSEMBLY</div>
+                        
+                        <div class="controller-panel">
+                            <div class="controller omp-controller">
+                                <h4>Our Code (OpenMP)</h4>
+                                <pre><code>#pragma omp parallel for
+// L1: Row Parallelism
+// L2: Cache Blocking
+// L3: SIMD</code></pre>
+                            </div>
+                            <div class="controller blas-controller">
+                                <h4>Library (LAPACK/BLAS)</h4>
+                                <pre><code>Set OPENBLAS_NUM_THREADS = ?
+DGETRF(A_k, ...)</code></pre>
+                            </div>
+                        </div>
+                        
+                        <div class="cpu-cluster">
+                            <div class="cpu-core t0">Core 0</div>
+                            <div class="cpu-core t1">Core 1</div>
+                            <div class="cpu-core t2">Core 2</div>
+                            <div class="cpu-core t3">Core 3</div>
+                            <div class="cpu-core t4">Core 4</div>
+                            <div class="cpu-core t5">Core 5</div>
+                        </div>
+                        
+                        <div id="explanation-text" style="margin-top: 15px; text-align: center; font-weight: 700;">
+                            </div>
+                    </div>
+                </div>
+            </div>
+
+        </div>
+    </div>
+    
+    <script>
+        const viz = document.getElementById('orchestrator-viz');
+        const indicator = document.getElementById('phase-indicator');
+        const explanation = document.getElementById('explanation-text');
+        
+        const phase1Text = 'PHASE 1: ASSEMBLY (338s)<br>เรา (OpenMP) ควบคุม 6 Cores โดยตรง<br><code>OPENBLAS_NUM_THREADS = 1</code> (ปิด BLAS)';
+        const phase2Text = 'PHASE 2: LU SOLVE (119s)<br>เรา "ปล่อย" การควบคุมให้ LAPACK/BLAS<br><code>OPENBLAS_NUM_THREADS = 6</code> (เปิด BLAS)';
+
+        function togglePhase() {
+            if (viz.classList.contains('phase-assembly')) {
+                // Switch to Phase 2 (Solve)
+                viz.classList.remove('phase-assembly');
+                viz.classList.add('phase-solve');
+                indicator.innerText = 'PHASE 2: LU SOLVE';
+                explanation.innerHTML = phase2Text;
+            } else {
+                // Switch to Phase 1 (Assembly)
+                viz.classList.remove('phase-solve');
+                viz.classList.add('phase-assembly');
+                indicator.innerText = 'PHASE 1: ASSEMBLY';
+                explanation.innerHTML = phase1Text;
+            }
+        }
+
+        // Set initial state
+        explanation.innerHTML = phase1Text;
+        
+        // Start the animation loop
+        setInterval(togglePhase, 5000); // Switch every 5 seconds
+    </script>
+
+</body>
+</html>

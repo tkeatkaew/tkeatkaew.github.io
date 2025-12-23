@@ -1,0 +1,547 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Infographic: Level 3 - SIMD Vectorization</title>
+    <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+Thai:wght@400;700&family=Noto+Sans:wght@400;700;900&display=swap" rel="stylesheet">
+    <style>
+        :root {
+            --color-primary: #004a99; /* Academic Blue */
+            --color-secondary: #0073e6;
+            --color-accent: #ff6600; /* Accent Orange */
+            --color-danger: #dc3545;
+            --color-success: #28a745;
+            --color-text: #333;
+            --color-bg: #f4f7f6;
+            --color-slide-bg: #ffffff;
+            --color-code-bg: #f8f8f8;
+            --color-border: #ddd;
+            
+            /* SIMD Colors */
+            --color-simd: #911EB4; /* Purple */
+            --color-simd-light: #f3e8f7;
+        }
+
+        body {
+            font-family: 'Noto Sans', 'Noto Sans Thai', sans-serif;
+            background-color: var(--color-bg);
+            color: var(--color-text);
+            padding: 30px;
+        }
+
+        .infographic-container {
+            max-width: 1600px;
+            margin: auto;
+            background: var(--color-slide-bg);
+            border: 1px solid var(--color-border);
+            border-radius: 10px;
+            box-shadow: 0 6px 18px rgba(0,0,0,0.07);
+        }
+
+        header {
+            padding: 20px 40px;
+            border-bottom: 2px solid var(--color-accent);
+        }
+        header h1 {
+            font-size: 2rem;
+            color: var(--color-primary);
+        }
+        header p {
+            font-size: 1.2rem;
+            color: #555;
+        }
+
+        .sequence-frames {
+            display: grid;
+            grid-template-columns: repeat(5, 1fr); /* 5 frames */
+            gap: 1px;
+            background-color: var(--color-border);
+            border-top: 1px solid var(--color-border);
+        }
+
+        .frame {
+            background: var(--color-slide-bg);
+            padding: 30px;
+            display: flex;
+            flex-direction: column;
+        }
+
+        .frame:not(:last-child) {
+            border-right: 1px solid var(--color-border);
+        }
+
+        .frame-title {
+            font-size: 1.3rem;
+            font-weight: 700;
+            color: var(--color-primary);
+            margin-bottom: 20px;
+            border-bottom: 2px solid #eee;
+            padding-bottom: 10px;
+        }
+        .frame-title .step {
+            display: inline-block;
+            background: var(--color-primary);
+            color: white;
+            border-radius: 50%;
+            width: 30px;
+            height: 30px;
+            line-height: 30px;
+            text-align: center;
+            font-size: 1rem;
+            margin-right: 10px;
+        }
+
+        .frame-content {
+            font-size: 0.95rem;
+            line-height: 1.6;
+            flex-grow: 1;
+        }
+        .frame-content p {
+            margin-bottom: 15px;
+        }
+        .frame-content code {
+            font-family: 'Consolas', monospace;
+            background: var(--color-code-bg);
+            padding: 2px 5px;
+            border-radius: 4px;
+            color: var(--color-danger);
+        }
+        pre {
+            background: var(--color-code-bg);
+            border: 1px solid #eee;
+            padding: 10px;
+            border-radius: 5px;
+            font-size: 0.85rem;
+            overflow-x: auto;
+            margin-top: 10px;
+        }
+        
+        .kpi-box {
+            border: 1px solid var(--color-border);
+            border-radius: 8px;
+            padding: 15px;
+            margin-top: 15px;
+            text-align: center;
+        }
+        .kpi-box .kpi-title {
+            font-size: 0.9rem;
+            font-weight: 700;
+            color: #555;
+            margin-bottom: 5px;
+        }
+        .kpi-box .kpi-value {
+            font-size: 2rem;
+            font-weight: 900;
+        }
+        .kpi-box .kpi-value.good { color: var(--color-success); }
+        .kpi-box .kpi-value.bad { color: var(--color-danger); }
+        .kpi-box .kpi-value.ok { color: var(--color-accent); }
+        .kpi-box .kpi-value.simd { color: var(--color-simd); }
+
+        /* --- Visualizations --- */
+
+        /* Frame 1: Scalar vs Vector */
+        .proc-viz {
+            border: 1px solid var(--color-border);
+            border-radius: 8px;
+            margin-top: 15px;
+            overflow: hidden;
+        }
+        .proc-header {
+            font-size: 1.1rem;
+            font-weight: 700;
+            padding: 10px;
+            text-align: center;
+        }
+        .proc-header.scalar { background: #f8f8f8; color: #555; }
+        .proc-header.vector { background: var(--color-simd-light); color: var(--color-simd); }
+        .proc-body { padding: 20px; }
+        .data-box {
+            background: #eee;
+            border: 1px solid #ccc;
+            padding: 5px;
+            margin: 2px;
+            display: inline-block;
+            font-family: 'Consolas', monospace;
+        }
+        .data-box.simd {
+            background: var(--color-simd-light);
+            border-color: var(--color-simd);
+        }
+        .arrow {
+            font-size: 1.5rem;
+            color: #555;
+            line-height: 1;
+            text-align: center;
+            margin: 5px 0;
+        }
+        .cpu-op {
+            background: var(--color-code-bg);
+            border: 2px dashed #aaa;
+            padding: 10px;
+            text-align: center;
+            font-weight: 700;
+            font-family: 'Consolas', monospace;
+        }
+        .cpu-op.simd {
+            border-color: var(--color-simd);
+            background: var(--color-simd-light);
+            color: var(--color-simd);
+        }
+
+        /* Frame 2: AVX2 Register */
+        .avx-register-viz {
+            border: 3px solid var(--color-simd);
+            background: var(--color-simd-light);
+            display: flex;
+            margin-top: 20px;
+            font-family: 'Consolas', monospace;
+            text-align: center;
+        }
+        .avx-register-viz .bit {
+            flex-grow: 1;
+            padding: 10px;
+            border-left: 1px dashed var(--color-simd);
+        }
+        .avx-register-viz .bit:first-child { border-left: none; }
+        .avx-register-viz .bit-label { font-size: 1.1rem; font-weight: 700; color: var(--color-simd); }
+        .avx-register-viz .bit-desc { font-size: 0.9rem; }
+        .total-bits {
+            text-align: center;
+            font-weight: 700;
+            margin-top: 5px;
+            color: var(--color-simd);
+        }
+
+        /* Frame 3: Quadrature Viz */
+        .quadrature-viz {
+            margin-top: 20px;
+        }
+        .quadrature-viz h4 { border: none; font-size: 1rem; text-align: center; }
+        .gauss-points-grid {
+            display: grid;
+            grid-template-columns: repeat(4, 1fr);
+            gap: 5px;
+            background: #fdfdfd;
+            border: 1px solid var(--color-border);
+            padding: 5px;
+            margin-top: 10px;
+        }
+        .gauss-point {
+            height: 30px;
+            background: #eee;
+            border: 1px solid #ccc;
+            font-size: 0.8rem;
+            text-align: center;
+            padding-top: 5px;
+        }
+        
+        .scalar-proc {
+            width: 25%; /* 1/4th */
+            height: 100%;
+            background: var(--color-danger);
+            opacity: 0.7;
+            animation: scalar-sweep 8s steps(16) infinite;
+        }
+        .vector-proc {
+            width: 100%;
+            height: 25%; /* 1/4th */
+            background: var(--color-success);
+            opacity: 0.7;
+            animation: vector-sweep 2s steps(4) infinite;
+        }
+        
+        @keyframes scalar-sweep {
+             0% { transform: translate(0, 0); }
+             6.25% { transform: translate(100%, 0); }
+             12.5% { transform: translate(200%, 0); }
+             18.75% { transform: translate(300%, 0); }
+             25% { transform: translate(0, 35px); } /* next row */
+             ...
+             100% { transform: translate(0, 0); }
+        }
+        @keyframes vector-sweep {
+            0% { transform: translateY(0); }
+            25% { transform: translateY(35px); }
+            50% { transform: translateY(70px); }
+            75% { transform: translateY(105px); }
+            100% { transform: translateY(0); }
+        }
+
+        /* Frame 4: Bottleneck Viz */
+        .funnel-viz {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            margin-top: 20px;
+        }
+        .funnel-in { display: flex; gap: 5px; }
+        .funnel-in .data-box { width: 50px; text-align: center; }
+        .funnel {
+            width: 0;
+            height: 0;
+            border-left: 80px solid transparent;
+            border-right: 80px solid transparent;
+            border-top: 80px solid var(--color-danger);
+            margin: 5px 0;
+        }
+        .funnel-label {
+            position: relative;
+            top: -55px;
+            color: white;
+            font-weight: 700;
+        }
+        .funnel-out {
+            animation: scalar-out 4s steps(4) infinite;
+        }
+        @keyframes scalar-out {
+            0% { content: 'r0'; }
+            25% { content: 'r1'; }
+            50% { content: 'r2'; }
+            75% { content: 'r3'; }
+            100% { content: 'r0'; }
+        }
+
+        /* Frame 5: Cumulative Effect */
+        .cumulative-chart {
+            margin-top: 20px;
+        }
+        .bar-wrapper { margin-bottom: 10px; }
+        .bar-label { font-size: 0.9rem; font-weight: 700; margin-bottom: 4px; }
+        .bar-bg {
+            width: 100%;
+            height: 25px;
+            background: var(--color-code-bg);
+            border-radius: 4px;
+            border: 1px solid #eee;
+        }
+        .bar-fg {
+            height: 100%;
+            background: var(--color-secondary);
+            border-radius: 4px;
+            display: flex;
+            align-items: center;
+            justify-content: flex-end;
+            padding-right: 10px;
+            color: white;
+            font-size: 0.9rem;
+            font-weight: 700;
+        }
+        
+        /* Responsive */
+        @media (max-width: 1400px) {
+            .sequence-frames {
+                grid-template-columns: 1fr;
+            }
+            .frame:not(:last-child) {
+                border-right: none;
+                border-bottom: 1px solid var(--color-border);
+            }
+        }
+    </style>
+</head>
+<body>
+
+    <div class="infographic-container">
+        <header>
+            <h1>SEQUENCE 5: Level 3 - SIMD Vectorization</h1>
+            <p>จำลองการใช้คำสั่ง SIMD (AVX2) เพื่อประมวลผลข้อมูลหลายตัวพร้อมกัน</p>
+        </header>
+
+        <div class="sequence-frames">
+            
+            <div class="frame">
+                <div class="frame-title"><span class="step">1</span>Scalar vs. Vector Processing</div>
+                <div class="frame-content">
+                    <p>
+                        <strong>Scalar (ปกติ):</strong> 1 คำสั่ง ประมวลผลข้อมูล 1 ตัว (เช่น <code>a + b</code>)
+                    </p>
+                    <p>
+                        <strong>Vector (SIMD):</strong> 1 คำสั่ง ประมวลผลข้อมูล "ชุด" (เช่น <code>a[0-3] + b[0-3]</code>)
+                    </p>
+
+                    <div class="proc-viz">
+                        <div class="proc-header scalar">Scalar Processing</div>
+                        <div class="proc-body">
+                            <div class="data-box">d0</div>
+                            <div class="arrow">↓</div>
+                            <div class="cpu-op">ADD</div>
+                            <div class="arrow">↓</div>
+                            <div class="data-box">r0</div>
+                        </div>
+                    </div>
+                    
+                    <div class="proc-viz" style="margin-top: 10px;">
+                        <div class="proc-header vector">Vector (SIMD) Processing</div>
+                        <div class="proc-body">
+                            <div>
+                                <div class="data-box simd">d0</div>
+                                <div class="data-box simd">d1</div>
+                                <div class="data-box simd">d2</div>
+                                <div class="data-box simd">d3</div>
+                            </div>
+                            <div class="arrow">↓</div>
+                            <div class="cpu-op simd">V-ADD (คำสั่งเดียว)</div>
+                            <div class="arrow">↓</div>
+                             <div>
+                                <div class="data-box simd">r0</div>
+                                <div class="data-box simd">r1</div>
+                                <div class="data-box simd">r2</div>
+                                <div class="data-box simd">r3</div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            
+            <div class="frame">
+                <div class="frame-title"><span class="step">2</span>AVX2 Register Layout</div>
+                <div class="frame-content">
+                    <p>
+                        เราใช้ <strong>AVX2 (Advanced Vector Extensions 2)</strong> ซึ่งมี Register (ที่เก็บข้อมูลใน CPU) ขนาด <strong>256 bits</strong>
+                    </p>
+                    <p>
+                        ข้อมูลของเราเป็น <code>double</code> ซึ่งมีขนาด <strong>64 bits</strong>
+                    </p>
+                    <pre>256 bits / 64 bits = 4</pre>
+                    <p>
+                        ดังนั้น AVX2 จึงสามารถประมวลผล <code>double</code> ได้ <strong>4 ตัวพร้อมกัน</strong> (ที่มาของ "4-way vectorization" ในสไลด์ 12)
+                    </p>
+                    
+                    <div class="avx-register-viz">
+                        <div class="bit">
+                            <span class="bit-label">d0</span>
+                            <span class="bit-desc">64 bits</span>
+                        </div>
+                        <div class="bit">
+                            <span class="bit-label">d1</span>
+                            <span class="bit-desc">64 bits</span>
+                        </div>
+                        <div class="bit">
+                            <span class="bit-label">d2</span>
+                            <span class="bit-desc">64 bits</span>
+                        </div>
+                        <div class="bit">
+                            <span class="bit-label">d3</span>
+                            <span class="bit-desc">64 bits</span>
+                        </div>
+                    </div>
+                    <div class="total-bits">Total: 256 bits (__m256d)</div>
+                </div>
+            </div>
+
+            <div class="frame">
+                <div class="frame-title"><span class="step">3</span>Gaussian Quadrature Vectorization</div>
+                <div class="frame-content">
+                    <p>
+                        งานของเราคือการคำนวณ <strong>16-point Gaussian quadrature</strong>
+                    </p>
+                    
+                    <h4>Scalar (Before)</h4>
+                    <p><code>for (g=0; g<16; g++)</code><br>ต้องวน Loop 16 รอบ</p>
+                    <div class="gauss-points-grid" style="height: 145px;">
+                        <div class="scalar-proc"></div>
+                        <script>
+                            // Generate 16 grid points for demo
+                            let grid = document.currentScript.parentElement;
+                            for (let i = 0; i < 16; i++) {
+                                let point = document.createElement('div');
+                                point.className = 'gauss-point';
+                                point.innerText = 'g' + i;
+                                grid.appendChild(point);
+                            }
+                        </script>
+                    </div>
+
+                    <h4 style="margin-top: 15px;">Vector (After)</h4>
+                    <p><code>for (g=0; g<16; g+=4)</code><br>วน Loop แค่ 4 รอบ (ประมวลผลทีละ 4 points)</p>
+                    <div class="gauss-points-grid" style="height: 145px;">
+                        <div class="vector-proc"></div>
+                    </div>
+                </div>
+            </div>
+            
+            <div class="frame">
+                <div class="frame-title"><span class="step">4</span>Bottleneck: Non-Vectorizable <code>log()</code></div>
+                <div class="frame-content">
+                    <p>
+                        (จากสไลด์ 12) คำสั่งคณิตศาสตร์พื้นฐาน (บวก, ลบ, คูณ, <code>sqrt</code>) สามารถ Vectorize ได้ (ได้ Speedup 3.8×)
+                    </p>
+                    <p>
+                        แต่คำสั่งที่ซับซ้อนเช่น <strong>Transcendental <code>log()</code> (ln)</strong> ไม่สามารถ Vectorize ได้โดยตรง
+                    </p>
+                    <p>
+                        <strong>ผลลัพธ์:</strong> CPU ต้อง "หยุด" การทำงานแบบ Vector, แยกข้อมูล 4 ตัวออกจากกัน, คำนวณ <code>log()</code> ทีละตัว (Scalar Fallback), แล้วค่อยรวมกลับเข้าไปใหม่
+                    </p>
+                    
+                    <div class="funnel-viz">
+                        <div class="funnel-in">
+                            <div class="data-box simd">d0</div>
+                            <div class="data-box simd">d1</div>
+                            <div class="data-box simd">d2</div>
+                            <div class="data-box simd">d3</div>
+                        </div>
+                        <div class="funnel">
+                            <div class="funnel-label">Scalar <code>log()</code></div>
+                        </div>
+                        <div class="data-box"><span class="funnel-out"></span></div>
+                    </div>
+
+                    <div class="kpi-box" style="margin-top: 15px;">
+                        <div class="kpi-title">Overall SIMD Speedup</div>
+                        <div class="kpi-value ok">1.6×</div>
+                        <span class="kpi-spec">(ถูกดึงให้ช้าลงโดย <code>log()</code>)</span>
+                    </div>
+                </div>
+            </div>
+
+            <div class="frame">
+                <div class="frame-title"><span class="step">5</span>Cumulative Effect (Levels 1-3)</div>
+                <div class="frame-content">
+                    <p>
+                        แม้ Level 3 (SIMD) จะให้ Speedup "เพียง" 1.6× (เพราะข้อจำกัดของ <code>log()</code>) แต่มันคือการคูณทับบน Speedup ที่เราได้จาก Level 1 และ 2
+                    </p>
+                    <p>
+                        <strong>สรุป Speedup ของ Assembly Phase:</strong>
+                    </p>
+                    
+                    <div class="cumulative-chart">
+                        <div class="bar-wrapper">
+                            <div class="bar-label">Baseline (Sequential)</div>
+                            <div class="bar-bg">
+                                <div class="bar-fg" style="width: 9.1%; background: #aaa;">1.0× (3,673s)</div>
+                            </div>
+                        </div>
+                        <div class="bar-wrapper">
+                            <div class="bar-label">+ Level 1 (OpenMP)</div>
+                            <div class="bar-bg">
+                                <div class="bar-fg" style="width: 38.5%;">4.2× (874s)</div>
+                            </div>
+                        </div>
+                         <div class="bar-wrapper">
+                            <div class="bar-label">+ Level 2 (Cache)</div>
+                            <div class="bar-bg">
+                                <div class="bar-fg" style="width: 61.4%; background: var(--color-accent);">6.7× (547s)</div>
+                            </div>
+                        </div>
+                        <div class="bar-wrapper">
+                            <div class="bar-label">+ Level 3 (SIMD)</div>
+                            <div class="bar-bg">
+                                <div class="bar-fg" style="width: 100%; background: var(--color-simd);">10.9× (338s)</div>
+                            </div>
+                        </div>
+                    </div>
+                    
+                    <div class="kpi-box" style="margin-top: 15px;">
+                        <div class="kpi-title">Final Assembly Speedup (L1-3)</div>
+                        <div class="kpi-value simd">10.9×</div>
+                    </div>
+                </div>
+            </div>
+
+        </div>
+    </div>
+
+</body>
+</html>

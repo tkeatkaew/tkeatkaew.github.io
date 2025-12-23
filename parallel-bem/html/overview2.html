@@ -1,0 +1,352 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Infographic: SEQUENCE 1 - The Big Picture (Corrected)</title>
+    <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+Thai:wght@400;700&family=Noto+Sans:wght@400;700;900&display=swap" rel="stylesheet">
+    <style>
+        :root {
+            --color-primary: #004a99; /* Academic Blue */
+            --color-secondary: #0073e6;
+            --color-accent: #ff6600;
+            --color-danger: #dc3545;
+            --color-success: #28a745;
+            --color-text: #333;
+            --color-bg: #f4f7f6;
+            --color-slide-bg: #ffffff;
+            --color-code-bg: #f8f8f8;
+            --color-border: #ddd;
+        }
+
+        body {
+            font-family: 'Noto Sans', 'Noto Sans Thai', sans-serif;
+            background-color: var(--color-bg);
+            color: var(--color-text);
+            padding: 30px;
+        }
+
+        .infographic-container {
+            max-width: 1400px;
+            margin: auto;
+            background: var(--color-slide-bg);
+            border: 1px solid var(--color-border);
+            border-radius: 10px;
+            box-shadow: 0 6px 18px rgba(0,0,0,0.07);
+        }
+
+        header {
+            padding: 20px 40px;
+            border-bottom: 2px solid var(--color-accent);
+        }
+        header h1 {
+            font-size: 2rem;
+            color: var(--color-primary);
+        }
+        header p {
+            font-size: 1.2rem;
+            color: #555;
+        }
+
+        .sequence-frames {
+            display: grid;
+            grid-template-columns: repeat(2, 1fr); /* 2 frames */
+            gap: 1px;
+            background-color: var(--color-border);
+            border-top: 1px solid var(--color-border);
+        }
+
+        .frame {
+            background: var(--color-slide-bg);
+            padding: 30px;
+            display: flex;
+            flex-direction: column;
+            min-height: 700px; /* Set a min height */
+        }
+
+        .frame:not(:last-child) {
+            border-right: 1px solid var(--color-border);
+        }
+
+        .frame-title {
+            font-size: 1.5rem; /* Larger title for overview */
+            font-weight: 700;
+            margin-bottom: 20px;
+            padding-bottom: 10px;
+            text-align: center;
+        }
+        .frame-title.before {
+            color: var(--color-danger);
+            border-bottom: 3px solid var(--color-danger);
+        }
+        .frame-title.after {
+            color: var(--color-success);
+            border-bottom: 3px solid var(--color-success);
+        }
+        
+        .frame-content {
+            font-size: 1rem;
+            line-height: 1.6;
+            flex-grow: 1;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+        }
+        .frame-content p {
+            text-align: left; /* Aligned left for clarity */
+            margin-bottom: 20px;
+            width: 100%;
+        }
+        
+        /* --- Visualizations --- */
+        
+        /* KPI Box */
+        .kpi-main {
+            width: 100%;
+            padding: 20px;
+            border-radius: 8px;
+            text-align: center;
+            margin-bottom: 20px;
+        }
+        .kpi-main .kpi-title {
+            font-size: 1.1rem;
+            font-weight: 700;
+            opacity: 0.8;
+        }
+        .kpi-main .kpi-value {
+            font-size: 3.5rem;
+            font-weight: 900;
+            line-height: 1.2;
+        }
+        .kpi-main .kpi-sub {
+            font-size: 1.2rem;
+            font-weight: 700;
+        }
+        
+        .kpi-main.before {
+            background: #fff0f0;
+            border: 2px solid var(--color-danger);
+            color: var(--color-danger);
+        }
+        .kpi-main.after {
+            background: #f0fff4;
+            border: 2px solid var(--color-success);
+            color: var(--color-success);
+            animation: pop-in 0.5s ease-out forwards;
+        }
+        
+        @keyframes pop-in {
+            0% { transform: scale(0.8); opacity: 0; }
+            100% { transform: scale(1); opacity: 1; }
+        }
+
+        /* CPU Cluster */
+        .cpu-cluster-viz {
+            width: 100%;
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 10px;
+            padding: 15px;
+            background: #333;
+            border-radius: 8px;
+            margin-bottom: 20px;
+        }
+        .cpu-core {
+            height: 50px;
+            border-radius: 4px;
+            font-weight: 700;
+            font-size: 0.9rem;
+            color: white;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            transition: all 0.3s;
+        }
+        
+        /* "Before" CPU State */
+        .cpu-core.idle {
+            background: #555;
+            color: #999;
+        }
+        .cpu-core.working-slow {
+            background: var(--color-danger);
+            animation: pulse-slow 2s infinite;
+        }
+        
+        /* "After" CPU State */
+        .cpu-core.working-fast {
+            background: var(--color-success);
+            animation: pulse-fast 0.5s infinite alternate;
+        }
+        
+        @keyframes pulse-slow {
+            0%, 100% { opacity: 1; }
+            50% { opacity: 0.5; }
+        }
+        @keyframes pulse-fast {
+            0% { transform: scale(1); }
+            100% { transform: scale(1.05); }
+        }
+
+        /* Progress Bar */
+        .progress-viz {
+            width: 100%;
+            margin-top: auto; /* Push to bottom */
+        }
+        .progress-viz .progress-label {
+            font-weight: 700;
+            margin-bottom: 5px;
+        }
+        .progress-bar-container {
+            width: 100%;
+            height: 30px;
+            background: #eee;
+            border-radius: 4px;
+            overflow: hidden;
+            border: 1px solid #ccc;
+        }
+        .progress-bar-fill {
+            height: 100%;
+            width: 0%;
+            background: var(--color-primary);
+        }
+        
+        /* "Before" Progress */
+        .progress-bar-fill.slow {
+            animation: fill-slow 60s linear infinite; /* 60s for demo! */
+        }
+        
+        /* "After" Progress */
+        .progress-bar-fill.fast {
+            background: var(--color-success);
+            animation: fill-fast 1.5s linear infinite;
+        }
+        
+        @keyframes fill-slow {
+            0% { width: 0%; }
+            100% { width: 100%; }
+        }
+        @keyframes fill-fast {
+            0% { width: 0%; }
+            100% { width: 100%; }
+        }
+        
+        /* Final Speedup KPI */
+        .total-speedup-kpi {
+            font-size: 5rem;
+            font-weight: 900;
+            color: var(--color-success);
+            text-align: center;
+            margin-top: 20px;
+            animation: pop-in 0.5s ease-out forwards 0.5s;
+            opacity: 0;
+            transform: scale(0.8);
+        }
+        .total-speedup-kpi span {
+            display: block;
+            font-size: 1.5rem;
+        }
+
+        /* Responsive */
+        @media (max-width: 900px) {
+            .sequence-frames {
+                grid-template-columns: 1fr;
+            }
+        }
+
+    </style>
+</head>
+<body>
+
+    <div class="infographic-container">
+        <header>
+            <h1>SEQUENCE 1: The Big Picture (Corrected)</h1>
+            <p>ภาพรวมเปรียบเทียบ "ก่อน" และ "หลัง" การทำ Hybrid Parallelization (Benchmark 10 Zones)</p>
+        </header>
+
+        <div class="sequence-frames">
+            
+            <div class="frame">
+                <div class="frame-title before">BEFORE PARALLELIZATION</div>
+                <div class="frame-content">
+                    
+                    <div class="kpi-main before">
+                        <div class="kpi-title">Execution Time (Benchmark 10 Zones)</div>
+                        <div class="kpi-value">10.8 HOURS</div>
+                        <div class="kpi-sub">(38,974.7 วินาที)</div>
+                    </div>
+                    
+                    <p>
+                        <strong>(อ้างอิง Part 2, Sec 12.4)</strong> การทำงานแบบ Sequential ช้ามาก<br>
+                        <strong>Extrapolation for M=30 Layers: 32.5 HOURS</strong>
+                    </p>
+
+                    <div class="cpu-cluster-viz">
+                        <div class="cpu-core working-slow">Core 0<br>(Working)</div>
+                        <div class="cpu-core idle">Core 1<br>(Idle)</div>
+                        <div class="cpu-core idle">Core 2<br>(Idle)</div>
+                        <div class="cpu-core idle">Core 3<br>(Idle)</div>
+                        <div class="cpu-core idle">Core 4<br>(Idle)</div>
+                        <div class="cpu-core idle">Core 5<br>(Idle)</div>
+                    </div>
+                    
+                    <p>
+                        <strong>(อ้างอิง Part 1, Sec 3.5)</strong> Bottleneck หลักคือ <strong>Matrix Inversion (O(N³)) ที่ 90.7%</strong> ของเวลาทั้งหมด ทำให้ CPU Core เดียวทำงานหนัก แต่ Cores ที่เหลือว่างงาน
+                    </p>
+
+                    <div class="progress-viz">
+                        <div class="progress-label">Processing 10 Zones... (10.8 Hours)</div>
+                        <div class="progress-bar-container">
+                            <div class="progress-bar-fill slow"></div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            <div class="frame">
+                <div class="frame-title after">AFTER PARALLELIZATION</div>
+                <div class="frame-content">
+                    
+                    <div class="kpi-main after">
+                        <div class="kpi-title">Execution Time (Benchmark 10 Zones)</div>
+                        <div class="kpi-value">8.4 MINUTES</div>
+                        <div class="kpi-sub">(505.3 วินาที)</div>
+                    </div>
+                    
+                    <p>
+                        <strong>(อ้างอิง Part 2, Sec 12.4)</strong> ด้วยกลยุทธ์ Hybrid 4 ระดับ + LAPACK<br>
+                        <strong>Extrapolation for M=30 Layers: 25.3 MINUTES</strong>
+                    </p>
+
+                    <div class="cpu-cluster-viz">
+                        <div class="cpu-core working-fast">Core 0<br>(Active)</div>
+                        <div class="cpu-core working-fast">Core 1<br>(Active)</div>
+                        <div class="cpu-core working-fast">Core 2<br>(Active)</div>
+                        <div class="cpu-core working-fast">Core 3<br>(Active)</div>
+                        <div class="cpu-core working-fast">Core 4<br>(Active)</div>
+                        <div class="cpu-core working-fast">Core 5<br>(Active)</div>
+                    </div>
+                    
+                    <p>
+                        <strong>(อ้างอิง Part 1, Sec 9.3)</strong> Bottleneck ถูก "เกลี่ย" (Balanced) โดย Inversion (O(N³)) ถูกลดเวลาลง 303x และ Assembly (O(N²)) ถูกลดเวลาลง 10.9x สัดส่วนใหม่คือ:
+                        <br><strong>Assembly 74.0%, Inversion 26.0%</strong>
+                    </p>
+
+                    <div class="progress-viz">
+                        <div class="progress-label">Processing 10 Zones... (8.4 Minutes)</div>
+                        <div class="progress-bar-container">
+                            <div class="progress-bar-fill fast"></div>
+                        </div>
+                    </div>
+                    
+                    <div class="total-speedup-kpi">
+                        77.13×
+                        <span>OVERALL SPEEDUP</span>
+                    </div>
+
+                </div>
+            </div>
+            </div>
+    </div>
+
+</body>
+</html>
